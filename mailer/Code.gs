@@ -74,13 +74,14 @@ function sheet_() {
   }
   return ss;
 }
+function role_(v) { v = String(v || ''); return /club/i.test(v) ? 'Club' : /student/i.test(v) ? 'Student' : 'Faculty'; }
 function readCoordinators_() {
   const sh = sheet_().getSheetByName('Coordinators');
   const n = sh.getLastRow();
   if (n < 2) return [];
   return sh.getRange(2, 1, n - 1, 4).getValues()
     .filter((r) => r[0] && r[3])
-    .map((r) => ({ club: String(r[0]).trim(), role: /student/i.test(r[1]) ? 'Student' : 'Faculty', name: String(r[2] || '').trim(), email: String(r[3]).trim().toLowerCase() }));
+    .map((r) => ({ club: String(r[0]).trim(), role: role_(r[1]), name: String(r[2] || '').trim(), email: String(r[3]).trim().toLowerCase() }));
 }
 
 // ---------------- data ----------------
@@ -220,7 +221,7 @@ function api_state() {
 function api_saveCoordinators(rows) {
   const me = guard_();
   const clean = (rows || []).filter((r) => r && r.club && r.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email))
-    .map((r) => [String(r.club).trim(), /student/i.test(r.role) ? 'Student' : 'Faculty', String(r.name || '').trim(), String(r.email).trim().toLowerCase(), new Date()]);
+    .map((r) => [String(r.club).trim(), role_(r.role), role_(r.role) === 'Club' ? '' : String(r.name || '').trim(), String(r.email).trim().toLowerCase(), new Date()]);
   const sh = sheet_().getSheetByName('Coordinators');
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
   if (clean.length) sh.getRange(2, 1, clean.length, 5).setValues(clean);
@@ -232,21 +233,20 @@ function api_saveCoordinators(rows) {
 /** Names only (never emails) for the public dashboard – this tab is the one published to the web. */
 function showFlags_() {
   const p = props_();
-  return { fac: p.getProperty('SHOW_FAC') !== '0', stu: p.getProperty('SHOW_STU') !== '0' };
+  return { fac: p.getProperty('SHOW_FAC') !== '0' };
 }
 function writePublic_() {
   const f = showFlags_();
-  const rows = readCoordinators_().filter((c) => c.name && ((c.role === 'Faculty' && f.fac) || (c.role === 'Student' && f.stu)))
+  const rows = readCoordinators_().filter((c) => c.name && c.role === 'Faculty' && f.fac)
     .map((c) => [c.club, c.role, c.name]);
   const sh = sheet_().getSheetByName('Public names');
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).clearContent();
   if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
   return rows.length;
 }
-function api_setShow(fac, stu) {
+function api_setShow(fac) {
   guard_();
   props_().setProperty('SHOW_FAC', fac ? '1' : '0');
-  props_().setProperty('SHOW_STU', stu ? '1' : '0');
   return writePublic_();
 }
 
@@ -273,9 +273,10 @@ function api_preview(club, name) {
   return { subject: m.subject, html: m.html };
 }
 
+function greetName_(item) { return item.role === 'Club' ? item.club + ' team' : (item.name || 'Coordinator'); }
 function sendOne_(S, item, to, me) {
   const L = logoBlobs_(item.club);
-  const m = build_(S, item.club, item.name, L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })));
+  const m = build_(S, item.club, greetName_(item), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })));
   const inline = {}; L.forEach((l) => { inline[l.key] = l.blob; });
   MailApp.sendEmail({ to: to, subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline });
   return m.subject;

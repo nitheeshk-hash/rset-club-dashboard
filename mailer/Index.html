@@ -57,10 +57,10 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
 <main>
   <section class="card">
     <h2>1 · Coordinators</h2>
-    <p class="hint">Faculty and student coordinators with their email IDs. Upload an Excel sheet to replace the list. It is stored in a private Google Sheet, never on the public dashboard.</p>
+    <p class="hint">Faculty coordinators and each club’s own email ID. Upload an Excel sheet to replace the list. It is stored in a private Google Sheet, never on the public dashboard.</p>
     <div class="stats">
       <div class="stat"><b id="s-fac">–</b><span>Faculty coordinators</span></div>
-      <div class="stat"><b id="s-stu">–</b><span>Student coordinators</span></div>
+      <div class="stat"><b id="s-stu">–</b><span>Club email IDs</span></div>
       <div class="stat"><b id="s-clubs">–</b><span>Clubs covered</span></div>
       <div class="stat"><b id="s-miss">–</b><span>Clubs with no contact</span></div>
     </div>
@@ -69,13 +69,11 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
       <a class="btn" href="https://nitheeshk-hash.github.io/rset-club-dashboard/coordinator-template.xlsx" target="_blank" rel="noopener">Download blank template</a>
       <a class="btn" id="sheetLink" href="#" target="_blank" rel="noopener">Open the Google Sheet</a>
     </div>
-    <p class="small muted" style="margin:10px 0 0">The sheet needs a <b>Club</b> column and one or more <b>email</b> columns. Columns whose heading says “student” are treated as student coordinators, otherwise faculty. Several rows per club are fine.</p>
+    <p class="small muted" style="margin:10px 0 0">The sheet needs a <b>Club</b> column and one or more <b>email</b> columns. An email column whose heading mentions “club” (e.g. “Club email ID”) is the club’s own email; other email columns are faculty coordinators. Several rows per club are fine.</p>
     <div id="missing" class="small muted" style="margin-top:8px"></div>
     <div class="row" style="margin-top:12px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px">
-      <b class="small">Show names on the public dashboard:</b>
-      <label class="chk small"><input type="checkbox" id="sh-fac"> Faculty coordinators</label>
-      <label class="chk small"><input type="checkbox" id="sh-stu"> Student coordinators</label>
-      <span class="small muted">Names only – email IDs are never shown. The dashboard picks up changes at its next daily update.</span>
+      <label class="chk small"><input type="checkbox" id="sh-fac"> <b>Show faculty coordinator names on the public dashboard</b></label>
+      <span class="small muted">Names only – email IDs (faculty or club) are never shown. The dashboard picks up changes at its next daily update.</span>
     </div>
     <div id="upload" style="display:none;margin-top:16px">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
@@ -91,7 +89,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     <p class="hint" id="send-hint">Each coordinator gets their own email with their club’s events from 1 July to today.</p>
     <div class="row" style="margin-bottom:12px">
       <label class="chk"><input type="checkbox" id="r-fac" checked> Faculty coordinators</label>
-      <label class="chk"><input type="checkbox" id="r-stu"> Student coordinators</label>
+      <label class="chk"><input type="checkbox" id="r-stu" checked> Club email IDs</label>
       <span class="muted small" id="quota"></span>
     </div>
     <div class="tw"><table><thead><tr><th style="width:36px"><input type="checkbox" id="all" checked title="Select all"></th><th>Club / body</th><th>Events so far</th><th>Will receive</th></tr></thead><tbody id="clubs"></tbody></table></div>
@@ -169,14 +167,14 @@ async function load() {
   $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`;
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';
   if (ST.me === ST.owner) { $('access').style.display = ''; $('allowed').value = ST.allowed.join('\n'); }
-  $('sh-fac').checked = ST.show.fac; $('sh-stu').checked = ST.show.stu;
+  $('sh-fac').checked = ST.show.fac;
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
   renderCoord(); renderClubs();
 }
 function renderCoord() {
   const C = ST.coordinators;
   $('s-fac').textContent = C.filter((c) => c.role === 'Faculty').length;
-  $('s-stu').textContent = C.filter((c) => c.role === 'Student').length;
+  $('s-stu').textContent = C.filter((c) => c.role === 'Club').length;
   const covered = new Set(C.map((c) => c.club));
   $('s-clubs').textContent = covered.size;
   const miss = ST.clubs.filter((c) => !covered.has(c.club)).map((c) => c.club);
@@ -184,19 +182,19 @@ function renderCoord() {
   $('missing').textContent = miss.length ? 'No contact yet: ' + miss.join(', ') : '';
 }
 function recipients() {
-  const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Student');
+  const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Club');
   const skip = new Set(ST.skip);
   return ST.coordinators.filter((c) => roles.includes(c.role) && !skip.has(c.club) && ST.clubs.some((k) => k.club === c.club));
 }
 function renderClubs() {
-  const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Student');
+  const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Club');
   const skip = new Set(ST.skip);
   $('clubs').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => {
     const tr = el('tr'); const td0 = el('td'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !skip.has(c.club);
     cb.addEventListener('change', () => { const s = new Set(ST.skip); cb.checked ? s.delete(c.club) : s.add(c.club); ST.skip = [...s]; saveSettings(); renderClubs(); });
     td0.append(cb);
     const who = ST.coordinators.filter((x) => x.club === c.club && roles.includes(x.role));
-    const tdW = el('td'); if (!who.length) tdW.append(el('span', 'pill p-mut', 'No contact')); else tdW.textContent = who.map((x) => (x.name || x.email) + (x.role === 'Student' ? ' (student)' : '')).join(', ');
+    const tdW = el('td'); if (!who.length) tdW.append(el('span', 'pill p-mut', 'No contact')); else tdW.textContent = who.map((x) => (x.role === 'Club' ? x.email + ' (club email)' : (x.name || x.email))).join(', ');
     const tdN = el('td'); tdN.append(el('span', 'pill ' + (c.n === 0 ? 'p-bad' : c.n <= 2 ? 'p-warn' : 'p-ok'), String(c.n)));
     tr.append(td0, el('td', null, c.club), tdN, tdW); if (skip.has(c.club)) tr.style.opacity = .45; return tr;
   }));
@@ -226,13 +224,13 @@ function parseSheet(A) {
   const roleCol = H.findIndex((c) => /^\s*(role|type|designation)\s*$/i.test(c));
   const emailCols = H.map((c, i) => (/mail/i.test(c) ? i : -1)).filter((i) => i >= 0);
   const skipCol = (i) => i === clubCol || i === roleCol || emailCols.includes(i) || /^\s*(sl|s\.?\s*no|no|#)\.?\s*(no\.?)?\s*$/i.test(H[i]);
-  const pairs = emailCols.map((e) => { let n = -1; for (let i = e - 1; i >= 0; i--) if (!skipCol(i)) { n = i; break; } return { e, n, student: /student/i.test(H[e]) || (n >= 0 && /student/i.test(H[n])) }; });
+  const pairs = emailCols.map((e) => { const club = /club|official|group/i.test(H[e]); let n = -1; if (!club) for (let i = e - 1; i >= 0; i--) if (!skipCol(i)) { n = i; break; } return { e, n, club, student: !club && (/student/i.test(H[e]) || (n >= 0 && /student/i.test(H[n]))) }; }).filter((p) => !p.student);
   const out = []; let lastClub = '';
   A.slice(hi + 1).forEach((r) => {
     const raw = String(r[clubCol] || '').trim() || lastClub; if (!raw) return; lastClub = raw;
     pairs.forEach((p) => {
       const em = String(r[p.e] || '').trim(); if (!em) return;
-      const role = roleCol >= 0 ? (/student/i.test(r[roleCol]) ? 'Student' : 'Faculty') : (p.student ? 'Student' : 'Faculty');
+      const role = p.club ? 'Club' : roleCol >= 0 ? (/club/i.test(r[roleCol]) ? 'Club' : 'Faculty') : 'Faculty';
       const fx = fixEmail(em);
       out.push({ raw, club: matchClub(raw), role, name: String(p.n >= 0 ? r[p.n] : '').replace(/\s+/g, ' ').trim(), email: fx.email, note: fx.note });
     });
@@ -246,7 +244,7 @@ function showUpload() {
   $('up-body').replaceChildren(...PENDING.map((r) => {
     const tr = el('tr');
     const sel = el('select'); sel.append(...opts()); sel.value = r.club; sel.addEventListener('change', () => { r.club = sel.value; check(); });
-    const role = el('select'); role.append(new Option('Faculty', 'Faculty'), new Option('Student', 'Student')); role.value = r.role; role.addEventListener('change', () => { r.role = role.value; });
+    const role = el('select'); role.append(new Option('Faculty', 'Faculty'), new Option('Club email', 'Club')); role.value = r.role; role.addEventListener('change', () => { r.role = role.value; });
     const nm = el('input'); nm.type = 'text'; nm.value = r.name; nm.addEventListener('input', () => { r.name = nm.value; });
     const em = el('input'); em.type = 'email'; em.value = r.email; em.addEventListener('change', () => { const fx = fixEmail(em.value); r.email = fx.email; r.note = fx.note; em.value = fx.email; check(); });
     const chk = el('td');
@@ -258,7 +256,7 @@ function showUpload() {
 }
 function summary() {
   const ok = PENDING.filter((r) => r.club && !/valid/.test(r.note));
-  $('up-sum').textContent = `${PENDING.length} rows read · ${ok.length} will be saved (${ok.filter((r) => r.role === 'Faculty').length} faculty, ${ok.filter((r) => r.role === 'Student').length} student) · ${PENDING.length - ok.length} ignored`;
+  $('up-sum').textContent = `${PENDING.length} rows read · ${ok.length} will be saved (${ok.filter((r) => r.role === 'Faculty').length} faculty, ${ok.filter((r) => r.role === 'Club').length} club email IDs) · ${PENDING.length - ok.length} ignored`;
 }
 $('up-cancel').addEventListener('click', () => { PENDING = null; $('upload').style.display = 'none'; });
 $('up-save').addEventListener('click', async () => {
@@ -274,15 +272,15 @@ $('up-save').addEventListener('click', async () => {
 ['r-fac', 'r-stu'].forEach((id) => $(id).addEventListener('change', renderClubs));
 $('all').addEventListener('change', () => { ST.skip = $('all').checked ? [] : ST.clubs.map((c) => c.club); saveSettings(); renderClubs(); });
 $('signoff').addEventListener('input', saveSettings);
-const nameFor = (club) => { const c = ST.coordinators.find((x) => x.club === club); return c ? c.name : 'Coordinator'; };
+const nameFor = (club) => { const c = ST.coordinators.find((x) => x.club === club && x.role === 'Faculty'); return c ? c.name : club + ' team'; };
 $('pv').addEventListener('click', async () => {
   $('pv').disabled = true;
   try { await run('api_saveSettings', ST.skip, $('signoff').value); const p = await run('api_preview', $('pv-club').value, nameFor($('pv-club').value)); $('pv-sub').textContent = 'Subject: ' + p.subject; $('pvf').srcdoc = p.html; $('pvbox').style.display = ''; $('pvbox').scrollIntoView({ behavior: 'smooth' }); }
   catch (e) { toast('Preview failed: ' + e.message, 6000); }
   $('pv').disabled = false;
 });
-['sh-fac', 'sh-stu'].forEach((id) => $(id).addEventListener('change', async () => {
-  try { const n = await run('api_setShow', $('sh-fac').checked, $('sh-stu').checked); toast(n + ' names will be shown on the dashboard after its next update.'); }
+['sh-fac'].forEach((id) => $(id).addEventListener('change', async () => {
+  try { const n = await run('api_setShow', $('sh-fac').checked); toast(n + ' names will be shown on the dashboard after its next update.'); }
   catch (e) { toast('Could not save: ' + e.message, 6000); }
 }));
 $('pv-close').addEventListener('click', () => { $('pvbox').style.display = 'none'; });
