@@ -1056,7 +1056,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     document.title = r.title;
     const p = document.getElementById('pdf'); if (p) p.onclick = () => window.print();
     const dl = document.getElementById('dl');
-    if (dl) dl.onclick = () => downloadPdf(dl, r.title);
+    if (dl) preparePdf(dl, r.title);
     const x = document.getElementById('xl');
     if (x) x.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + r.csv], { type: 'text/csv;charset=utf-8' })); a.download = r.csvName + '.csv'; document.body.append(a); a.click(); a.remove(); };
   }
@@ -1066,36 +1066,37 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     if (!pdfLib) pdfLib = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = () => res(window.html2pdf); sc.onerror = () => { pdfLib = null; rej(new Error('PDF tool could not be loaded')); }; document.head.append(sc); });
     return pdfLib;
   }
-  async function downloadPdf(btn, title) {
+  // Builds the PDF as soon as the report opens, so "Download PDF" is a single click (Safari only allows a download straight from a click).
+  async function preparePdf(btn, title) {
     const bar = btn.parentNode;
-    let msg = bar.querySelector('.pdfmsg'); if (!msg) { msg = document.createElement('span'); msg.className = 'pdfmsg'; msg.style.cssText = 'font-size:12px;color:#cbd5e1'; bar.append(msg); }
-    const old = bar.querySelector('a.pdfready'); if (old) old.remove();
-    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing PDF…'; msg.textContent = 'This takes a few seconds…';
-    const page = document.querySelector('.page');
+    const msg = document.createElement('span'); msg.style.cssText = 'font-size:12px;color:#cbd5e1'; bar.append(msg);
+    const a = document.createElement('a');
+    a.id = 'dl'; a.textContent = 'Preparing PDF…'; a.setAttribute('aria-disabled', 'true');
+    a.style.cssText = 'height:36px;padding:0 16px;border-radius:9px;display:inline-flex;align-items:center;font:600 13px Inter,sans-serif;color:#fff;background:linear-gradient(135deg,#4f46e5,#06b6d4);text-decoration:none;opacity:.6;cursor:progress';
+    a.addEventListener('click', (e) => { if (a.getAttribute('aria-disabled') === 'true') { e.preventDefault(); msg.textContent = 'Almost ready – one moment…'; } else setTimeout(() => { msg.textContent = 'Saved to your Downloads folder.'; }, 300); });
+    btn.replaceWith(a);
     try {
       const lib = await loadPdfLib();
+      if (document.readyState !== 'complete') await new Promise((r) => window.addEventListener('load', r, { once: true }));
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      page.classList.add('pdfmode');
-      const scale = Math.max(1, Math.min(1.6, 30000 / page.scrollHeight));
+      await Promise.all([...document.images].map((im) => (im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; }))));
+      const node = document.querySelector('.page').cloneNode(true);
+      node.classList.add('pdfmode');
+      const scale = Math.max(1, Math.min(1.6, 30000 / document.querySelector('.page').scrollHeight));
       const blob = await lib().set({
         margin: [10, 8, 12, 8], filename: title + '.pdf',
         image: { type: 'jpeg', quality: 0.88 },
         html2canvas: { scale, useCORS: true, backgroundColor: '#ffffff', logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.k', '.hb', 'h2', '.hero', '.top'] },
-      }).from(page).outputPdf('blob');
-      const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      a.className = 'pdfready'; a.href = url; a.download = title + '.pdf'; a.textContent = 'Save PDF';
-      a.style.cssText = 'height:36px;padding:0 16px;border-radius:9px;display:inline-flex;align-items:center;font:600 13px Inter,sans-serif;color:#fff;background:#16a34a;text-decoration:none';
-      btn.after(a);
-      msg.textContent = 'Ready (' + Math.max(1, Math.round(blob.size / 1024)) + ' KB) – click "Save PDF".';
-      a.addEventListener('click', () => { setTimeout(() => { msg.textContent = 'Saved to your Downloads folder.'; }, 300); });
+      }).from(node).outputPdf('blob');
+      a.href = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      a.download = title + '.pdf';
+      a.textContent = 'Download PDF'; a.removeAttribute('aria-disabled'); a.style.opacity = '1'; a.style.cursor = 'pointer';
+      if (msg.textContent) msg.textContent = 'Ready – click "Download PDF".';
     } catch (e) {
-      msg.textContent = 'Could not create the PDF: ' + (e && e.message ? e.message : e);
+      a.textContent = 'PDF unavailable'; msg.textContent = 'Could not create the PDF: ' + (e && e.message ? e.message : e) + '. Use Print instead.';
     }
-    page.classList.remove('pdfmode');
-    btn.disabled = false; btn.textContent = label;
   }
   function reportFromUrl() {
     const q = new URLSearchParams(location.search), kind = q.get('report');
