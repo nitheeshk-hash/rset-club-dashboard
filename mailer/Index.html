@@ -52,7 +52,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
 <header><div class="hw">
   <img src="https://nitheeshk-hash.github.io/rset-club-dashboard/rset-logo.png" alt="RSET">
   <div><h1>Admin&rsquo;s Corner</h1><div class="sub" id="period">Loading…</div></div>
-  <div class="me"><div id="me"></div><a href="https://claude.ai/artifact/61iu9eCKT6apC9kRSWQ11T" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font:600 12.5px Inter,sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg>Admin guide</a></div>
+  <div class="me"><div id="me"></div><a id="guide" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font:600 12.5px Inter,sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M8 7h8M8 11h6"/></svg>Admin guide</a></div>
 </div></header>
 <main>
   <section class="card">
@@ -227,6 +227,7 @@ async function load() {
   $('period').textContent = `Academic year ${ST.period.ay} · ${ST.period.from} – ${ST.period.to} · dashboard data updated ${ST.period.updated || '—'}`;
   $('me').textContent = 'Signed in as ' + ST.me + (ST.me !== ST.owner ? ' · emails go out from ' + ST.owner : '');
   $('sheetLink').href = ST.sheetUrl;
+  $('guide').href = (ST.url || '') + '?page=guide';
   $('signoff').value = ST.signoff;
   $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`;
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';

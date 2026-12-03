@@ -24,12 +24,16 @@ const LOGOS = {
 };
 
 // ---------------- web app ----------------
-function doGet() {
+function doGet(e) {
   const me = (Session.getActiveUser().getEmail() || '').toLowerCase();
   if (!isAllowed_(me)) {
     return HtmlService.createHtmlOutput('<div style="font-family:Arial;padding:40px;max-width:520px">'
       + '<h2>Not authorised</h2><p>This page is only for the Office of Student Affairs. You are signed in as <b>'
       + escape_(me || 'unknown') + '</b>.</p><p>Ask the Dean – Student Affairs office to add your account.</p></div>').setTitle('RSET Admin’s Corner');
+  }
+  if (e && e.parameter && e.parameter.page === 'guide') {
+    return HtmlService.createHtmlOutputFromFile('Guide').setTitle('Admin Guide – RSET Admin’s Corner')
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('RSET Admin’s Corner')
@@ -290,7 +294,7 @@ function api_state() {
   const S = stats_();
   const p = props_();
   return {
-    me, owner: owner_(), allowed: allowed_(), sheetUrl: sheet_().getUrl(),
+    me, owner: owner_(), url: ScriptApp.getService().getUrl(), allowed: allowed_(), sheetUrl: sheet_().getUrl(),
     coordinators: readCoordinators_(),
     skip: (p.getProperty('SKIP') ? JSON.parse(p.getProperty('SKIP')) : DEFAULT_SKIP).map(rn_),
     signoff: p.getProperty('SIGNOFF') || DEFAULT_SIGNOFF,

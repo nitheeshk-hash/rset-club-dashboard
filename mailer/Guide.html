@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+:root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --soft:#f8fafc; --acc:#4f46e5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef2f7; color: var(--ink); font: 15px/1.6 Inter, system-ui, sans-serif; }
+header { background: linear-gradient(120deg, #0b1530, #1e1b4b 55%, #0e4a5c); color: #fff; padding: 24px; }
+.hw { max-width: 920px; margin: 0 auto; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+header img { height: 52px; filter: brightness(0) invert(1); }
+header h1 { font: 800 26px 'Plus Jakarta Sans', sans-serif; margin: 0; }
+header .sub { color: #c7d2fe; font-size: 13px; }
+header button { margin-left: auto; font: 600 13px Inter, sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 9px; padding: 8px 14px; cursor: pointer; }
+nav { max-width: 920px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { font-size: 13px; font-weight: 600; color: var(--acc); background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; text-decoration: none; }
+main { max-width: 920px; margin: 0 auto; padding: 16px 16px 60px; display: grid; gap: 16px; }
+section { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; }
+h2 { font: 700 20px 'Plus Jakarta Sans', sans-serif; margin: 0 0 8px; padding-left: 10px; border-left: 4px solid var(--acc); }
+.lead { font-weight: 600; margin: 0 0 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); background: var(--soft); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+ol, ul { padding-left: 22px; margin: 8px 0; } li { margin: 6px 0; }
+code { background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-size: 13px; }
+.note { color: var(--mut); font-size: 13.5px; }
+@media print { body { background: #fff; } header button, nav { display: none; } section { border: 0; padding: 8px 0; break-inside: avoid; } header { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+@media (max-width: 640px) { section { padding: 18px 16px; } .tw { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <img src="https://nitheeshk-hash.github.io/rset-club-dashboard/rset-logo.png" alt="RSET">
+  <div><h1>Admin Guide</h1><div class="sub">RSET Event Analytics · Admin’s Corner · updated 4 December 2026</div></div>
+  <button type="button" onclick="window.print()">Print / save as PDF</button>
+</div></header>
+<nav>
+  <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#clubs" target="_self">Adding or hiding a club</a>
+  <a href="#targets" target="_self">Targets and emails</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a>
+</nav>
+<main>
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="lead">The public dashboard shows event activity for RSET’s clubs, associations and professional bodies, and updates itself every morning at 6 AM. Admin’s Corner is the private page where Student Affairs manages coordinators, emails, targets and the club list.</p>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Where</th><th>Who can use it</th></tr>
+    <tr><td>Dashboard (public)</td><td><a href="https://nitheeshk-hash.github.io/rset-club-dashboard/">nitheeshk-hash.github.io/rset-club-dashboard</a></td><td>Anyone</td></tr>
+    <tr><td>Admin’s Corner (private)</td><td>The <b>Admin’s Corner</b> button at the top of the dashboard</td><td>deanstudentaffairs@ and accounts on its access list</td></tr>
+    <tr><td>Coordinator list and send log</td><td><b>Open the Google Sheet</b> button in Admin’s Corner</td><td>deanstudentaffairs@</td></tr>
+    <tr><td>Admin’s Corner code</td><td>script.google.com, project “RSET Club Mailer”</td><td>deanstudentaffairs@</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Data:</b> events come from Events @ RSET (and the RSMS export from July 2023). Only events recorded there are counted.</li>
+    <li><b>Emails</b> are sent from deanstudentaffairs@rajagiritech.edu.in as “Dean Student Affairs”.</li>
+    <li><b>Privacy:</b> email IDs never appear on the public dashboard; only faculty coordinator names do.</li>
+  </ul>
+</section>
+<section id="semester">
+  <h2>Each semester</h2>
+  <p class="lead">At the start of each semester, refresh the coordinator list; everything else runs on its own once the monthly emails are switched on.</p>
+  <ol>
+    <li><b>Update coordinators.</b> In Admin’s Corner, click <b>Download blank template</b>, fill in the faculty coordinator names and emails and each club’s email ID (one row per coordinator; repeat the club name for several), then <b>Upload Excel sheet</b>, check the preview and click <b>Save – replace current list</b>. The upload replaces the whole list, so include everyone.</li>
+    <li><b>Check the preview.</b> Rows matched to the wrong club can be corrected in the dropdown before saving; email typos such as “rajairitech” are fixed automatically and marked.</li>
+    <li><b>Choose what is public.</b> Tick <b>Show faculty coordinator names on the public dashboard</b>. Names appear on the dashboard at the next 6 AM update.</li>
+    <li><b>Send status emails (optional, any time).</b> In section 2, tick the clubs and recipients (<b>Faculty coordinators</b>, <b>Club email IDs</b>), keep <b>Attach the club’s PDF report</b> and <b>One email per faculty coordinator</b> ticked, use <b>Preview</b> and <b>Send test to me</b>, then <b>Send to all</b>.</li>
+    <li><b>Automatic monthly emails.</b> Signed in as deanstudentaffairs@, tick <b>Send automatically on the 1st of every month</b>, pick a time and click <b>Save schedule</b>. Click Save schedule again whenever you change the club or recipient selection.</li>
+  </ol>
+  <p class="note">Every email sent is recorded in the <b>Send log</b> tab of the Google Sheet. Google allows about 1,500 emails a day from the account; one round uses under 100.</p>
+</section>
+<section id="clubs">
+  <h2>Adding or hiding a club</h2>
+  <p class="lead">New and closed clubs are handled in Admin’s Corner, section <b>Clubs on the dashboard</b>; changes appear at the next 6 AM update.</p>
+  <ul>
+    <li><b>Add a club:</b> enter the name as it should appear, choose its type, and enter the organiser name(s) it uses on Events @ RSET, separated by commas. Use the exact name – a general word like “Robotics” would also match other organisers. Past events with that organiser name are counted automatically.</li>
+    <li><b>Hide a club</b> that has closed: pick it under <b>Hide an existing club</b>. It disappears from the dashboard, reports and emails; its past events stay in the data.</li>
+    <li><b>Undo</b> either change from the list under the form.</li>
+    <li><b>Coordinators</b> of a new club go into the next Excel upload (its name appears in the template after the 6 AM update).</li>
+  </ul>
+  <p class="note">These need a code change (ask whoever maintains the dashboard): renaming a club, adding a club logo, changing the event levels or impact points.</p>
+</section>
+<section id="targets">
+  <h2>Targets, reminders and summaries</h2>
+  <p class="lead">The target is 15 events per organisation per semester, including 4 on a Saturday or Sunday; all of this is set in Admin’s Corner, section <b>Targets and management summary</b>.</p>
+  <div class="tw"><table>
+    <tr><th>Setting</th><th>What it does</th><th>When it runs</th></tr>
+    <tr><td>Events / weekend events per semester</td><td>Shown on cards, details, reports and emails; doubled for a full year</td><td>Dashboard updates at 6 AM</td></tr>
+    <tr><td>Management summary recipients</td><td>Summary email with the consolidated PDF to the Principal, Dean and others listed</td><td>1st of each month, with the automatic emails</td></tr>
+    <tr><td>Target reminders</td><td>Email to organisations behind target, saying how many events are still needed</td><td>15th of the months ticked (suggested: October, March)</td></tr>
+    <tr><td>Appreciation emails</td><td>Congratulations to organisations that met both targets; they also get a “Target achieved” badge</td><td>1 December and 1 July</td></tr>
+  </table></div>
+  <ul>
+    <li>Semesters: odd = 1 July – 30 November, even = 1 December – 30 June. The automatic monthly emails skip July (new academic year), but appreciation emails still go out on 1 July.</li>
+    <li>Reminders, appreciation emails and the monthly run need the automatic schedule switched on, by deanstudentaffairs@.</li>
+    <li>Test buttons (<b>Send summary to me</b>, <b>Reminder test to me</b>, <b>Appreciation test to me</b>, <b>Send test to me</b>) send only to you.</li>
+  </ul>
+</section>
+<section id="reports">
+  <h2>Reports and TV mode</h2>
+  <p class="lead">Reports count only events already held, up to the day they are made, so they match the emails.</p>
+  <ul>
+    <li><b>Consolidated report:</b> choose the year, semester and filters on the dashboard, click <b>Download report</b>, then <b>Download PDF</b> (one click, ready in about two seconds) or <b>Download for Excel</b>. It holds charts by month, top organisations (lead and in association), impact, event type, day of the week and weekends, plus the organisations needing attention and a table of all organisations.</li>
+    <li><b>Club report:</b> open any organisation, pick the year under <b>Club report for</b>, click <b>Club report (PDF)</b>, then <b>Download PDF</b>. This is the same PDF attached to the club emails.</li>
+    <li><b>Safari:</b> always use <b>Download PDF</b>, not Print → Save as PDF – Safari’s print-to-PDF can save empty files.</li>
+    <li><b>TV mode:</b> the <b>TV mode</b> button opens a full-screen slideshow for a notice-board screen; it changes slide every 12 seconds and refreshes its data every hour. Use <b>Full screen</b> and <b>Exit</b>, or the arrow keys.</li>
+    <li><b>Impact score</b> weights events by level: College or Department 1, Inter-College or University 2, State 3, National 4, International 5.</li>
+  </ul>
+</section>
+<section id="update">
+  <h2>Updating Admin’s Corner</h2>
+  <p class="lead">Admin’s Corner only changes when someone pastes new code and deploys a new version; the dashboard itself updates without this.</p>
+  <ol>
+    <li>Sign in as deanstudentaffairs@ and open <b>script.google.com</b>, project “RSET Club Mailer”.</li>
+    <li>Paste the new code into <b>Code.gs</b>, <b>Index</b>, <b>Guide</b> (shown as .html) and, if changed, <b>appsscript.json</b>: click the file, Cmd + A, Cmd + V, Cmd + S. The HTML files must be named exactly <code>Index</code> and <code>Guide</code>.</li>
+    <li>If Google asks for new permissions, choose the function <b>setup</b>, click <b>Run</b> and allow. “App isn’t verified” is normal for the college’s own script: Advanced → Go to RSET Club Mailer.</li>
+    <li><b>Deploy → Manage deployments → pencil → Version: New version → Deploy.</b> The web address stays the same, so the dashboard button keeps working.</li>
+    <li>Reopen Admin’s Corner and use a test button to check.</li>
+  </ol>
+  <p class="note">The source code is kept in the project’s GitHub repository (folder <code>mailer</code>) together with the dashboard.</p>
+</section>
+<section id="help">
+  <h2>If something goes wrong</h2>
+  <div class="tw"><table>
+    <tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr>
+    <tr><td>“Updated” date at the top of the dashboard stops changing</td><td>The 6 AM update could not reach Events @ RSET</td><td>Check again the next morning; if still stuck, ask the maintainer to look at the GitHub “Daily event refresh” run</td></tr>
+    <tr><td>Dashboard looks old after a change</td><td>Browser shows a saved copy</td><td>Reload with Cmd + Option + R</td></tr>
+    <tr><td>An event is missing from the counts</td><td>Not entered on RSMS / Events @ RSET, or its organiser name does not match the club</td><td>Ask the club to enter it in RSMS; for a new spelling, add it as an organiser name in Admin’s Corner</td></tr>
+    <tr><td>“Not authorised” in Admin’s Corner</td><td>Account not on the access list</td><td>deanstudentaffairs@ adds it under <b>Who can use this page</b></td></tr>
+    <tr><td>Coordinator names not on the dashboard</td><td>Names not saved, or the box not ticked</td><td>Upload in Admin’s Corner, tick <b>Show faculty coordinator names</b>, wait for 6 AM</td></tr>
+    <tr><td>Emails did not go out on the 1st</td><td>Automatic schedule off, or a Google sending limit</td><td>Check <b>Send automatically…</b> and the <b>Send log</b> tab; resend with <b>Send to all</b></td></tr>
+    <tr><td>Admin’s Corner shows an error after an update</td><td>Code pasted incompletely or not deployed</td><td>Re-paste the files and deploy a <b>New version</b></td></tr>
+    <tr><td>PDF saved from Safari is blank</td><td>Safari’s print-to-PDF</td><td>Use the <b>Download PDF</b> button instead</td></tr>
+  </table></div>
+</section>
+</main>
+</body>
+</html>
