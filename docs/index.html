@@ -4,667 +4,984 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RSET Club Events</title>
-<meta name="description" content="Event statistics of RSET clubs, associations and professional bodies by academic year and semester. Updated daily from the RSET website.">
+<meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
-/* Layout: report-style console. Sticky period bar, KPI strip, two-column analysis grid, full-width heatmap, attention list, event log. */
+/* Layout: navy header with animated aurora; glass filter rail; KPI cards; tabbed workspace; slide-in club drawer. */
 :root {
-  --bg: #f4f6fa; --panel: #ffffff; --ink: #14213d; --muted: #5d6b82; --faint: #8b97ab; --line: #e3e8f0; --line-2: #eef1f6;
-  --brand: #8c1d40; --brand-soft: #f7e9ee; --odd: #2e5aac; --odd-soft: #e8eefa; --even: #c0567a; --even-soft: #fbecf1;
-  --good: #1f8a5b; --good-soft: #e5f5ed; --warn: #b7791f; --warn-soft: #fdf3e1; --bad: #c53030; --bad-soft: #fdecec;
-  --display: 'Manrope', 'Segoe UI', system-ui, sans-serif; --body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --radius: 12px; --shadow: 0 1px 2px rgba(20,33,61,.04), 0 4px 16px rgba(20,33,61,.05);
+  --bg: #f3f6fb; --panel: #ffffff; --panel-2: #f8fafd; --ink: #0b1630; --muted: #5b6886; --faint: #94a0b8;
+  --line: #e2e8f2; --line-2: #eef2f8;
+  --a1: #4f46e5; --a2: #06b6d4; --a1-soft: #eef0ff; --a2-soft: #e3f8fc;
+  --odd: #4f46e5; --even: #0ea5a4;
+  --good: #059669; --good-soft: #e3f7ef; --warn: #d97706; --warn-soft: #fef3e2; --bad: #dc2626; --bad-soft: #fde9e9;
+  --hero-1: #070d22; --hero-2: #0f1d4a; --hero-ink: #e8edff; --hero-muted: #9aa8d6;
+  --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; --body: 'Inter', 'Segoe UI', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --r: 16px; --shadow: 0 1px 2px rgba(11,22,48,.04), 0 10px 30px -12px rgba(11,22,48,.12);
+  --cat-1: #4f46e5; --cat-2: #06b6d4; --cat-3: #f59e0b; --cat-4: #ec4899; --cat-5: #94a3b8;
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #070c1c; --panel: #0e1630; --panel-2: #121c3a; --ink: #e8edff; --muted: #a2afd2; --faint: #6c7aa3;
+  --line: #1f2b4f; --line-2: #182343; --a1-soft: #1c1f4d; --a2-soft: #0b3140;
+  --good-soft: #0b3326; --warn-soft: #3a2a0c; --bad-soft: #3d1416; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.6);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; -webkit-font-smoothing: antialiased; }
 [hidden] { display: none !important; }
 button, input, select { font: inherit; color: inherit; }
-a { color: var(--odd); }
-.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1360px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-/* Header */
-.top { background: var(--panel); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding-block: 18px; }
-.brand { display: flex; gap: 14px; align-items: center; min-width: 0; }
-.mark { width: 44px; height: 44px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: .02em; flex: none; }
-.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
-h1 { font-family: var(--display); font-size: clamp(20px, 2.6vw, 28px); font-weight: 800; margin: 2px 0 0; letter-spacing: -0.02em; text-wrap: balance; }
-.sync { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+/* Hero */
+.hero { position: relative; overflow: hidden; color: var(--hero-ink);
+  background: radial-gradient(1200px 400px at 80% -20%, #3b2fd6 0%, transparent 60%), radial-gradient(900px 380px at 0% 0%, #0b6b8a 0%, transparent 55%), linear-gradient(160deg, var(--hero-1), var(--hero-2));
+  padding-block: 26px 120px; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(148,170,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148,170,255,.08) 1px, transparent 1px);
+  background-size: 44px 44px; mask-image: radial-gradient(ellipse at 60% 0%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 60% 0%, #000 30%, transparent 75%); }
+.aurora { position: absolute; left: 20%; top: -60%; width: 70%; aspect-ratio: 1; pointer-events: none; opacity: .45; filter: blur(70px); border-radius: 50%;
+  background: conic-gradient(from 0deg, #4f46e5, #06b6d4, #a855f7, #4f46e5); }
+@media (prefers-reduced-motion: no-preference) { .aurora { animation: spin 24s linear infinite; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero .wrap { position: relative; display: grid; gap: 20px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 13px;
+  background: linear-gradient(135deg, #8c1d40, #c2185b); box-shadow: 0 0 0 1px rgba(255,255,255,.15), 0 8px 24px rgba(194,24,91,.35); color: #fff; letter-spacing: .03em; }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--hero-muted); }
+.hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw, 38px); margin: 2px 0 0; letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #fff, #c7d2fe 55%, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--hero-muted); padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(148,170,255,.25); background: rgba(255,255,255,.05); }
+.live b { color: var(--hero-ink); font-weight: 600; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+@media (prefers-reduced-motion: no-preference) { .pulse { animation: pulse 2s infinite; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.6); } 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.icon-btn { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; border: 1px solid rgba(148,170,255,.25); background: rgba(255,255,255,.06); color: var(--hero-ink); }
+.icon-btn:hover { background: rgba(255,255,255,.14); }
+.lede { margin: 0; max-width: 82ch; font-size: 15px; line-height: 1.6; color: var(--hero-muted); }
+.lede b { color: #fff; font-weight: 600; }
 
-/* Period bar */
-.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(244,246,250,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.bar .wrap { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding-block: 12px; }
-.field { display: flex; align-items: center; gap: 8px; }
-.field > span { font-size: 12px; font-weight: 600; color: var(--muted); }
-select, input[type="search"] { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; min-width: 0; }
-select:focus, input:focus, button:focus-visible { outline: 2px solid var(--odd); outline-offset: 1px; }
-.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 2px; }
-.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.seg button:not([aria-pressed="true"]):hover { background: var(--bg); color: var(--ink); }
-.toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
-.toggle input { width: 16px; height: 16px; accent-color: var(--brand); }
-.range { font-size: 12px; color: var(--muted); margin-left: auto; white-space: nowrap; }
-.range b { color: var(--ink); font-weight: 600; }
-.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
-.btn:hover { border-color: var(--faint); }
-.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-.btn.primary:hover { filter: brightness(1.08); }
-
-main.wrap { display: grid; gap: 18px; padding-block: 20px 40px; }
-.lede { font-size: 15px; line-height: 1.6; color: var(--muted); margin: 0; max-width: 90ch; }
-.lede b { color: var(--ink); font-weight: 600; }
+/* Filter rail */
+.rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; margin-top: -92px; }
+.rail-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; border-radius: 14px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(148,170,255,.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: background .25s, border-color .25s, box-shadow .25s; }
+.rail.stuck .rail-inner { background: color-mix(in srgb, var(--panel) 90%, transparent); border-color: var(--line); box-shadow: var(--shadow); }
+.ctl { display: flex; align-items: center; gap: 8px; }
+.ctl label, .ctl > span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--hero-muted); }
+.rail.stuck .ctl label, .rail.stuck .ctl > span { color: var(--muted); }
+.sel { appearance: none; -webkit-appearance: none; border-radius: 10px; padding: 8px 32px 8px 12px; font-size: 13px; font-weight: 500; cursor: pointer; max-width: 240px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6886' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border: 1px solid var(--line); color: #0b1630; }
+:root[data-theme="dark"] .sel { background-color: var(--panel-2); color: var(--ink); }
+.seg { display: inline-flex; padding: 3px; border-radius: 11px; background: #fff; border: 1px solid var(--line); gap: 2px; position: relative; }
+:root[data-theme="dark"] .seg { background: var(--panel-2); }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #5b6886; cursor: pointer; white-space: nowrap; position: relative; z-index: 1; transition: color .2s; }
+:root[data-theme="dark"] .seg button { color: var(--muted); }
+.seg button[aria-pressed="true"] { color: #fff; }
+.seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 8px; background: linear-gradient(135deg, var(--a1), #7c6cf6); box-shadow: 0 4px 12px rgba(79,70,229,.35); transition: left .3s cubic-bezier(.2,.8,.2,1), width .3s cubic-bezier(.2,.8,.2,1); }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--hero-ink); user-select: none; position: relative; }
+.rail.stuck .switch { color: var(--ink); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch i { width: 34px; height: 20px; border-radius: 999px; background: #94a0b8; position: relative; transition: background .2s; flex: none; }
+.switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked + i { background: var(--a1); }
+.switch input:checked + i::after { transform: translateX(14px); }
+.switch input:focus-visible + i { outline: 2px solid var(--a2); outline-offset: 2px; }
+.range { margin-left: auto; font-size: 12px; color: var(--hero-muted); white-space: nowrap; }
+.rail.stuck .range { color: var(--muted); }
+.range b { color: var(--hero-ink); font-weight: 600; }
+.rail.stuck .range b { color: var(--ink); }
 
 /* KPIs */
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
-.kpi { padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
-.kpi .label { font-size: 12px; font-weight: 600; color: var(--muted); }
-.kpi .num { font-family: var(--display); font-size: 32px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.kpi .num.name { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
-.kpi .foot { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.delta { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; position: relative; z-index: 2; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px 12px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  display: grid; gap: 4px; align-content: start; transition: transform .25s, box-shadow .25s; min-width: 0; }
+.kpi:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -18px rgba(79,70,229,.4); }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+.k-head { display: flex; justify-content: space-between; align-items: center; }
+.k-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.k-ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--a1-soft); color: var(--a1); }
+.k-val { font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.k-val.name { font-size: 20px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; overflow-wrap: anywhere; }
+.k-foot { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 22px; }
+.kpi svg.spark { width: 100%; height: 34px; display: block; margin-top: 2px; }
+.kpi.warn::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+.kpi.warn .k-ico { background: var(--warn-soft); color: var(--warn); }
+.kpi.warn .k-val { color: var(--warn); }
+.kpi.clickable { cursor: pointer; }
+.delta { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
 .delta.up { color: var(--good); background: var(--good-soft); }
 .delta.down { color: var(--bad); background: var(--bad-soft); }
 .delta.flat { color: var(--muted); background: var(--line-2); }
-.kpi.alert .num { color: var(--warn); }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin: 24px 0 16px; border-bottom: 1px solid var(--line); position: relative; overflow-x: auto; scrollbar-width: none; }
+.tabs button { border: 0; background: none; padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; }
+.tabs button[aria-selected="true"], .tabs button:hover { color: var(--ink); }
+.badge { font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--line-2); color: var(--muted); }
+.tabs button[aria-selected="true"] .badge { background: var(--a1-soft); color: var(--a1); }
+.ink { position: absolute; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1); }
+.pane { display: grid; gap: 16px; padding-bottom: 40px; }
+@media (prefers-reduced-motion: no-preference) { .pane.enter { animation: rise .45s cubic-bezier(.2,.8,.2,1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Panels */
-.grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
-.panel { padding: 18px; }
-.ph { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.ph h2 { font-family: var(--display); font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
-.ph p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.seg.sm button { padding: 4px 9px; font-size: 12px; }
-
-/* Bars */
-.bars { display: grid; gap: 2px; }
-.brow { display: grid; grid-template-columns: minmax(120px, 36%) minmax(0, 1fr) 3.4em; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; border: 0; background: transparent; text-align: left; cursor: pointer; width: 100%; }
-.brow:hover { background: var(--bg); }
-.brow.on { background: var(--brand-soft); }
-.bname { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.btrack { height: 12px; background: var(--line-2); border-radius: 4px; overflow: hidden; display: flex; }
-.btrack i { display: block; height: 100%; }
-.btrack i.o { background: var(--odd); }
-.btrack i.e { background: var(--even); }
-.bval { font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-.bval.zero { color: var(--bad); }
-.prev { font-size: 11px; color: var(--faint); font-weight: 500; display: block; }
-@media (max-width: 520px) { .brow { grid-template-columns: minmax(0, 1fr) 3.4em; } .btrack { grid-column: 1 / -1; grid-row: 2; } }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.grid { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.c-8 { grid-column: span 8; } .c-4 { grid-column: span 4; } .c-12 { grid-column: span 12; } .c-7 { grid-column: span 7; } .c-5 { grid-column: span 5; }
+@media (max-width: 1000px) { .c-8, .c-4, .c-7, .c-5 { grid-column: span 12; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+.ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.ph h2 { font-family: var(--display); font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.ph p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); align-items: center; }
 .legend span { display: inline-flex; gap: 6px; align-items: center; }
 .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.more { display: flex; justify-content: center; margin-top: 10px; }
-
-/* Charts */
-.chart { position: relative; min-height: 240px; }
+.legend i.dash { height: 0; border-top: 2px dashed var(--faint); border-radius: 0; width: 16px; }
+.chart { position: relative; min-height: 260px; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { font-family: var(--body); font-size: 11px; fill: var(--muted); }
-.chart .val { fill: var(--ink); font-weight: 600; }
-.tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap; box-shadow: 0 8px 24px rgba(20,33,61,.25); z-index: 5; }
-.tip b { font-weight: 700; }
+.chart .val { fill: var(--ink); font-family: var(--mono); font-weight: 600; font-size: 11px; }
+.tip { position: absolute; pointer-events: none; z-index: 10; min-width: 150px; background: #0b1630; color: #fff; border-radius: 10px; padding: 9px 11px; font-size: 12px; line-height: 1.55;
+  box-shadow: 0 14px 34px rgba(11,22,48,.35); border: 1px solid rgba(148,170,255,.25); opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; left: 0; top: 0; }
+.tip.on { opacity: 1; transform: none; }
+.tip b { font-weight: 600; display: block; margin-bottom: 2px; }
+.tip .row { display: flex; justify-content: space-between; gap: 16px; }
+.tip .row span:first-child { color: #b8c3e6; }
+.tip .row span:last-child { font-family: var(--mono); }
 
-/* Heatmap */
+.board { display: grid; gap: 4px; }
+.lrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) 64px; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 10px; cursor: pointer; border: 0; background: none; text-align: left; width: 100%; transition: background .15s; }
+.lrow:hover { background: var(--panel-2); }
+.rank { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 600; background: var(--line-2); color: var(--muted); }
+.rank.r1 { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff; } .rank.r2 { background: linear-gradient(135deg, #cbd5e1, #94a3b8); color: #fff; } .rank.r3 { background: linear-gradient(135deg, #f0a77a, #c2703d); color: #fff; }
+.lmain { display: grid; gap: 5px; min-width: 0; }
+.lname { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ltrack { height: 7px; border-radius: 99px; background: var(--line-2); overflow: hidden; }
+.ltrack i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.lval { text-align: right; display: grid; justify-items: end; gap: 2px; }
+.lval b { font-family: var(--mono); font-size: 14px; }
+
+.donut { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: center; }
+@media (max-width: 1180px) and (min-width: 1001px) { .donut { grid-template-columns: 1fr; justify-items: center; } }
+@media (max-width: 480px) { .donut { grid-template-columns: 1fr; justify-items: center; } }
+.dleg { display: grid; gap: 6px; width: 100%; }
+.dleg button { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 9px; border-radius: 9px; border: 1px solid transparent; background: none; cursor: pointer; text-align: left; font-size: 13px; }
+.dleg button:hover, .dleg button.on { background: var(--panel-2); border-color: var(--line); }
+.dleg i { width: 12px; height: 12px; border-radius: 4px; }
+.dleg b { font-family: var(--mono); font-size: 12px; }
+
+.hbars { display: grid; gap: 10px 28px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.hb { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: 12px; }
+.hb span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.hb .tr { height: 10px; background: var(--line-2); border-radius: 99px; overflow: hidden; }
+.hb .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #a78bfa, var(--a1)); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.hb b { font-family: var(--mono); text-align: right; }
+
+/* Clubs */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.search { position: relative; flex: 1 1 240px; max-width: 380px; }
+.search input { width: 100%; padding: 9px 12px 9px 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+input:focus, .sel:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--a1); outline-offset: 1px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.cc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 10px; display: grid; gap: 8px; cursor: pointer; text-align: left; position: relative; overflow: hidden;
+  transition: transform .22s, box-shadow .22s, border-color .22s; box-shadow: var(--shadow); }
+.cc:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--a1) 35%, var(--line)); box-shadow: 0 20px 40px -20px rgba(79,70,229,.45); }
+@media (prefers-reduced-motion: no-preference) { .cc.pop { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; } }
+.cc-top { display: flex; gap: 10px; align-items: center; }
+.av { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 12px; flex: none; }
+.cc-name { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.cc-cat { font-size: 11px; color: var(--muted); }
+.cc-mid { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.cc-n { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.cc-n small { font-family: var(--body); font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.cc-r { display: grid; justify-items: end; gap: 4px; }
+.chip { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--good-soft); color: var(--good); } .chip.warn { background: var(--warn-soft); color: var(--warn); } .chip.bad { background: var(--bad-soft); color: var(--bad); }
+.cc svg { width: 100%; height: 38px; display: block; }
+.cc-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); }
 .heatwrap { overflow-x: auto; }
-table.heat { border-collapse: separate; border-spacing: 3px; width: 100%; min-width: 560px; font-size: 12px; }
-.heat th { font-weight: 600; color: var(--muted); padding: 4px 6px; text-align: center; white-space: nowrap; }
-.heat th.club { text-align: left; }
-.heat td.club { white-space: nowrap; padding: 4px 8px 4px 0; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
-.heat td.cell { text-align: center; border-radius: 5px; padding: 6px 4px; font-variant-numeric: tabular-nums; cursor: pointer; font-weight: 600; min-width: 52px; }
-.heat td.cell:hover { outline: 2px solid var(--ink); outline-offset: -1px; }
-.heat td.cell.sel { box-shadow: inset 0 0 0 2px var(--brand); }
-.heat th.sel { color: var(--brand); }
-.heat td.tot { text-align: right; font-weight: 700; padding-left: 8px; font-variant-numeric: tabular-nums; }
+table.heat { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 560px; font-size: 12px; }
+.heat th { font-weight: 600; color: var(--muted); padding: 6px; text-align: center; white-space: nowrap; font-size: 11px; letter-spacing: .04em; }
+.heat th.l, .heat td.l { text-align: left; }
+.heat td.l { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; cursor: pointer; }
+.heat td.l:hover { color: var(--a1); }
+.heat td.cell { text-align: center; border-radius: 7px; padding: 8px 4px; font-family: var(--mono); font-weight: 600; min-width: 56px; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.heat td.cell:hover { transform: scale(1.08); box-shadow: 0 6px 16px rgba(11,22,48,.2); }
+.heat td.cell.sel { outline: 2px solid var(--ink); outline-offset: -2px; }
+.heat td.t { text-align: right; font-family: var(--mono); font-weight: 700; padding-left: 10px; }
 
 /* Attention */
-.attn { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-.acard { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; cursor: pointer; background: var(--panel); text-align: left; }
-.acard:hover { border-color: var(--faint); }
-.acard .t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.acard .n { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
-.acard .c { font-family: var(--display); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
-.acard .s { font-size: 12px; color: var(--muted); }
-.pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
-.pill.bad { background: var(--bad-soft); color: var(--bad); }
-.pill.warn { background: var(--warn-soft); color: var(--warn); }
-.pill.ok { background: var(--good-soft); color: var(--good); }
-.slider { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
-.slider input { accent-color: var(--brand); width: 120px; }
-.slider b { color: var(--ink); min-width: 1.2em; display: inline-block; text-align: center; }
+.att-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.att-sum div { border-radius: 14px; padding: 16px 18px; display: grid; gap: 4px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+.att-sum b { font-family: var(--display); font-size: 30px; font-variant-numeric: tabular-nums; }
+.att-sum span { font-size: 12px; color: var(--muted); }
+.att-sum .bad b { color: var(--bad); } .att-sum .warn b { color: var(--warn); } .att-sum .q b { color: var(--a1); } .att-sum .ok b { color: var(--good); }
+.slider { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.slider input { accent-color: var(--a1); width: 160px; }
+.slider b { font-family: var(--mono); color: var(--ink); min-width: 1.5em; text-align: center; }
+.tw { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 780px; }
+.t th { position: sticky; top: 0; background: var(--panel-2); text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; z-index: 1; }
+.t td { padding: 11px 14px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+.t tbody tr { transition: background .15s; }
+.t tbody tr:hover { background: var(--panel-2); }
+.t tr.click { cursor: pointer; }
+.t td.n { font-family: var(--mono); font-weight: 600; text-align: right; }
+.mini { display: inline-flex; gap: 6px; align-items: flex-end; }
+.mini span { display: grid; justify-items: center; gap: 3px; }
+.mini span > div { height: 22px; display: flex; align-items: flex-end; }
+.mini i { width: 14px; border-radius: 3px; background: var(--a1); display: block; }
+.mini i.z { background: var(--line); }
+.mini em { font-style: normal; font-size: 10px; color: var(--faint); font-family: var(--mono); }
 
-/* Spotlight */
-.spot { padding: 18px; display: grid; gap: 14px; border-left: 4px solid var(--brand); }
-.spot-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: start; }
-.spot h2 { font-family: var(--display); font-size: 20px; margin: 2px 0 0; }
-.spot-stats { display: flex; flex-wrap: wrap; gap: 24px; }
-.spot-stats div { display: grid; gap: 2px; }
-.spot-stats b { font-family: var(--display); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.spot-stats span { font-size: 12px; color: var(--muted); }
-
-/* Table */
-.tablewrap { overflow: auto; max-height: 620px; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
-table.log { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
-.log th { position: sticky; top: 0; background: #f8fafc; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); z-index: 1; white-space: nowrap; }
-.log td { padding: 10px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
-.log tr:hover td { background: #fafbfd; }
-.log td.d { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Events */
+.log td.d { white-space: nowrap; font-family: var(--mono); font-size: 12px; }
 .log a { color: var(--ink); text-decoration: none; font-weight: 500; }
-.log a:hover { color: var(--odd); text-decoration: underline; }
-.tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--line-2); white-space: nowrap; margin: 1px 4px 1px 0; }
-.sem { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
-.sem.o { background: var(--odd-soft); color: var(--odd); }
-.sem.e { background: var(--even-soft); color: var(--even); }
-.up { font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--good); background: var(--good-soft); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
-.empty { color: var(--muted); padding: 20px; text-align: center; }
-.count { font-size: 12px; color: var(--muted); }
-.note { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 12px 0 0; }
-.notice { margin: 0; font-size: 13px; color: var(--warn); background: var(--warn-soft); border: 1px solid #f1dcb3; border-radius: 10px; padding: 10px 14px; }
-footer { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 24px; }
-@media (prefers-reduced-motion: no-preference) { .btrack i, .brow { transition: width .35s ease, background .15s; } }
+.log a:hover { color: var(--a1); text-decoration: underline; }
+.sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--a1-soft); color: var(--a1); margin: 1px 4px 1px 0; white-space: nowrap; cursor: pointer; border: 0; }
+.sem { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.sem.o { background: var(--a1-soft); color: var(--odd); } .sem.e { background: var(--a2-soft); color: var(--even); }
+.up { font-size: 10px; font-weight: 700; letter-spacing: .05em; color: var(--good); background: var(--good-soft); border-radius: 5px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--panel); }
+.btn.primary { border: 0; color: #fff; background: linear-gradient(135deg, var(--a1), #7c3aed); box-shadow: 0 8px 20px -8px rgba(79,70,229,.6); }
+.btn.primary:hover { filter: brightness(1.08); }
+.count { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 4px 0 0; }
+
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: rgba(7,13,34,.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); z-index: 61; background: var(--bg); box-shadow: -20px 0 60px rgba(7,13,34,.3);
+  transform: translateX(105%); transition: transform .4s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; visibility: hidden;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.drawer.on { transform: none; visibility: visible; }
+.dhead { padding: 22px 22px 18px; color: var(--hero-ink); background: linear-gradient(160deg, var(--hero-1), var(--hero-2)); position: relative; overflow: hidden; }
+.dhead .aurora { opacity: .35; left: 0; width: 100%; top: -80%; }
+.dhead > *:not(.aurora) { position: relative; }
+.dtop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.dhead h3 { font-family: var(--display); font-size: 22px; margin: 6px 0 0; }
+.dstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.dstats div { background: rgba(255,255,255,.07); border: 1px solid rgba(148,170,255,.2); border-radius: 12px; padding: 10px 12px; }
+.dstats b { display: block; font-family: var(--display); font-size: 21px; }
+.dstats span { font-size: 11px; color: var(--hero-muted); }
+.dbody { overflow-y: auto; padding: 18px 22px 28px; display: grid; gap: 16px; align-content: start; flex: 1; }
+.dlist { display: grid; gap: 8px; }
+.ditem { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+.ditem:hover { border-color: var(--a1); transform: translateX(-2px); }
+.dd { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; line-height: 1.3; }
+.dd b { display: block; font-size: 18px; color: var(--ink); font-family: var(--display); }
+.dt { font-size: 13px; font-weight: 500; }
+footer { color: var(--muted); font-size: 12px; text-align: center; padding: 10px 0 30px; }
+footer a { color: var(--a1); }
+@media (max-width: 640px) { .range { margin-left: 0; } .hero { padding-bottom: 210px; } .rail { margin-top: -196px; } .sel { max-width: 100%; } }
 </style>
 </head>
 <body>
 
-<header class="top">
+<header class="hero">
+  <div class="aurora"></div>
   <div class="wrap">
-    <div class="brand">
-      <div class="mark">RSET</div>
-      <div>
-        <div class="eyebrow">Clubs, associations &amp; professional bodies</div>
-        <h1>RSET Club Events</h1>
+    <div class="hero-top">
+      <div class="brand">
+        <div class="logo">RSET</div>
+        <div>
+          <div class="eyebrow">Clubs · Associations · Professional bodies</div>
+          <h1>Club Events Analytics</h1>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <span class="live"><span class="pulse"></span>Updated <b id="synced">—</b></span>
+        <button class="icon-btn" id="theme" type="button" aria-label="Switch between light and dark mode" title="Light / dark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
       </div>
     </div>
-    <div class="sync"><span class="dot"></span>Updated <b id="synced">—</b></div>
+    <p class="lede" id="lede">Loading event data…</p>
   </div>
 </header>
 
-<nav class="bar" aria-label="Period">
+<div class="rail" id="rail">
   <div class="wrap">
-    <label class="field"><span>Academic year</span><select id="f-ay"></select></label>
-    <label class="field"><span>Type</span><select id="f-cat"></select></label>
-    <label class="field"><span>Event type</span><select id="f-etype"></select></label>
-    <div class="field"><span>Semester</span>
-      <div class="seg" id="f-sem" role="group" aria-label="Semester">
-        <button type="button" data-v="all" aria-pressed="true">Full year</button>
-        <button type="button" data-v="odd" aria-pressed="false">Odd (Jul–Nov)</button>
-        <button type="button" data-v="even" aria-pressed="false">Even (Dec–Jun)</button>
-      </div>
-    </div>
-    <label class="toggle"><input type="checkbox" id="f-cmp" checked> Compare with previous year</label>
-    <span class="range" id="range">—</span>
-  </div>
-</nav>
-
-<main class="wrap">
-  <p class="lede" id="lede">Loading event data…</p>
-  <p class="notice" id="coverage" hidden></p>
-
-  <section class="kpis" id="kpis">
-    <div class="card kpi"><span class="label">Club events</span><span class="num" id="k-events">—</span><span class="foot" id="k-events-f"></span></div>
-    <div class="card kpi"><span class="label">Active clubs</span><span class="num" id="k-active">—</span><span class="foot" id="k-active-f"></span></div>
-    <div class="card kpi"><span class="label">Average per club</span><span class="num" id="k-avg">—</span><span class="foot" id="k-avg-f"></span></div>
-    <div class="card kpi"><span class="label">Most active</span><span class="num name" id="k-top">—</span><span class="foot" id="k-top-f"></span></div>
-    <div class="card kpi alert"><span class="label">Low-activity clubs</span><span class="num" id="k-low">—</span><span class="foot" id="k-low-f"></span></div>
-  </section>
-
-  <section class="card spot" id="spot" hidden>
-    <div class="spot-head">
-      <div><div class="eyebrow">Club spotlight</div><h2 id="spot-name">—</h2></div>
-      <button type="button" class="btn" id="spot-clear">Clear club filter</button>
-    </div>
-    <div class="spot-stats" id="spot-stats"></div>
-    <div class="chart" id="spot-chart" style="min-height:150px"></div>
-  </section>
-
-  <div class="grid2">
-    <section class="card panel" id="by-club">
-      <div class="ph">
-        <div><h2>Events by club</h2><p id="by-club-sub">Selected period</p></div>
-        <div class="tools">
-          <div class="seg sm" id="f-sort" role="group" aria-label="Sort">
-            <button type="button" data-v="most" aria-pressed="true">Most</button>
-            <button type="button" data-v="least" aria-pressed="false">Fewest</button>
-            <button type="button" data-v="az" aria-pressed="false">A–Z</button>
-          </div>
+    <div class="rail-inner">
+      <div class="ctl"><label for="f-ay">Year</label><select class="sel" id="f-ay"></select></div>
+      <div class="ctl"><span>Semester</span>
+        <div class="seg" id="f-sem" role="group" aria-label="Semester">
+          <span class="thumb"></span>
+          <button type="button" data-v="all" aria-pressed="true">Full year</button>
+          <button type="button" data-v="odd" aria-pressed="false">Odd</button>
+          <button type="button" data-v="even" aria-pressed="false">Even</button>
         </div>
       </div>
-      <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--odd)"></i>Odd semester</span><span><i style="background:var(--even)"></i>Even semester</span><span id="prev-legend">Grey figure: same period last year (to this date, if the period is still running)</span></div>
-      <div class="bars" id="bars" role="list"></div>
-      <div class="more"><button type="button" class="btn" id="bars-more">Show all clubs</button></div>
-    </section>
-
-    <div style="display:grid;gap:18px;min-width:0">
-      <section class="card panel" id="trend">
-        <div class="ph"><div><h2 id="trend-title">Events per month</h2><p id="trend-sub">Unique club events</p></div></div>
-        <div class="chart" id="trend-chart"></div>
-      </section>
-      <section class="card panel" id="years">
-        <div class="ph"><div><h2>Year-by-year trend</h2><p>Club events per academic year, split by semester. Click a year to select it.</p></div></div>
-        <div class="chart" id="years-chart"></div>
-      </section>
+      <div class="ctl"><label for="f-cat">Body</label><select class="sel" id="f-cat"></select></div>
+      <div class="ctl"><label for="f-etype">Event</label><select class="sel" id="f-etype"></select></div>
+      <label class="switch"><input type="checkbox" id="f-cmp" checked><i></i>Compare with last year</label>
+      <span class="range" id="range">—</span>
     </div>
   </div>
+</div>
 
-  <section class="card panel" id="attention">
-    <div class="ph">
-      <div><h2>Clubs needing attention</h2><p id="attn-sub">Clubs with few events in the selected period, fewest first</p></div>
-      <label class="slider">Show clubs with at most <b id="thr-v">2</b> events <input type="range" id="thr" min="0" max="6" value="2"></label>
-    </div>
-    <div class="attn" id="attn"></div>
+<div class="wrap">
+  <section class="kpis" aria-label="Key figures">
+    <div class="kpi"><div class="k-head"><span class="k-label">Club events</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
+      <div class="k-val" id="k-events">—</div><div class="k-foot" id="k-events-f"></div><svg class="spark" id="k-events-s" aria-hidden="true"></svg></div>
+    <div class="kpi"><div class="k-head"><span class="k-label">Active bodies</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span></div>
+      <div class="k-val" id="k-active">—</div><div class="k-foot" id="k-active-f"></div><svg class="spark" id="k-active-s" aria-hidden="true"></svg></div>
+    <div class="kpi"><div class="k-head"><span class="k-label">Average per body</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></span></div>
+      <div class="k-val" id="k-avg">—</div><div class="k-foot" id="k-avg-f"></div><svg class="spark" id="k-avg-s" aria-hidden="true"></svg></div>
+    <div class="kpi clickable" id="k-top-card"><div class="k-head"><span class="k-label">Most active</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg></span></div>
+      <div class="k-val name" id="k-top">—</div><div class="k-foot" id="k-top-f"></div></div>
+    <div class="kpi warn clickable" id="k-low-card"><div class="k-head"><span class="k-label">Need attention</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span></div>
+      <div class="k-val" id="k-low">—</div><div class="k-foot" id="k-low-f"></div></div>
   </section>
 
-  <section class="card panel" id="heat">
-    <div class="ph">
-      <div><h2>Club activity across years</h2><p id="heat-sub">Events per club per academic year. Darker means more events. Click a cell to select that club and year.</p></div>
-    </div>
-    <div class="heatwrap"><table class="heat" id="heat-table"></table></div>
-  </section>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" data-tab="clubs" aria-selected="false">Clubs <span class="badge" id="b-clubs">—</span></button>
+    <button type="button" role="tab" data-tab="attention" aria-selected="false">Needs attention <span class="badge" id="b-att">—</span></button>
+    <button type="button" role="tab" data-tab="events" aria-selected="false">Event log <span class="badge" id="b-ev">—</span></button>
+    <span class="ink" id="tab-ink"></span>
+  </nav>
 
-  <section class="card panel" id="log">
-    <div class="ph">
-      <div><h2>Event log</h2><p class="count" id="log-count">—</p></div>
-      <div class="tools">
-        <input type="search" id="q" placeholder="Search title, venue, organiser" aria-label="Search events" style="width:230px">
-        <select id="f-club" aria-label="Club"></select>
-        <select id="f-level" aria-label="Level"></select>
-        <button type="button" class="btn primary" id="csv">Download CSV</button>
+  <section class="pane" id="p-overview" role="tabpanel">
+    <div class="grid">
+      <div class="panel c-8">
+        <div class="ph"><div><h2>Activity through the year</h2><p id="trend-sub">—</p></div>
+          <div class="legend"><span><i style="background:var(--a1)"></i>Selected period</span><span id="trend-prev-leg"><i class="dash"></i>Last year</span></div></div>
+        <div class="chart" id="trend"></div>
+      </div>
+      <div class="panel c-4">
+        <div class="ph"><div><h2>By body type</h2><p>Share of events by category (a joint event counts in each). Click to filter.</p></div></div>
+        <div class="donut"><div class="chart" id="donut" style="min-height:170px"></div><div class="dleg" id="donut-leg"></div></div>
+      </div>
+      <div class="panel c-7">
+        <div class="ph"><div><h2>Top 10 most active</h2><p id="board-sub">—</p></div></div>
+        <div class="board" id="board"></div>
+      </div>
+      <div class="panel c-5">
+        <div class="ph"><div><h2>Year by year</h2><p>Click a year to select it.</p></div>
+          <div class="legend"><span><i style="background:var(--odd)"></i>Odd</span><span><i style="background:var(--even)"></i>Even</span></div></div>
+        <div class="chart" id="years"></div>
+      </div>
+      <div class="panel c-12">
+        <div class="ph"><div><h2>What kind of events</h2><p id="types-sub">—</p></div></div>
+        <div class="hbars" id="types"></div>
       </div>
     </div>
-    <div class="tablewrap">
-      <table class="log">
-        <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club</th><th>Type</th><th>Level</th></tr></thead>
-        <tbody id="rows"><tr><td colspan="6" class="empty">Loading events…</td></tr></tbody>
-      </table>
-    </div>
-    <p class="note">Multi-day events are counted once, in the semester they start. Academic year runs 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. An event run jointly by two clubs counts for each club, and once in the totals. Events come from the "Events @ RSET" listing on rajagiritech.ac.in and are matched to clubs by the organiser named on each event page.</p>
   </section>
-</main>
 
-<footer class="wrap">Source: <a href="https://www.rajagiritech.ac.in/Home/index.asp" target="_blank" rel="noopener">rajagiritech.ac.in · Events @ RSET</a> · Refreshed every morning</footer>
+  <section class="pane" id="p-clubs" role="tabpanel" hidden>
+    <div class="toolbar">
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="c-q" placeholder="Find a club or body" aria-label="Find a club"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="seg" id="c-sort" role="group" aria-label="Sort"><span class="thumb"></span>
+          <button type="button" data-v="most" aria-pressed="true">Most</button><button type="button" data-v="least" aria-pressed="false">Fewest</button><button type="button" data-v="rise" aria-pressed="false">Biggest change</button><button type="button" data-v="az" aria-pressed="false">A–Z</button></div>
+        <div class="seg" id="c-view" role="group" aria-label="View"><span class="thumb"></span>
+          <button type="button" data-v="cards" aria-pressed="true">Cards</button><button type="button" data-v="matrix" aria-pressed="false">Year matrix</button></div>
+      </div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="panel" id="matrix-panel" hidden>
+      <div class="ph"><div><h2>Every club, every year</h2><p id="matrix-sub">—</p></div></div>
+      <div class="heatwrap"><table class="heat" id="matrix"></table></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-attention" role="tabpanel" hidden>
+    <div class="att-sum" id="att-sum"></div>
+    <div class="panel">
+      <div class="ph"><div><h2>Low-activity clubs</h2><p id="att-sub">—</p></div>
+        <label class="slider">At most <b id="thr-v">2</b> events <input type="range" id="thr" min="0" max="6" value="2" aria-label="Event threshold"></label></div>
+      <div class="tw"><table class="t">
+        <thead><tr><th>Club / body</th><th>Type</th><th style="text-align:right">Events</th><th>Last event</th><th>Days quiet</th><th>Per year</th><th>Status</th></tr></thead>
+        <tbody id="att-rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-events" role="tabpanel" hidden>
+    <div class="toolbar">
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="e-q" placeholder="Search title, venue, organiser" aria-label="Search events"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <select class="sel" id="e-club" aria-label="Club"></select>
+        <select class="sel" id="e-level" aria-label="Level"></select>
+        <button type="button" class="btn primary" id="csv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download CSV</button>
+      </div>
+    </div>
+    <div class="count" id="e-count">—</div>
+    <div class="tw" style="max-height:640px"><table class="t log">
+      <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club / body</th><th>Type</th><th>Level</th></tr></thead>
+      <tbody id="e-rows"><tr><td colspan="6" class="empty">Loading events…</td></tr></tbody></table></div>
+    <p class="note">Academic year: 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. Multi-day events count once, in the semester they start. An event run jointly by two bodies counts for each, and once in the totals. Sources: RSMS export from RSET IT (from July 2023) and the "Events @ RSET" listing on rajagiritech.ac.in for newer events.</p>
+  </section>
+</div>
+
+<footer class="wrap">Source: <a href="https://www.rajagiritech.ac.in/Home/index.asp" target="_blank" rel="noopener">rajagiritech.ac.in</a> and RSMS (RSET IT) · Refreshed every morning</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="d-name">
+  <div class="dhead"><div class="aurora"></div>
+    <div class="dtop"><div><div class="eyebrow" id="d-cat">—</div><h3 id="d-name">—</h3></div>
+      <button class="icon-btn" id="d-close" type="button" aria-label="Close club details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="dstats" id="d-stats"></div>
+  </div>
+  <div class="dbody">
+    <div class="panel"><div class="ph"><div><h2>Events per semester</h2><p>All years on record</p></div><div class="legend"><span><i style="background:var(--odd)"></i>Odd</span><span><i style="background:var(--even)"></i>Even</span></div></div><div class="chart" id="d-chart" style="min-height:180px"></div></div>
+    <div><div class="ph"><div><h2 style="font-family:var(--display);font-size:16px;margin:0">Events in the selected period</h2><p class="count" id="d-count"></p></div></div><div class="dlist" id="d-list"></div></div>
+  </div>
+</aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 (function () {
+  'use strict';
   const $ = (id) => document.getElementById(id);
-  const TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // IST
+  const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TODAY = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const fmtDate = (s) => d3.utcFormat('%d %b %Y')(new Date(s + 'T00:00:00Z'));
   const fmtN = d3.format(',');
   const ayOf = (d) => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 7 ? y : y - 1; };
   const semOf = (d) => { const m = +d.slice(5, 7); return m >= 7 && m <= 11 ? 'odd' : 'even'; };
   const ayLabel = (y) => `${y}-${String(y + 1).slice(2)}`;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const CAT_ORDER = ['Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations', 'Other'];
+  const catColor = (c) => css(`--cat-${Math.max(0, CAT_ORDER.indexOf(c)) + 1}`) || '#94a3b8';
+  const eventUrl = (id) => `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(id)}`;
 
-  const S = { etype: '', cat: '', ay: null, sem: 'all', cmp: true, sort: 'most', all: false, club: '', level: '', q: '', thr: 2 };
-  let DATA_START = '2021-07-01', CLUBS = [], EVENTS = [], AYS = [], CUR_AY, ALL_CLUBS = [], ALL_EVENTS = [], CATS = {};
+  const S = { ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
+  let DATA_START = '2023-07-01', ALL_CLUBS = [], ALL_EVENTS = [], CATS = {}, CLUBS = [], EVENTS = [], AYS = [], CUR_AY;
+  let animateCards = true;
 
-  function applyCat() {
-    CLUBS = S.cat ? ALL_CLUBS.filter((c) => CATS[c] === S.cat) : ALL_CLUBS.slice();
-    const set = new Set(CLUBS);
-    EVENTS = ALL_EVENTS.filter((e) => !S.etype || (e.type || 'Not stated') === S.etype).filter((e) => e.clubs.some((c) => set.has(c))).map((e) => (S.cat ? { ...e, clubs: e.clubs.filter((c) => set.has(c)) } : e));
-    if (S.club && !set.has(S.club)) S.club = '';
-    const fc = $('f-club');
-    fc.replaceChildren(new Option(S.cat ? 'All ' + S.cat.toLowerCase() : 'All clubs', ''), ...CLUBS.slice().sort((a, b) => a.localeCompare(b)).map((c) => new Option(c, c)));
-    fc.value = S.club;
+  // ---------- helpers ----------
+  function countUp(node, to, fmt = fmtN) {
+    const from = node.dataset.v != null ? +node.dataset.v : 0;
+    node.dataset.v = to;
+    if (RM || from === to) { node.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 800;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(from + (to - from) * e); if (k < 1 && +node.dataset.v === to) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
   }
+  function growWidths(root) {
+    const els = root.querySelectorAll('[data-w]');
+    if (RM) { els.forEach((i) => (i.style.width = i.dataset.w)); return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((i) => (i.style.width = i.dataset.w))));
+  }
+  function delta(cur, prev, fmt = (v) => fmtN(Math.abs(v))) {
+    if (prev == null) return null;
+    const d = cur - prev, flat = Math.abs(d) < 1e-9;
+    return el('span', 'delta ' + (flat ? 'flat' : d > 0 ? 'up' : 'down'), flat ? '± 0' : (d > 0 ? '▲ ' : '▼ ') + fmt(d));
+  }
+  function tipOf(host) { let t = host.querySelector(':scope > .tip'); if (!t) { t = el('div', 'tip'); host.append(t); } return t; }
+  function showTip(t, host, ev, title, rows) {
+    t.replaceChildren(el('b', null, title), ...rows.map(([k, v]) => { const r = el('div', 'row'); r.append(el('span', null, k), el('span', null, String(v))); return r; }));
+    t.classList.add('on');
+    const [x, y] = d3.pointer(ev, host);
+    t.style.left = Math.max(0, Math.min(x + 14, host.clientWidth - t.offsetWidth)) + 'px';
+    t.style.top = Math.max(-10, y - t.offsetHeight - 12) + 'px';
+  }
+  const hideTip = (t) => t.classList.remove('on');
+  const initials = (n) => { const w = n.replace(/\(.*?\)/g, '').split(/[\s&\-]+/).filter((x) => /[A-Za-z0-9]/.test(x)); if (w.length === 1 || /^[A-Z0-9-]{2,5}$/.test(w[0])) return w[0].replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(); return (w[0][0] + w[1][0]).toUpperCase(); };
+  const semKeys = () => AYS.flatMap((y) => [[y, 'odd'], [y, 'even']]);
+  const fadeIn = (sel, delay = 0) => { if (!RM) sel.attr('opacity', 0).transition().delay(delay).duration(500).attr('opacity', 1); };
 
+  // ---------- model ----------
   function rangeOf(ay, sem) {
     if (ay === 'all') return [`${AYS[0]}-07-01`, `${AYS[AYS.length - 1] + 1}-06-30`];
     if (sem === 'odd') return [`${ay}-07-01`, `${ay}-11-30`];
     if (sem === 'even') return [`${ay}-12-01`, `${ay + 1}-06-30`];
     return [`${ay}-07-01`, `${ay + 1}-06-30`];
   }
-  const inPeriod = (e, ay, sem) => (ay === 'all' || e.ay === ay) && (sem === 'all' || e.sem === sem);
-  const periodName = (ay, sem) => (S.cat ? S.cat + ', ' : '') + (S.etype ? S.etype + ' events, ' : '') + periodName0(ay, sem);
-  const periodName0 = (ay, sem) => (ay === 'all' ? `${ayLabel(AYS[0])} to ${ayLabel(AYS[AYS.length - 1])}` : ayLabel(ay)) +
-    (sem === 'odd' ? ', odd semester' : sem === 'even' ? ', even semester' : '');
-
-  function stats(ay, sem, cutoff) {
-    const evs = EVENTS.filter((e) => inPeriod(e, ay, sem) && (!cutoff || e.date <= cutoff));
+  const inP = (e, ay, sem) => (ay === 'all' || e.ay === ay) && (sem === 'all' || e.sem === sem);
+  const pname = (ay, sem) => (ay === 'all' ? `${ayLabel(AYS[0])} to ${ayLabel(AYS[AYS.length - 1])}` : ayLabel(ay)) + (sem === 'odd' ? ' · odd semester' : sem === 'even' ? ' · even semester' : '');
+  const typeOk = (e) => !S.etype || (e.type || 'Not stated') === S.etype;
+  function applyFilters() {
+    CLUBS = S.cat ? ALL_CLUBS.filter((c) => (CATS[c] || 'Other') === S.cat) : ALL_CLUBS.slice();
+    const set = new Set(CLUBS);
+    EVENTS = ALL_EVENTS.filter(typeOk).filter((e) => e.clubs.some((c) => set.has(c)))
+      .map((e) => (S.cat ? { ...e, clubs: e.clubs.filter((c) => set.has(c)) } : e));
+  }
+  function stats(ay, sem, cut) {
+    const evs = EVENTS.filter((e) => inP(e, ay, sem) && (!cut || e.date <= cut));
     const per = new Map(CLUBS.map((c) => [c, { club: c, n: 0, odd: 0, even: 0 }]));
     evs.forEach((e) => e.clubs.forEach((c) => { const r = per.get(c); if (r) { r.n++; r[e.sem]++; } }));
     const rows = [...per.values()];
-    const active = rows.filter((r) => r.n > 0).length;
     const top = rows.slice().sort((a, b) => b.n - a.n || a.club.localeCompare(b.club))[0];
-    return { evs, rows, per, events: evs.length, active, avg: rows.length ? d3.sum(rows, (r) => r.n) / rows.length : 0, top };
+    return { evs, rows, per, events: evs.length, active: rows.filter((r) => r.n).length, avg: rows.length ? d3.sum(rows, (r) => r.n) / rows.length : 0, top };
   }
-  const lastEventOf = (club) => { let d = null; for (const e of EVENTS) if (e.clubs.includes(club) && e.date <= TODAY && (!d || e.date > d)) d = e.date; return d; };
-
-  function delta(cur, prev, fmt = fmtN) {
-    if (prev == null) return null;
-    const diff = cur - prev;
-    const s = el('span', 'delta ' + (Math.abs(diff) < 1e-9 ? 'flat' : diff > 0 ? 'up' : 'down'),
-      (diff > 0 ? '▲ ' : diff < 0 ? '▼ ' : '') + (diff > 0 ? '+' : '') + fmt(diff));
-    return s;
-  }
-
-  function render() {
-    applyCat();
-    const cur = stats(S.ay, S.sem);
-    const canCmp = S.cmp && S.ay !== 'all' && AYS.includes(S.ay - 1) && rangeOf(S.ay - 1, S.sem)[0] >= DATA_START;
+  function context() {
     const [a, b] = rangeOf(S.ay, S.sem);
     const ongoing = TODAY >= a && TODAY <= b;
-    // For a period still running, compare with the same point in the previous year
     const cut = ongoing ? (+TODAY.slice(0, 4) - 1) + TODAY.slice(4) : null;
-    const prev = canCmp ? stats(S.ay - 1, S.sem, cut) : null;
-    const prevName = canCmp ? periodName(S.ay - 1, S.sem) + (cut ? ` up to ${fmtDate(cut)}` : '') : '';
-    $('range').innerHTML = '';
-    $('range').append('Showing ', Object.assign(el('b'), { textContent: `${fmtDate(a)} – ${fmtDate(b)}` }), ongoing ? ' (in progress)' : '');
+    const can = S.cmp && S.ay !== 'all' && AYS.includes(S.ay - 1) && rangeOf(S.ay - 1, S.sem)[0] >= DATA_START;
+    return { a, b, ongoing, cut, can, cur: stats(S.ay, S.sem), prev: can ? stats(S.ay - 1, S.sem, cut) : null };
+  }
+  const lastOf = (club, list = EVENTS) => { let d = null; for (const e of list) if (e.clubs.includes(club) && e.date <= TODAY && (!d || e.date > d)) d = e.date; return d; };
 
-    // Lede
-    const low = cur.rows.filter((r) => r.n <= S.thr).length;
-    const lede = $('lede'); lede.replaceChildren();
+  // ---------- render ----------
+  function render() {
+    applyFilters();
+    const X = context();
+    $('range').replaceChildren(el('b', null, `${fmtDate(X.a)} – ${fmtDate(X.b)}`), X.ongoing ? ' · in progress' : '');
+    const low = X.cur.rows.filter((r) => r.n <= S.thr).length;
+
+    const L = $('lede'); L.replaceChildren();
     const B = (t) => el('b', null, t);
-    lede.append('In ', B(periodName(S.ay, S.sem)), ', clubs ran ', B(fmtN(cur.events)), ' events. ');
-    if (cur.top && cur.top.n) lede.append(B(cur.top.club), ' led with ', B(String(cur.top.n)), '. ');
-    lede.append(B(String(low)), ` of ${CLUBS.length} clubs had ${S.thr === 0 ? 'no events' : 'at most ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')}`);
-    if (prev) {
-      const d = cur.events - prev.events;
-      lede.append(`, and total activity is ${d === 0 ? 'level with' : d > 0 ? 'up ' + d + ' on' : 'down ' + -d + ' on'} ${prevName}`);
-    }
-    lede.append('.');
+    L.append('In ', B(pname(S.ay, S.sem)), S.cat ? ` (${S.cat.toLowerCase()})` : '', S.etype ? `, counting only "${S.etype}" events,` : '', ' clubs ran ', B(fmtN(X.cur.events)), ' events. ');
+    if (X.cur.top && X.cur.top.n) L.append(B(X.cur.top.club), ' leads with ', B(String(X.cur.top.n)), '. ');
+    if (X.prev) { const d = X.cur.events - X.prev.events; L.append('That is ', B(d === 0 ? 'level with' : `${Math.abs(d)} ${d > 0 ? 'more' : 'fewer'} than`), ` ${ayLabel(S.ay - 1)}${X.cut ? ' at the same point' : ''}. `); }
+    L.append(B(String(low)), ` of ${CLUBS.length} bodies need attention.`);
 
-    // KPIs
-    const foot = (id, ...parts) => { const f = $(id); f.replaceChildren(...parts.filter(Boolean)); };
-    $('k-events').textContent = fmtN(cur.events);
-    foot('k-events-f', prev && delta(cur.events, prev.events), prev ? `vs ${prev.events} in ${ayLabel(S.ay - 1)}${cut ? ' by this date' : ''}` : 'Unique events in period');
-    $('k-active').textContent = cur.active;
-    foot('k-active-f', prev && delta(cur.active, prev.active), `of ${CLUBS.length} clubs held an event`);
-    $('k-avg').textContent = cur.avg.toFixed(1);
-    foot('k-avg-f', prev && delta(cur.avg, prev.avg, d3.format('.1f')), 'events per club');
-    $('k-top').textContent = cur.top && cur.top.n ? cur.top.club : 'None';
-    foot('k-top-f', cur.top && cur.top.n ? `${cur.top.n} events` : '');
-    $('k-low').textContent = low;
-    foot('k-low-f', `clubs with ≤ ${S.thr} event${S.thr === 1 ? '' : 's'}`);
+    const foot = (id, ...p) => $(id).replaceChildren(...p.filter(Boolean));
+    countUp($('k-events'), X.cur.events);
+    foot('k-events-f', X.prev && delta(X.cur.events, X.prev.events), X.prev ? `vs ${fmtN(X.prev.events)} last year${X.cut ? ' to date' : ''}` : 'unique events in period');
+    countUp($('k-active'), X.cur.active, (v) => `${Math.round(v)}/${CLUBS.length}`);
+    foot('k-active-f', X.prev && delta(X.cur.active, X.prev.active), 'held at least one event');
+    countUp($('k-avg'), X.cur.avg, d3.format('.1f'));
+    foot('k-avg-f', X.prev && delta(X.cur.avg, X.prev.avg, (v) => d3.format('.1f')(Math.abs(v))), 'events per body');
+    $('k-top').textContent = X.cur.top && X.cur.top.n ? X.cur.top.club : '—';
+    foot('k-top-f', X.cur.top && X.cur.top.n ? `${X.cur.top.n} events · click for details` : '');
+    countUp($('k-low'), low);
+    foot('k-low-f', `bodies with ${S.thr === 0 ? 'no events' : '≤ ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')} · click to view`);
+    sparks();
 
-    drawBars(cur, prev);
-    drawTrend();
-    drawYears();
-    drawAttention(cur);
-    drawHeat();
-    drawSpot();
-    drawLog();
+    $('b-clubs').textContent = CLUBS.length;
+    $('b-att').textContent = low;
+    $('b-ev').textContent = fmtN(X.cur.events);
+
+    if (S.tab === 'overview') { drawTrend(X); drawDonut(); drawBoard(X); drawYears(); drawTypes(X); }
+    if (S.tab === 'clubs') drawClubs(X);
+    if (S.tab === 'attention') drawAttention(X);
+    if (S.tab === 'events') drawLog();
+    if (S.club) drawDrawer();
   }
 
-  function drawBars(cur, prev) {
-    $('by-club-sub').textContent = periodName(S.ay, S.sem);
-    $('prev-legend').hidden = !prev;
-    let rows = cur.rows.slice();
-    if (S.sort === 'most') rows.sort((a, b) => b.n - a.n || a.club.localeCompare(b.club));
-    else if (S.sort === 'least') rows.sort((a, b) => a.n - b.n || a.club.localeCompare(b.club));
-    else rows.sort((a, b) => a.club.localeCompare(b.club));
-    const shown = S.all ? rows : rows.slice(0, 15);
-    $('bars-more').textContent = S.all ? 'Show first 15' : `Show all ${rows.length} clubs`;
-    const max = d3.max(cur.rows, (r) => r.n) || 1;
-    $('bars').replaceChildren(...shown.map((r) => {
-      const b = el('button', 'brow' + (S.club === r.club ? ' on' : ''));
-      b.type = 'button'; b.setAttribute('role', 'listitem');
-      b.setAttribute('aria-label', `${r.club}: ${r.n} events (${r.odd} odd, ${r.even} even)`);
-      const name = el('span', 'bname', r.club); name.title = r.club;
-      const tr = el('span', 'btrack');
-      const io = el('i', 'o'); io.style.width = (r.odd / max * 100) + '%';
-      const ie = el('i', 'e'); ie.style.width = (r.even / max * 100) + '%';
-      tr.append(io, ie);
-      const v = el('span', 'bval' + (r.n ? '' : ' zero'), String(r.n));
-      if (prev) { const p = prev.per.get(r.club); v.append(el('span', 'prev', 'prev ' + (p ? p.n : 0))); }
-      b.append(name, tr, v);
-      b.addEventListener('click', () => setClub(S.club === r.club ? '' : r.club));
+  function sparkLine(svg, vals, hi) {
+    const s = d3.select(svg); s.selectAll('*').remove();
+    const W = svg.clientWidth || 200, H = 34;
+    s.attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleLinear().domain([0, Math.max(1, vals.length - 1)]).range([3, W - 3]);
+    const y = d3.scaleLinear().domain([0, d3.max(vals) || 1]).range([H - 3, 5]);
+    const id = 'sg' + svg.id;
+    const g = s.append('defs').append('linearGradient').attr('id', id).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    g.append('stop').attr('offset', 0).attr('stop-color', css('--a1')).attr('stop-opacity', 0.28);
+    g.append('stop').attr('offset', 1).attr('stop-color', css('--a1')).attr('stop-opacity', 0);
+    s.append('path').datum(vals).attr('fill', `url(#${id})`).attr('d', d3.area().x((d, i) => x(i)).y0(H).y1((d) => y(d)));
+    const p = s.append('path').datum(vals).attr('fill', 'none').attr('stroke', css('--a1')).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('d', d3.line().x((d, i) => x(i)).y((d) => y(d)));
+    if (!RM) { const L = p.node().getTotalLength(); p.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1000).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0); }
+    if (hi != null && hi >= 0 && hi < vals.length) s.append('circle').attr('cx', x(hi)).attr('cy', y(vals[hi])).attr('r', 3.5).attr('fill', css('--panel')).attr('stroke', css('--a1')).attr('stroke-width', 2);
+  }
+  function sparks() {
+    const keys = semKeys();
+    const hi = S.ay === 'all' ? keys.length - 1 : keys.findIndex(([y, s]) => y === S.ay && (S.sem === 'all' ? s === 'odd' : s === S.sem));
+    const per = keys.map(([y, s]) => EVENTS.filter((e) => e.ay === y && e.sem === s));
+    sparkLine($('k-events-s'), per.map((a) => a.length), hi);
+    sparkLine($('k-active-s'), per.map((a) => new Set(a.flatMap((e) => e.clubs)).size), hi);
+    sparkLine($('k-avg-s'), per.map((a) => (CLUBS.length ? d3.sum(a, (e) => e.clubs.length) / CLUBS.length : 0)), hi);
+  }
+
+  function drawTrend(X) {
+    const host = $('trend'); d3.select(host).selectAll('svg').remove();
+    let pts, prevPts = null;
+    if (S.ay === 'all') {
+      $('trend-sub').textContent = 'Events per semester, all years';
+      pts = semKeys().filter(([, s]) => S.sem === 'all' || s === S.sem).map(([y, s]) => ({ key: `${y}${s}`, label: `${ayLabel(y)} · ${s} semester`, short: `${ayLabel(y).slice(2)} ${s === 'odd' ? 'O' : 'E'}`, n: EVENTS.filter((e) => e.ay === y && e.sem === s).length, future: (s === 'odd' ? `${y}-07-01` : `${y}-12-01`) > TODAY }));
+    } else {
+      $('trend-sub').textContent = `Events per month · ${pname(S.ay, S.sem)}`;
+      const mk = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+      const months = d3.range(12).map((i) => { const m = ((6 + i) % 12) + 1; return [m >= 7 ? S.ay : S.ay + 1, m]; }).filter(([y, m]) => S.sem === 'all' || semOf(mk(y, m) + '-01') === S.sem);
+      pts = months.map(([y, m]) => ({ key: mk(y, m), label: d3.utcFormat('%B %Y')(new Date(Date.UTC(y, m - 1, 1))), short: d3.utcFormat('%b')(new Date(Date.UTC(y, m - 1, 1))), n: EVENTS.filter((e) => e.date.slice(0, 7) === mk(y, m)).length, future: mk(y, m) > TODAY.slice(0, 7) }));
+      if (X.can) prevPts = months.map(([y, m]) => EVENTS.filter((e) => e.date.slice(0, 7) === mk(y - 1, m)).length);
+    }
+    $('trend-prev-leg').hidden = !prevPts;
+    const W = host.clientWidth || 600, H = 270, m = { t: 26, r: 14, b: 30, l: 34 };
+    const x = d3.scalePoint().domain(pts.map((p) => p.key)).range([m.l + 8, W - m.r - 8]);
+    const y = d3.scaleLinear().domain([0, d3.max([...pts.map((p) => p.n), ...(prevPts || [])]) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', $('trend-sub').textContent);
+    const defs = svg.append('defs');
+    const g = defs.append('linearGradient').attr('id', 'tg').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    g.append('stop').attr('offset', 0).attr('stop-color', css('--a1')).attr('stop-opacity', 0.28);
+    g.append('stop').attr('offset', 1).attr('stop-color', css('--a2')).attr('stop-opacity', 0.02);
+    const lg = defs.append('linearGradient').attr('id', 'tl').attr('x1', 0).attr('x2', 1);
+    lg.append('stop').attr('offset', 0).attr('stop-color', css('--a1')); lg.append('stop').attr('offset', 1).attr('stop-color', css('--a2'));
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).attr('stroke', css('--line-2'));
+    svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text((t) => t);
+    const every = Math.ceil(pts.length / Math.max(1, Math.floor((W - m.l) / 52)));
+    svg.append('g').selectAll('text').data(pts.filter((p, i) => i % every === 0)).join('text').attr('x', (p) => x(p.key)).attr('y', H - 8).attr('text-anchor', 'middle').text((p) => p.short);
+    if (prevPts) {
+      const pp = svg.append('path').datum(prevPts).attr('fill', 'none').attr('stroke', css('--faint')).attr('stroke-width', 1.8).attr('stroke-dasharray', '5 5').attr('d', d3.line().x((d, i) => x(pts[i].key)).y((d) => y(d)));
+      fadeIn(pp, 200);
+    }
+    const done = pts.filter((p) => !p.future);
+    const area = svg.append('path').datum(done).attr('fill', 'url(#tg)').attr('d', d3.area().x((p) => x(p.key)).y0(y(0)).y1((p) => y(p.n)));
+    const line = svg.append('path').datum(done).attr('fill', 'none').attr('stroke', 'url(#tl)').attr('stroke-width', 3).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round').attr('d', d3.line().x((p) => x(p.key)).y((p) => y(p.n)));
+    if (!RM && done.length > 1) {
+      const Lh = line.node().getTotalLength();
+      line.attr('stroke-dasharray', Lh).attr('stroke-dashoffset', Lh).transition().duration(1200).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0);
+      fadeIn(area, 300);
+    }
+    const dots = svg.append('g').selectAll('g').data(pts).join('g').attr('transform', (p) => `translate(${x(p.key)},${y(p.n)})`);
+    dots.append('circle').attr('r', (p) => (p.future ? 3 : 4.5)).attr('fill', css('--panel')).attr('stroke', (p) => (p.future ? css('--faint') : css('--a1'))).attr('stroke-width', 2);
+    if (pts.length <= 14) dots.filter((p) => !p.future || p.n).append('text').attr('class', 'val').attr('y', -11).attr('text-anchor', 'middle').text((p) => p.n);
+    if (!RM) dots.attr('opacity', 0).transition().delay((p, i) => 350 + i * 60).duration(300).attr('opacity', 1);
+    const tip = tipOf(host);
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--a1')).attr('stroke-dasharray', '3 3').attr('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); let best = 0, bd = Infinity;
+        pts.forEach((p, i) => { const d = Math.abs(x(p.key) - mx); if (d < bd) { bd = d; best = i; } });
+        const p = pts[best]; guide.attr('x1', x(p.key)).attr('x2', x(p.key)).attr('opacity', 0.6);
+        const rows = [['Events', p.n + (p.future ? ' (scheduled)' : '')]];
+        if (prevPts) rows.push(['Same month last year', prevPts[best]]);
+        showTip(tip, host, ev, p.label, rows);
+      })
+      .on('pointerleave', () => { hideTip(tip); guide.attr('opacity', 0); });
+  }
+
+  function drawDonut() {
+    const host = $('donut'); d3.select(host).selectAll('svg').remove();
+    const evs = ALL_EVENTS.filter((e) => inP(e, S.ay, S.sem) && typeOk(e));
+    const mm = new Map(CAT_ORDER.map((c) => [c, 0]));
+    evs.forEach((e) => new Set(e.clubs.map((c) => CATS[c] || 'Other')).forEach((c) => mm.set(c, (mm.get(c) || 0) + 1)));
+    const data = [...mm].filter(([, n]) => n > 0).map(([cat, n]) => ({ cat, n }));
+    const total = evs.length;
+    const R = 82, svg = d3.select(host).append('svg').attr('viewBox', `${-R - 4} ${-R - 4} ${2 * R + 8} ${2 * R + 8}`).attr('width', 170).attr('height', 170).attr('role', 'img').attr('aria-label', 'Events by body type');
+    const arc = d3.arc().innerRadius(R * 0.66).outerRadius(R).cornerRadius(4).padAngle(0.025);
+    const arcHi = d3.arc().innerRadius(R * 0.66).outerRadius(R + 4).cornerRadius(4).padAngle(0.025);
+    const tip = tipOf(host);
+    const paths = svg.selectAll('path').data(d3.pie().sort(null).value((d) => d.n)(data)).join('path').attr('fill', (d) => catColor(d.data.cat)).style('cursor', 'pointer')
+      .attr('opacity', (d) => (!S.cat || S.cat === d.data.cat ? 1 : 0.3))
+      .on('click', (ev, d) => setCat(S.cat === d.data.cat ? '' : d.data.cat))
+      .on('pointerenter', function () { d3.select(this).transition().duration(150).attr('d', arcHi); })
+      .on('pointermove', (ev, d) => showTip(tip, host, ev, d.data.cat, [['Events', d.data.n], ['Share', Math.round(d.data.n / total * 100) + '%']]))
+      .on('pointerleave', function () { d3.select(this).transition().duration(150).attr('d', arc); hideTip(tip); });
+    if (RM) paths.attr('d', arc);
+    else paths.transition().duration(1000).ease(d3.easeCubicOut).attrTween('d', (d) => { const i = d3.interpolate({ startAngle: d.startAngle, endAngle: d.startAngle }, d); return (t) => arc(i(t)); });
+    svg.append('text').attr('text-anchor', 'middle').attr('y', 4).style('font-family', 'var(--display)').style('font-size', '26px').style('font-weight', 700).style('fill', 'var(--ink)').text(fmtN(total));
+    svg.append('text').attr('text-anchor', 'middle').attr('y', 22).style('font-size', '10px').style('letter-spacing', '.12em').style('fill', 'var(--muted)').text('EVENTS');
+    $('donut-leg').replaceChildren(...data.map((d) => {
+      const b = el('button', S.cat === d.cat ? 'on' : ''); b.type = 'button';
+      const i = el('i'); i.style.background = catColor(d.cat);
+      b.append(i, el('span', null, d.cat), el('b', null, `${d.n} · ${Math.round(d.n / total * 100)}%`));
+      b.addEventListener('click', () => setCat(S.cat === d.cat ? '' : d.cat));
       return b;
     }));
   }
 
-  function tooltip(host) { const t = el('div', 'tip'); t.hidden = true; host.append(t); return t; }
-  function showTip(t, host, ev, lines) {
-    t.replaceChildren(...lines.map((l, i) => { const d = el('div'); if (i === 0) d.append(el('b', null, l)); else d.textContent = l; return d; }));
-    t.hidden = false;
-    const [x, y] = d3.pointer(ev, host);
-    const w = t.offsetWidth;
-    t.style.left = Math.max(0, Math.min(x + 12, host.clientWidth - w)) + 'px';
-    t.style.top = Math.max(0, y - t.offsetHeight - 8) + 'px';
-  }
-
-  function drawTrend() {
-    const host = $('trend-chart'); host.replaceChildren();
-    let data;
-    if (S.ay === 'all') {
-      $('trend-title').textContent = 'Events per semester';
-      $('trend-sub').textContent = 'Every semester across five years';
-      data = [];
-      AYS.forEach((y) => ['odd', 'even'].forEach((s) => {
-        if (S.sem !== 'all' && S.sem !== s) return;
-        data.push({ key: `${ayLabel(y)} ${s === 'odd' ? 'O' : 'E'}`, label: `${ayLabel(y)} ${s} sem`, sem: s, n: EVENTS.filter((e) => e.ay === y && e.sem === s).length, future: `${s === 'odd' ? y : y}-${s === 'odd' ? '07' : '12'}-01` > TODAY });
-      }));
-    } else {
-      $('trend-title').textContent = 'Events per month';
-      $('trend-sub').textContent = periodName(S.ay, S.sem);
-      const months = [];
-      for (let i = 0; i < 12; i++) { const m = ((6 + i) % 12) + 1; const y = m >= 7 ? S.ay : S.ay + 1; months.push(`${y}-${String(m).padStart(2, '0')}`); }
-      data = months.filter((k) => S.sem === 'all' || semOf(k + '-01') === S.sem).map((k) => ({
-        key: k, label: d3.utcFormat('%B %Y')(new Date(k + '-01T00:00:00Z')), sem: semOf(k + '-01'),
-        n: EVENTS.filter((e) => e.date.slice(0, 7) === k).length, future: k > TODAY.slice(0, 7),
-      }));
-    }
-    const W = host.clientWidth || 500, H = 240, m = { t: 22, r: 4, b: 30, l: 4 };
-    const x = d3.scaleBand().domain(data.map((d) => d.key)).range([m.l, W - m.r]).padding(0.25);
-    const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d.n) || 1]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', $('trend-title').textContent);
-    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).attr('stroke', '#eef1f6');
-    const tip = tooltip(host);
-    svg.append('g').selectAll('rect').data(data).join('rect')
-      .attr('x', (d) => x(d.key)).attr('width', x.bandwidth()).attr('y', (d) => y(d.n)).attr('height', (d) => y(0) - y(d.n)).attr('rx', 3)
-      .attr('fill', (d) => (d.sem === 'odd' ? 'var(--odd)' : 'var(--even)')).attr('opacity', (d) => (d.future ? 0.35 : 1))
-      .on('pointerenter pointermove', (ev, d) => showTip(tip, host, ev, [d.label, `${d.n} events${d.future ? ' (scheduled so far)' : ''}`]))
-      .on('pointerleave', () => (tip.hidden = true));
-    const showVals = x.bandwidth() > 16;
-    if (showVals) svg.append('g').selectAll('text').data(data).join('text').attr('class', 'val').attr('text-anchor', 'middle')
-      .attr('x', (d) => x(d.key) + x.bandwidth() / 2).attr('y', (d) => y(d.n) - 6).text((d) => d.n);
-    const every = Math.ceil(data.length / Math.max(1, Math.floor(W / 46)));
-    svg.append('g').selectAll('text').data(data.filter((d, i) => i % every === 0)).join('text').attr('text-anchor', 'middle')
-      .attr('x', (d) => x(d.key) + x.bandwidth() / 2).attr('y', H - 10)
-      .text((d) => (S.ay === 'all' ? d.key : d3.utcFormat('%b')(new Date(d.key + '-01T00:00:00Z'))));
+  function drawBoard(X) {
+    $('board-sub').textContent = pname(S.ay, S.sem) + (X.prev ? ' · arrows show change vs last year' : '');
+    const rows = X.cur.rows.filter((r) => r.n).sort((a, b) => b.n - a.n || a.club.localeCompare(b.club)).slice(0, 10);
+    if (!rows.length) { $('board').replaceChildren(el('p', 'empty', 'No events in this period.')); return; }
+    const max = rows[0].n;
+    $('board').replaceChildren(...rows.map((r, i) => {
+      const b = el('button', 'lrow'); b.type = 'button';
+      const mid = el('span', 'lmain'); const tr = el('span', 'ltrack'); const f = el('i'); f.dataset.w = (r.n / max * 100) + '%'; tr.append(f);
+      mid.append(el('span', 'lname', r.club), tr);
+      const v = el('span', 'lval'); v.append(el('b', null, String(r.n)));
+      if (X.prev) { const p = X.prev.per.get(r.club); const dd = delta(r.n, p ? p.n : 0); if (dd) v.append(dd); }
+      b.append(el('span', 'rank' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)), mid, v);
+      b.addEventListener('click', () => openClub(r.club));
+      return b;
+    }));
+    growWidths($('board'));
   }
 
   function drawYears() {
-    const host = $('years-chart'); host.replaceChildren();
+    const host = $('years'); d3.select(host).selectAll('svg').remove();
     const data = AYS.map((y) => ({ y, odd: EVENTS.filter((e) => e.ay === y && e.sem === 'odd').length, even: EVENTS.filter((e) => e.ay === y && e.sem === 'even').length }));
-    const W = host.clientWidth || 500, H = 240, m = { t: 22, r: 4, b: 30, l: 4 };
-    const x = d3.scaleBand().domain(data.map((d) => d.y)).range([m.l, W - m.r]).padding(0.3);
+    const W = host.clientWidth || 400, H = 270, m = { t: 26, r: 6, b: 30, l: 6 };
+    const x = d3.scaleBand().domain(data.map((d) => d.y)).range([m.l, W - m.r]).padding(0.32);
     const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d.odd + d.even) || 1]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Club events per academic year split by semester');
-    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).attr('stroke', '#eef1f6');
-    const tip = tooltip(host);
-    const g = svg.append('g').selectAll('g').data(data).join('g').style('cursor', 'pointer')
-      .attr('opacity', (d) => (S.ay === 'all' || S.ay === d.y ? 1 : 0.35))
-      .on('click', (ev, d) => { S.ay = d.y; $('f-ay').value = String(d.y); render(); })
-      .on('pointerenter pointermove', (ev, d) => showTip(tip, host, ev, [`Academic year ${ayLabel(d.y)}`, `Odd semester: ${d.odd}`, `Even semester: ${d.even}${d.y === CUR_AY ? ' (so far)' : ''}`, `Total: ${d.odd + d.even}`]))
-      .on('pointerleave', () => (tip.hidden = true));
-    g.append('rect').attr('x', (d) => x(d.y)).attr('width', x.bandwidth()).attr('y', (d) => y(d.odd)).attr('height', (d) => y(0) - y(d.odd)).attr('fill', 'var(--odd)');
-    g.append('rect').attr('x', (d) => x(d.y)).attr('width', x.bandwidth()).attr('y', (d) => y(d.odd + d.even)).attr('height', (d) => y(d.odd) - y(d.odd + d.even)).attr('fill', 'var(--even)').attr('rx', 2);
-    g.append('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (d) => x(d.y) + x.bandwidth() / 2).attr('y', (d) => y(d.odd + d.even) - 6).text((d) => d.odd + d.even);
-    g.append('text').attr('text-anchor', 'middle').attr('x', (d) => x(d.y) + x.bandwidth() / 2).attr('y', H - 10)
-      .style('font-weight', (d) => (S.ay === d.y ? 700 : 400)).text((d) => ayLabel(d.y) + (d.y === CUR_AY ? '*' : ''));
+    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Events per academic year by semester');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).attr('stroke', css('--line-2'));
+    const tip = tipOf(host);
+    const g = svg.append('g').selectAll('g').data(data).join('g').style('cursor', 'pointer').attr('opacity', (d) => (S.ay === 'all' || S.ay === d.y ? 1 : 0.38))
+      .on('click', (ev, d) => setAy(d.y))
+      .on('pointermove', (ev, d) => showTip(tip, host, ev, `Academic year ${ayLabel(d.y)}`, [['Odd semester', d.odd], ['Even semester', d.even + (d.y === CUR_AY ? ' (so far)' : '')], ['Total', d.odd + d.even]]))
+      .on('pointerleave', () => hideTip(tip));
+    const ro = g.append('rect').attr('x', (d) => x(d.y)).attr('width', x.bandwidth()).attr('fill', css('--odd')).attr('rx', 3);
+    const re = g.append('rect').attr('x', (d) => x(d.y)).attr('width', x.bandwidth()).attr('fill', css('--even')).attr('rx', 3);
+    if (RM) { ro.attr('y', (d) => y(d.odd)).attr('height', (d) => y(0) - y(d.odd)); re.attr('y', (d) => y(d.odd + d.even)).attr('height', (d) => y(d.odd) - y(d.odd + d.even)); }
+    else {
+      ro.attr('y', y(0)).attr('height', 0).transition().duration(700).delay((d, i) => i * 90).ease(d3.easeCubicOut).attr('y', (d) => y(d.odd)).attr('height', (d) => y(0) - y(d.odd));
+      re.attr('y', (d) => y(d.odd)).attr('height', 0).transition().duration(600).delay((d, i) => 450 + i * 90).ease(d3.easeCubicOut).attr('y', (d) => y(d.odd + d.even)).attr('height', (d) => y(d.odd) - y(d.odd + d.even));
+    }
+    const vl = g.append('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (d) => x(d.y) + x.bandwidth() / 2).attr('y', (d) => y(d.odd + d.even) - 7).text((d) => d.odd + d.even);
+    fadeIn(vl, 900);
+    g.append('text').attr('text-anchor', 'middle').attr('x', (d) => x(d.y) + x.bandwidth() / 2).attr('y', H - 9).style('font-weight', (d) => (S.ay === d.y ? 700 : 400)).text((d) => ayLabel(d.y) + (d.y === CUR_AY ? '*' : ''));
   }
 
-  function drawAttention(cur) {
-    $('thr-v').textContent = S.thr;
-    $('attn-sub').textContent = `${periodName(S.ay, S.sem)}: clubs with at most ${S.thr} event${S.thr === 1 ? '' : 's'}, fewest first. Click a club for its history.`;
-    const rows = cur.rows.filter((r) => r.n <= S.thr).sort((a, b) => a.n - b.n || a.club.localeCompare(b.club));
-    if (!rows.length) { $('attn').replaceChildren(el('p', 'empty', 'No club is at or below this level in the selected period.')); return; }
-    $('attn').replaceChildren(...rows.map((r) => {
-      const c = el('button', 'acard'); c.type = 'button';
-      const t = el('div', 't'); t.append(el('span', 'n', r.club), el('span', 'c', String(r.n)));
-      const last = lastEventOf(r.club);
-      const days = last ? Math.round((new Date(TODAY) - new Date(last)) / 864e5) : null;
-      const pill = el('span', 'pill ' + (r.n === 0 ? 'bad' : 'warn'), r.n === 0 ? 'No events' : 'Low activity');
-      const s = el('div', 's', last ? `Last event ${fmtDate(last)} · ${days} days ago` : 'No event on record');
-      const yrs = el('div', 's', 'By year: ' + AYS.map((y) => `${ayLabel(y).slice(2)} ${EVENTS.filter((e) => e.ay === y && e.clubs.includes(r.club)).length}`).join(' · '));
-      c.append(t, pill, s, yrs);
-      c.addEventListener('click', () => setClub(r.club));
-      return c;
+  function drawTypes(X) {
+    $('types-sub').textContent = `Event types · ${pname(S.ay, S.sem)}`;
+    const data = d3.rollups(X.cur.evs, (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
+    if (!data.length) { $('types').replaceChildren(el('p', 'empty', 'No events in this period.')); return; }
+    const max = data[0][1];
+    $('types').replaceChildren(...data.map(([t, n]) => {
+      const r = el('div', 'hb'); const tr = el('span', 'tr'); const i = el('i'); i.dataset.w = (n / max * 100) + '%'; tr.append(i);
+      const lbl = el('span', null, t); lbl.title = t;
+      r.append(lbl, tr, el('b', null, String(n))); return r;
     }));
+    growWidths($('types'));
   }
 
-  function drawHeat() {
-    const tbl = $('heat-table'); tbl.replaceChildren();
-    const sems = S.sem === 'all' ? null : S.sem;
-    $('heat-sub').textContent = `Events per club per academic year${sems ? ' (' + sems + ' semester only)' : ''}. Darker means more events. Click a cell to select that club and year.`;
-    const counts = new Map();
-    EVENTS.forEach((e) => { if (sems && e.sem !== sems) return; e.clubs.forEach((c) => { const k = c + '|' + e.ay; counts.set(k, (counts.get(k) || 0) + 1); }); });
-    const max = d3.max([...counts.values()]) || 1;
-    const color = d3.scaleSequential([0, max], (t) => d3.interpolateRgb('#f1f4f9', '#8c1d40')(Math.pow(t, 0.7)));
-    const thead = el('thead'); const hr = el('tr');
-    hr.append(el('th', 'club', 'Club'), ...AYS.map((y) => el('th', S.ay === y ? 'sel' : '', ayLabel(y) + (y === CUR_AY ? '*' : ''))), el('th', null, 'Total'));
-    thead.append(hr);
-    const clubs = CLUBS.slice().sort((a, b) => d3.sum(AYS, (y) => counts.get(b + '|' + y) || 0) - d3.sum(AYS, (y) => counts.get(a + '|' + y) || 0) || a.localeCompare(b));
+  // ---------- Clubs ----------
+  function drawClubs(X) {
+    $('cards').hidden = S.view !== 'cards'; $('matrix-panel').hidden = S.view !== 'matrix';
+    const q = S.cq.toLowerCase();
+    const pv = (c) => (X.prev ? (X.prev.per.get(c) || { n: 0 }).n : 0);
+    let rows = X.cur.rows.filter((r) => !q || r.club.toLowerCase().includes(q));
+    if (S.sort === 'most') rows.sort((a, b) => b.n - a.n || a.club.localeCompare(b.club));
+    else if (S.sort === 'least') rows.sort((a, b) => a.n - b.n || a.club.localeCompare(b.club));
+    else if (S.sort === 'rise') rows.sort((a, b) => (b.n - pv(b.club)) - (a.n - pv(a.club)) || b.n - a.n);
+    else rows.sort((a, b) => a.club.localeCompare(b.club));
+    if (S.view === 'matrix') { drawMatrix(rows.map((r) => r.club)); return; }
+    if (!rows.length) { $('cards').replaceChildren(el('p', 'empty', 'No club matches that search.')); return; }
+    const keys = semKeys();
+    const hi = S.ay === 'all' ? null : keys.findIndex(([y, s]) => y === S.ay && (S.sem === 'all' ? s === 'odd' : s === S.sem));
+    const hi2 = hi != null && S.sem === 'all' ? hi + 1 : null;
+    const nodes = rows.map((r, i) => {
+      const c = el('button', 'cc' + (animateCards ? ' pop' : '')); c.type = 'button';
+      if (animateCards && !RM) c.style.animationDelay = Math.min(i * 22, 500) + 'ms';
+      const cat = CATS[r.club] || 'Other', col = catColor(cat);
+      const top = el('div', 'cc-top'); const av = el('span', 'av', initials(r.club)); av.style.background = `linear-gradient(135deg, ${col}, ${d3.color(col).darker(0.9)})`;
+      const nm = el('div'); nm.append(el('div', 'cc-name', r.club), el('div', 'cc-cat', cat)); top.append(av, nm);
+      const mid = el('div', 'cc-mid'); const n = el('div', 'cc-n', String(r.n)); n.append(el('small', null, r.n === 1 ? 'event' : 'events'));
+      const right = el('div', 'cc-r');
+      right.append(el('span', 'chip ' + (r.n === 0 ? 'bad' : r.n <= S.thr ? 'warn' : 'ok'), r.n === 0 ? 'No events' : r.n <= S.thr ? 'Low activity' : 'Active'));
+      if (X.prev) { const d = delta(r.n, pv(r.club)); if (d) right.append(d); }
+      mid.append(n, right);
+      const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('aria-hidden', 'true');
+      const foot = el('div', 'cc-foot'); foot.append(el('span', null, ayLabel(AYS[0])), el('span', null, 'events per semester'), el('span', null, ayLabel(AYS[AYS.length - 1])));
+      c.append(top, mid, sv, foot);
+      c.setAttribute('aria-label', `${r.club}: ${r.n} events. Open details.`);
+      c.addEventListener('click', () => openClub(r.club));
+      c._vals = keys.map(([y, s]) => EVENTS.filter((e) => e.ay === y && e.sem === s && e.clubs.includes(r.club)).length);
+      return c;
+    });
+    $('cards').replaceChildren(...nodes);
+    nodes.forEach((c) => miniBars(c.querySelector('svg'), c._vals, hi, hi2));
+    animateCards = false;
+  }
+  function miniBars(svg, vals, hi, hi2) {
+    const W = svg.clientWidth || 220, H = 38, s = d3.select(svg).attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleBand().domain(d3.range(vals.length)).range([0, W]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(vals))]).range([H - 1, 3]);
+    const on = (i) => hi == null || i === hi || i === hi2;
+    s.selectAll('rect').data(vals).join('rect').attr('x', (d, i) => x(i)).attr('width', x.bandwidth()).attr('rx', 2)
+      .attr('y', (d) => (d ? y(d) : H - 2)).attr('height', (d) => (d ? H - 1 - y(d) : 2))
+      .attr('fill', (d, i) => (d ? (i % 2 ? css('--even') : css('--odd')) : css('--line'))).attr('opacity', (d, i) => (on(i) ? 1 : 0.3));
+  }
+  function drawMatrix(order) {
+    const tbl = $('matrix'); tbl.replaceChildren();
+    const cnt = new Map();
+    EVENTS.forEach((e) => { if (S.sem !== 'all' && e.sem !== S.sem) return; e.clubs.forEach((c) => { const k = c + '|' + e.ay; cnt.set(k, (cnt.get(k) || 0) + 1); }); });
+    const max = d3.max([...cnt.values()]) || 1;
+    const lo = css('--a1-soft'), hiC = css('--a1');
+    const col = (n) => (n ? d3.interpolateRgb(lo, hiC)(0.15 + 0.85 * Math.pow(n / max, 0.6)) : css('--panel-2'));
+    $('matrix-sub').textContent = `Events per academic year${S.sem !== 'all' ? ' (' + S.sem + ' semester only)' : ''}. Darker cells mean more events. Click a name or cell for details.`;
+    const th = el('thead'); const hr = el('tr'); hr.append(el('th', 'l', 'Club / body'), ...AYS.map((y) => el('th', null, ayLabel(y) + (y === CUR_AY ? '*' : ''))), el('th', null, 'Total')); th.append(hr);
     const tb = el('tbody');
-    clubs.forEach((c) => {
-      const tr = el('tr');
-      const name = el('td', 'club', c); name.title = c; tr.append(name);
-      let tot = 0;
+    order.forEach((c) => {
+      const tr = el('tr'); const nm = el('td', 'l', c); nm.title = c; nm.addEventListener('click', () => openClub(c)); tr.append(nm);
+      let t = 0;
       AYS.forEach((y) => {
-        const n = counts.get(c + '|' + y) || 0; tot += n;
-        const td = el('td', 'cell' + (S.ay === y && S.club === c ? ' sel' : ''), String(n));
-        td.style.background = color(n); td.style.color = n / max > 0.45 ? '#fff' : n ? 'var(--ink)' : 'var(--faint)';
-        td.title = `${c}, ${ayLabel(y)}: ${n} events`;
-        td.addEventListener('click', () => { S.ay = y; $('f-ay').value = String(y); setClub(c); });
+        const n = cnt.get(c + '|' + y) || 0; t += n;
+        const td = el('td', 'cell' + (S.ay === y ? ' sel' : ''), String(n)); td.style.background = col(n);
+        td.style.color = n / max > 0.35 ? '#fff' : n ? css('--ink') : css('--faint');
+        td.title = `${c} · ${ayLabel(y)}: ${n} events`;
+        td.addEventListener('click', () => { setAy(y); openClub(c); });
         tr.append(td);
       });
-      tr.append(el('td', 'tot', String(tot)));
-      tb.append(tr);
+      tr.append(el('td', 't', String(t))); tb.append(tr);
     });
-    tbl.append(thead, tb);
+    tbl.append(th, tb);
   }
 
-  function drawSpot() {
-    const box = $('spot');
-    if (!S.club) { box.hidden = true; return; }
-    box.hidden = false;
-    $('spot-name').textContent = S.club;
-    const mine = EVENTS.filter((e) => e.clubs.includes(S.club));
-    const inP = mine.filter((e) => inPeriod(e, S.ay, S.sem));
-    const last = lastEventOf(S.club);
-    const next = mine.filter((e) => e.date > TODAY).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-    const stat = (v, l) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); return d; };
-    $('spot-stats').replaceChildren(
-      stat(String(inP.length), 'events in ' + periodName(S.ay, S.sem)),
-      stat(String(inP.filter((e) => e.sem === 'odd').length) + ' / ' + inP.filter((e) => e.sem === 'even').length, 'odd / even semester'),
-      stat(String(mine.length), 'events on record'),
-      stat(last ? fmtDate(last) : '—', 'last event'),
-      stat(next ? fmtDate(next.date) : '—', 'next scheduled'));
-    const host = $('spot-chart'); host.replaceChildren();
-    const data = AYS.flatMap((y) => ['odd', 'even'].map((s) => ({ y, s, key: `${ayLabel(y)} ${s === 'odd' ? 'O' : 'E'}`, n: mine.filter((e) => e.ay === y && e.sem === s).length })));
-    const W = host.clientWidth || 500, H = 150, m = { t: 18, r: 4, b: 24, l: 4 };
-    const x = d3.scaleBand().domain(data.map((d) => d.key)).range([m.l, W - m.r]).padding(0.2);
-    const yy = d3.scaleLinear().domain([0, d3.max(data, (d) => d.n) || 1]).nice().range([H - m.b, m.t]);
-    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `${S.club} events per semester`);
-    const tip = tooltip(host);
-    svg.append('g').selectAll('rect').data(data).join('rect').attr('x', (d) => x(d.key)).attr('width', x.bandwidth()).attr('y', (d) => yy(d.n)).attr('height', (d) => yy(0) - yy(d.n)).attr('rx', 2)
-      .attr('fill', (d) => (d.s === 'odd' ? 'var(--odd)' : 'var(--even)')).attr('opacity', (d) => (S.ay === 'all' || S.ay === d.y ? 1 : 0.35))
-      .on('pointerenter pointermove', (ev, d) => showTip(tip, host, ev, [`${ayLabel(d.y)} ${d.s} semester`, `${d.n} events`]))
-      .on('pointerleave', () => (tip.hidden = true));
-    if (x.bandwidth() > 14) svg.append('g').selectAll('text').data(data).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (d) => x(d.key) + x.bandwidth() / 2).attr('y', (d) => yy(d.n) - 4).text((d) => d.n || '');
-    svg.append('g').selectAll('text').data(AYS).join('text').attr('text-anchor', 'middle').attr('x', (y) => x(`${ayLabel(y)} O`) + x.bandwidth()).attr('y', H - 6).text((y) => ayLabel(y));
-  }
-
-  function filteredRows() {
-    const q = S.q;
-    return EVENTS.filter((e) => inPeriod(e, S.ay, S.sem))
-      .filter((e) => !S.club || e.clubs.includes(S.club))
-      .filter((e) => !S.level || (e.level || 'Not stated') === S.level)
-      .filter((e) => !q || [e.title, e.venue, e.organiser, e.clubs.join(' ')].join(' ').toLowerCase().includes(q))
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  }
-
-  function drawLog() {
-    const rows = filteredRows();
-    $('log-count').textContent = `${fmtN(rows.length)} event${rows.length === 1 ? '' : 's'} · ${periodName(S.ay, S.sem)}${S.club ? ' · ' + S.club : ''}`;
-    const tb = $('rows');
-    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events match these filters.'); td.colSpan = 6; tr.append(td); tb.replaceChildren(tr); return; }
-    tb.replaceChildren(...rows.slice(0, 1500).map((e) => {
-      const tr = el('tr');
-      const t = el('td');
-      const a = el('a', null, e.title); a.href = `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(e.id)}`; a.target = '_blank'; a.rel = 'noopener';
-      t.append(a); if (e.date >= TODAY) t.append(el('span', 'up', 'UPCOMING'));
-      const c = el('td'); e.clubs.forEach((k) => c.append(el('span', 'tag', k)));
-      const s = el('td'); s.append(el('span', 'sem ' + (e.sem === 'odd' ? 'o' : 'e'), `${ayLabel(e.ay)} ${e.sem === 'odd' ? 'Odd' : 'Even'}`));
-      const dt = el('td', 'd', fmtDate(e.date)); if (e.end && e.end !== e.date) dt.append(el('div', 'count', 'to ' + fmtDate(e.end)));
-      if (e.venue) t.append(el('div', 'count', e.venue));
-      tr.append(dt, s, t, c, el('td', null, e.type || '—'), el('td', null, e.level || '—'));
+  // ---------- Attention ----------
+  function drawAttention(X) {
+    $('thr-v').textContent = S.thr;
+    $('att-sub').textContent = `${pname(S.ay, S.sem)} · bodies with ${S.thr === 0 ? 'no events' : 'at most ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')}, fewest first. Click a row for details.`;
+    const rows = X.cur.rows.filter((r) => r.n <= S.thr).map((r) => { const last = lastOf(r.club); return { ...r, last, days: last ? Math.round((new Date(TODAY) - new Date(last)) / 864e5) : null }; })
+      .sort((a, b) => a.n - b.n || (b.days ?? 1e9) - (a.days ?? 1e9));
+    const none = X.cur.rows.filter((r) => r.n === 0).length;
+    const quiet = CLUBS.filter((c) => { const l = lastOf(c); return !l || (new Date(TODAY) - new Date(l)) / 864e5 > 90; }).length;
+    const box = (cls, n, t) => { const d = el('div', cls); const b = el('b', null, '0'); d.append(b, el('span', null, t)); countUp(b, n); return d; };
+    $('att-sum').replaceChildren(box('bad', none, 'with no events in this period'), box('warn', rows.length - none, S.thr ? `with 1 to ${S.thr} event${S.thr === 1 ? '' : 's'}` : 'with a few events'), box('q', quiet, 'quiet for more than 90 days'), box('ok', CLUBS.length - rows.length, 'above the threshold'));
+    const tb = $('att-rows');
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'Every body is above this threshold.'); td.colSpan = 7; tr.append(td); tb.replaceChildren(tr); return; }
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = el('tr', 'click'); tr.tabIndex = 0; tr.addEventListener('click', () => openClub(r.club)); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') openClub(r.club); });
+      const per = AYS.map((y) => EVENTS.filter((e) => e.ay === y && e.clubs.includes(r.club)).length); const pm = Math.max(3, ...per);
+      const mini = el('span', 'mini'); per.forEach((v, i) => { const col = el('span'); const box = el('div'); const b = el('i', v ? '' : 'z'); b.style.height = Math.max(2, v / pm * 22) + 'px'; col.title = `${ayLabel(AYS[i])}: ${v} events`; box.append(b); col.append(box, el('em', null, "'" + String(AYS[i]).slice(2))); mini.append(col); });
+      const nm = el('td'); const nd = el('div', null, r.club); nd.style.fontWeight = 600; nm.append(nd);
+      const lastTd = el('td', 'mono', r.last ? fmtDate(r.last) : 'None on record'); lastTd.style.fontSize = '12px';
+      const q = el('td', 'mono', r.days == null ? '—' : String(r.days)); if (r.days == null || r.days > 90) q.style.color = css('--bad');
+      const pt = el('td'); pt.append(mini);
+      const st = el('td'); st.append(el('span', 'chip ' + (r.n === 0 ? 'bad' : 'warn'), r.n === 0 ? 'No events' : 'Low activity'));
+      tr.append(nm, el('td', null, CATS[r.club] || 'Other'), el('td', 'n', String(r.n)), lastTd, q, pt, st);
       return tr;
     }));
   }
 
-  function setClub(c) {
-    S.club = c; $('f-club').value = c; render();
-    if (c) $('spot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // ---------- Event log ----------
+  function logRows() {
+    const q = S.eq;
+    return EVENTS.filter((e) => inP(e, S.ay, S.sem)).filter((e) => !S.eclub || e.clubs.includes(S.eclub)).filter((e) => !S.elevel || (e.level || 'Not stated') === S.elevel)
+      .filter((e) => !q || [e.title, e.venue, e.organiser, e.type, e.clubs.join(' ')].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   }
-
+  function drawLog() {
+    const fc = $('e-club');
+    if (S.eclub && !CLUBS.includes(S.eclub)) S.eclub = '';
+    fc.replaceChildren(new Option('All clubs / bodies', ''), ...CLUBS.slice().sort((a, b) => a.localeCompare(b)).map((c) => new Option(c, c)));
+    fc.value = S.eclub;
+    const rows = logRows();
+    $('e-count').textContent = `${fmtN(rows.length)} event${rows.length === 1 ? '' : 's'} · ${pname(S.ay, S.sem)}${S.eclub ? ' · ' + S.eclub : ''}${rows.length > 1500 ? ' · showing latest 1,500 (download CSV for all)' : ''}`;
+    const tb = $('e-rows');
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events match these filters.'); td.colSpan = 6; tr.append(td); tb.replaceChildren(tr); return; }
+    tb.replaceChildren(...rows.slice(0, 1500).map((e) => {
+      const tr = el('tr');
+      const d = el('td', 'd', fmtDate(e.date)); if (e.end && e.end !== e.date) d.append(el('div', 'sub', 'to ' + fmtDate(e.end)));
+      const s = el('td'); s.append(el('span', 'sem ' + (e.sem === 'odd' ? 'o' : 'e'), `${ayLabel(e.ay)} ${e.sem === 'odd' ? 'Odd' : 'Even'}`));
+      const t = el('td'); const a = el('a', null, e.title); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener'; t.append(a);
+      if (e.date >= TODAY) t.append(el('span', 'up', 'UPCOMING'));
+      if (e.venue) t.append(el('div', 'sub', e.venue));
+      const c = el('td'); e.clubs.forEach((k) => { const g = el('button', 'tag', k); g.type = 'button'; g.addEventListener('click', () => openClub(k)); c.append(g); });
+      tr.append(d, s, t, c, el('td', null, e.type || '—'), el('td', null, e.level || '—'));
+      return tr;
+    }));
+  }
   function csv() {
-    const rows = filteredRows();
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
-      .concat(rows.map((e) => [e.date, e.end || e.date, ayLabel(e.ay), e.sem, e.title, e.type, e.clubs.join('; '), e.organiser, e.venue, e.level, `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${e.id}`].map(esc).join(',')));
-    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `rset-club-events_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}_${S.sem}${S.club ? '_' + S.club.replace(/\W+/g, '-') : ''}.csv`;
+    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Body type', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
+      .concat(logRows().map((e) => [e.date, e.end || e.date, ayLabel(e.ay), e.sem, e.title, e.type, e.clubs.join('; '), [...new Set(e.clubs.map((c) => CATS[c] || 'Other'))].join('; '), e.organiser, e.venue, e.level, eventUrl(e.id)].map(esc).join(',')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `rset-club-events_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}_${S.sem}${S.eclub ? '_' + S.eclub.replace(/\W+/g, '-') : ''}.csv`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
-  function segInit(id, key) {
-    const box = $(id);
+  // ---------- Drawer ----------
+  let lastFocus = null;
+  function openClub(c) {
+    lastFocus = document.activeElement;
+    S.club = c; drawDrawer();
+    $('drawer').classList.add('on'); $('scrim').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false');
+    setTimeout(() => $('d-close').focus(), 60);
+  }
+  function closeClub() {
+    S.club = ''; $('drawer').classList.remove('on'); $('scrim').classList.remove('on'); $('drawer').setAttribute('aria-hidden', 'true');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function drawDrawer() {
+    const c = S.club;
+    const mine = ALL_EVENTS.filter((e) => e.clubs.includes(c) && typeOk(e));
+    const inPer = mine.filter((e) => inP(e, S.ay, S.sem)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const last = lastOf(c, mine);
+    $('d-cat').textContent = CATS[c] || 'Other';
+    $('d-name').textContent = c;
+    const st = (v, l) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); return d; };
+    $('d-stats').replaceChildren(st(String(inPer.length), S.ay === 'all' ? 'all years' : ayLabel(S.ay) + (S.sem !== 'all' ? ' · ' + S.sem : '')), st(String(mine.length), 'since ' + ayLabel(AYS[0])), st(last ? d3.utcFormat('%d %b %y')(new Date(last + 'T00:00:00Z')) : '—', 'last event'));
+    const host = $('d-chart'); d3.select(host).selectAll('svg').remove();
+    const keys = semKeys(); const vals = keys.map(([y, s]) => mine.filter((e) => e.ay === y && e.sem === s).length);
+    const W = host.clientWidth || 480, H = 180, m = { t: 20, r: 4, b: 26, l: 4 };
+    const x = d3.scaleBand().domain(d3.range(keys.length)).range([m.l, W - m.r]).padding(0.22);
+    const y = d3.scaleLinear().domain([0, Math.max(3, d3.max(vals))]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `${c} events per semester`);
+    const tip = tipOf(host);
+    const r = svg.selectAll('rect').data(vals.map((v, i) => ({ v, i }))).join('rect').attr('x', (d) => x(d.i)).attr('width', x.bandwidth()).attr('rx', 3)
+      .attr('fill', (d) => (keys[d.i][1] === 'odd' ? css('--odd') : css('--even'))).attr('opacity', (d) => (S.ay === 'all' || keys[d.i][0] === S.ay ? 1 : 0.35))
+      .on('pointermove', (ev, d) => showTip(tip, host, ev, `${ayLabel(keys[d.i][0])} · ${keys[d.i][1]} semester`, [['Events', d.v]]))
+      .on('pointerleave', () => hideTip(tip));
+    if (RM) r.attr('y', (d) => y(d.v)).attr('height', (d) => y(0) - y(d.v));
+    else r.attr('y', y(0)).attr('height', 0).transition().duration(650).delay((d) => 200 + d.i * 45).ease(d3.easeCubicOut).attr('y', (d) => y(d.v)).attr('height', (d) => y(0) - y(d.v));
+    svg.selectAll('text.val').data(vals.map((v, i) => ({ v, i }))).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (d) => x(d.i) + x.bandwidth() / 2).attr('y', (d) => y(d.v) - 5).text((d) => d.v || '');
+    svg.selectAll('text.ax').data(AYS).join('text').attr('class', 'ax').attr('text-anchor', 'middle').attr('x', (yy, i) => x(i * 2) + x.bandwidth() + x.step() * x.paddingInner() / 2).attr('y', H - 8).text((yy) => ayLabel(yy));
+    $('d-count').textContent = `${inPer.length} event${inPer.length === 1 ? '' : 's'} · ${pname(S.ay, S.sem)}`;
+    $('d-list').replaceChildren(...(inPer.length ? inPer.slice(0, 80).map((e) => {
+      const a = el('a', 'ditem'); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener';
+      const dd = el('div', 'dd'); dd.append(el('b', null, e.date.slice(8, 10)), d3.utcFormat('%b %Y')(new Date(e.date + 'T00:00:00Z')));
+      const t = el('div'); t.append(el('div', 'dt', e.title), el('div', 'sub', [e.type, e.level, e.venue].filter(Boolean).join(' · ')));
+      a.append(dd, t); return a;
+    }) : [el('p', 'empty', 'No events in the selected period.')]));
+  }
+
+  // ---------- controls ----------
+  function setAy(y) { S.ay = y; $('f-ay').value = String(y); render(); }
+  function setCat(c) { S.cat = c; $('f-cat').value = c; animateCards = true; render(); }
+  function seg(id, key) {
+    const box = $(id), thumb = box.querySelector('.thumb');
+    const place = () => { const b = box.querySelector('button[aria-pressed="true"]'); if (b && thumb && b.offsetWidth) { thumb.style.left = b.offsetLeft + 'px'; thumb.style.width = b.offsetWidth + 'px'; } };
     box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-      S[key] = b.dataset.v;
-      box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      S[key] = b.dataset.v; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); place();
+      if (key === 'sort' || key === 'view') animateCards = true;
       render();
     }));
+    if ('ResizeObserver' in window) new ResizeObserver(place).observe(box);
+    place();
+    return place;
   }
+  const segPlacers = [];
+  function setTab(t) {
+    S.tab = t;
+    document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+    ['overview', 'clubs', 'attention', 'events'].forEach((k) => { const p = $('p-' + k); p.hidden = k !== t; p.classList.remove('enter'); if (k === t) { void p.offsetWidth; p.classList.add('enter'); } });
+    placeInk();
+    if (t === 'clubs') animateCards = true;
+    render();
+    segPlacers.forEach((f) => f());
+    try { history.replaceState(null, '', '#' + t); } catch (e) {}
+  }
+  function placeInk() { const b = document.querySelector('#tabs [aria-selected="true"]'); const ink = $('tab-ink'); if (b) { ink.style.left = b.offsetLeft + 'px'; ink.style.width = b.offsetWidth + 'px'; } }
 
   function init(data) {
     ALL_CLUBS = data.clubs; CATS = data.categories || {}; DATA_START = data.start || DATA_START;
     ALL_EVENTS = data.events.map((e) => ({ ...e, ay: ayOf(e.date), sem: semOf(e.date) }));
-    EVENTS = ALL_EVENTS;
     CUR_AY = ayOf(TODAY);
-    const first = ayOf(data.start || '2021-07-01');
-    AYS = d3.range(first, Math.max(CUR_AY, d3.max(EVENTS, (e) => e.ay) || CUR_AY) + 1);
+    AYS = d3.range(ayOf(DATA_START), Math.max(CUR_AY, d3.max(ALL_EVENTS, (e) => e.ay) || CUR_AY) + 1);
     S.ay = CUR_AY;
     $('synced').textContent = data.updated || '—';
-    if ((data.start || '') > '2021-07-01') {
-      const c = $('coverage'); c.hidden = false;
-      c.textContent = `Data covers events from ${fmtDate(data.start)} (academic year ${ayLabel(ayOf(data.start))}) onwards: the RSMS export from RSET IT, plus the RSET website for newer events. Earlier years are not included.`;
-    }
     const ay = $('f-ay');
     ay.replaceChildren(...AYS.slice().reverse().map((y) => new Option(ayLabel(y) + (y === CUR_AY ? ' (current)' : ''), String(y))), new Option('All years', 'all'));
     ay.value = String(S.ay);
     ay.addEventListener('change', () => { S.ay = ay.value === 'all' ? 'all' : +ay.value; render(); });
-    segInit('f-sem', 'sem'); segInit('f-sort', 'sort');
-    $('f-cmp').addEventListener('change', (e) => { S.cmp = e.target.checked; render(); });
-    $('bars-more').addEventListener('click', () => { S.all = !S.all; render(); });
-    $('thr').addEventListener('input', (e) => { S.thr = +e.target.value; render(); });
-    const cats = [...new Set(ALL_CLUBS.map((c) => CATS[c] || 'Other'))];
-    const order = ['Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations', 'Other'];
-    cats.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const cats = CAT_ORDER.filter((c) => ALL_CLUBS.some((x) => (CATS[x] || 'Other') === c));
     const fcat = $('f-cat');
-    fcat.replaceChildren(new Option(`All types (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
-    fcat.addEventListener('change', () => { S.cat = fcat.value; render(); });
+    fcat.replaceChildren(new Option(`All bodies (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
+    fcat.addEventListener('change', () => setCat(fcat.value));
     const et = d3.rollups(ALL_EVENTS, (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
     const fet = $('f-etype');
     fet.replaceChildren(new Option('All event types', ''), ...et.map(([t, n]) => new Option(`${t} (${n})`, t)));
     fet.addEventListener('change', () => { S.etype = fet.value; render(); });
-    const fc = $('f-club');
-    fc.addEventListener('change', () => setClub(fc.value));
-    const levels = [...new Set(EVENTS.map((e) => e.level || 'Not stated'))].sort();
-    $('f-level').replaceChildren(new Option('All levels', ''), ...levels.map((l) => new Option(l, l)));
-    $('f-level').addEventListener('change', (e) => { S.level = e.target.value; drawLog(); });
-    let t; $('q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
-    $('spot-clear').addEventListener('click', () => setClub(''));
+    $('f-cmp').addEventListener('change', (e) => { S.cmp = e.target.checked; render(); });
+    segPlacers.push(seg('f-sem', 'sem'), seg('c-sort', 'sort'), seg('c-view', 'view'));
+    let tc; $('c-q').addEventListener('input', (e) => { clearTimeout(tc); tc = setTimeout(() => { S.cq = e.target.value.trim(); render(); }, 120); });
+    $('thr').addEventListener('input', (e) => { S.thr = +e.target.value; render(); });
+    const levels = [...new Set(ALL_EVENTS.map((e) => e.level || 'Not stated'))].sort();
+    $('e-level').replaceChildren(new Option('All levels', ''), ...levels.map((l) => new Option(l, l)));
+    $('e-level').addEventListener('change', (e) => { S.elevel = e.target.value; drawLog(); });
+    $('e-club').addEventListener('change', (e) => { S.eclub = e.target.value; drawLog(); });
+    let tq; $('e-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { S.eq = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
     $('csv').addEventListener('click', csv);
-    let lw = 0; window.addEventListener('resize', () => { const w = $('trend-chart').clientWidth; if (w !== lw) { lw = w; drawTrend(); drawYears(); drawSpot(); } });
-    render();
+    document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('k-low-card').addEventListener('click', () => { setTab('attention'); $('tabs').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
+    $('k-top-card').addEventListener('click', () => { const t = context().cur.top; if (t && t.n) openClub(t.club); });
+    $('d-close').addEventListener('click', closeClub); $('scrim').addEventListener('click', closeClub);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.club) closeClub(); });
+    const applyTheme = (t) => { if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme'); };
+    try { applyTheme(localStorage.getItem('rset-theme')); } catch (e) {}
+    $('theme').addEventListener('click', () => { const t = document.documentElement.getAttribute('data-theme') === 'dark' ? '' : 'dark'; applyTheme(t); try { localStorage.setItem('rset-theme', t); } catch (e) {} animateCards = true; render(); });
+    const rail = $('rail');
+    const onScroll = () => rail.classList.toggle('stuck', rail.getBoundingClientRect().top <= 1 && window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    let lw = document.body.clientWidth, rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const w = document.body.clientWidth; if (w !== lw) { lw = w; placeInk(); segPlacers.forEach((f) => f()); render(); } }, 150); });
+    const h = (location.hash || '').slice(1);
+    if (['clubs', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
   }
 
   fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
