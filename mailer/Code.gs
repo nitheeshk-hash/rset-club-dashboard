@@ -100,7 +100,7 @@ function data_() {
   if (hit) return JSON.parse(hit);
   const txt = UrlFetchApp.fetch(DATA_URL + '?v=' + Date.now(), { muteHttpExceptions: false }).getContentText();
   const d = JSON.parse(txt);
-  const slim = { updated: d.updated, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '' })) };
+  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '' })) };
   try { cache.put('data', JSON.stringify(slim), 600); } catch (e) { /* too big for cache – fine */ }
   return slim;
 }
@@ -343,12 +343,55 @@ function sendOne_(S, item, to, me) {
 
 // ---------------- PDF report (Google's HTML-to-PDF; simple table layout so it converts cleanly) ----------------
 const PDF_CACHE = {};
+/** The same club report PDF as the dashboard's "Club report (PDF)" – built by the dashboard's own clubpdf.js. */
 function reportPdf_(S, club) {
   if (PDF_CACHE[club]) return PDF_CACHE[club];
-  const html = reportHtml_(S, club);
-  const pdf = Utilities.newBlob(html, 'text/html', 'report.html').getAs('application/pdf').setName('RSET-' + club.replace(/[^A-Za-z0-9]+/g, '-') + '-' + S.ayLabel + '-report.pdf');
+  const name = 'RSET-' + club.replace(/[^A-Za-z0-9]+/g, '-') + '-' + S.ayLabel + '-report.pdf';
+  let pdf;
+  try {
+    const K = pdfKit_(), D0 = data_();
+    const files = [].concat(PDF_LOGOS[club] || []), logos = {};
+    files.forEach((f) => { logos[f] = pngData_(SITE + 'logos/' + f + '.png'); });
+    const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e }));
+    const fac = readCoordinators_().filter((c) => c.club === club && c.role === 'Faculty' && c.name).map((c) => c.name);
+    const D = globalThis.RSETClubPdf.clubData({ events, club, ay: S.AY, today: S.T, dataStart: D0.start || '2023-07-01', nClubs: D0.clubs.length, category: (D0.cats || {})[club] || 'Other', coord: { faculty: fac, student: [] } });
+    const doc = globalThis.RSETClubPdf.build({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos, rset: pngData_(SITE + 'rset-logo.png'), clubLogos: files, darkLogos: ['ieee'] });
+    const u8 = new Uint8Array(doc.output('arraybuffer'));
+    pdf = Utilities.newBlob(Array.from(u8, (b) => (b > 127 ? b - 256 : b)), 'application/pdf', name);
+  } catch (e) {
+    console.error('Shared PDF builder failed, using simple layout: ' + (e && e.stack || e));
+    pdf = Utilities.newBlob(reportHtml_(S, club), 'text/html', 'report.html').getAs('application/pdf').setName(name);
+  }
   PDF_CACHE[club] = pdf;
   return pdf;
+}
+const PDF_LOGOS = Object.assign({}, LOGOS, { 'IEEE': ['ieee'] });
+let PDFKIT_ = null;
+function pdfKit_() {
+  if (PDFKIT_) return PDFKIT_;
+  installPolyfills_();
+  const get = (u) => UrlFetchApp.fetch(u).getContentText();
+  (0, eval)(get('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
+  (0, eval)(get('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));
+  (0, eval)(get(SITE + 'clubpdf.js?v=' + Date.now()));
+  const fonts = ['Inter_400Regular', 'Inter_600SemiBold', 'Inter_700Bold'].map((f) => Utilities.base64Encode(UrlFetchApp.fetch(SITE + 'fonts/' + f + '.ttf').getContent()));
+  PDFKIT_ = { jsPDF: globalThis.jspdf.jsPDF, fonts };
+  return PDFKIT_;
+}
+function pngData_(url) {
+  const bytes = UrlFetchApp.fetch(url).getContent(), wh = pngSize_(bytes);
+  return { data: 'data:image/png;base64,' + Utilities.base64Encode(bytes), w: wh[0], h: wh[1] };
+}
+/** Browser bits jsPDF expects (Apps Script has no window/atob/btoa/TextEncoder). */
+function installPolyfills_() {
+  const g = globalThis, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  if (typeof g.btoa !== 'function') g.btoa = function (s) { s = String(s); let o = '', i = 0; while (i < s.length) { const a = s.charCodeAt(i++), b = s.charCodeAt(i++), c = s.charCodeAt(i++); const n = (a << 16) | ((b || 0) << 8) | (c || 0); o += A[(n >> 18) & 63] + A[(n >> 12) & 63] + (isNaN(b) ? '=' : A[(n >> 6) & 63]) + (isNaN(c) ? '=' : A[n & 63]); } return o; };
+  if (typeof g.atob !== 'function') g.atob = function (s) { s = String(s).replace(/[^A-Za-z0-9+/]/g, ''); const o = []; let i = 0; while (i < s.length) { const n = (A.indexOf(s[i++]) << 18) | (A.indexOf(s[i++]) << 12) | ((A.indexOf(s[i]) & 63) << 6) | (A.indexOf(s[i + 1]) & 63); const p1 = s[i] === undefined, p2 = s[i + 1] === undefined; i += 2; o.push(String.fromCharCode((n >> 16) & 255)); if (!p1) o.push(String.fromCharCode((n >> 8) & 255)); if (!p2) o.push(String.fromCharCode(n & 255)); } return o.join(''); };
+  if (typeof g.TextEncoder !== 'function') { g.TextEncoder = function () {}; g.TextEncoder.prototype.encode = function (s) { const u = unescape(encodeURIComponent(s)), a = new Uint8Array(u.length); for (let i = 0; i < u.length; i++) a[i] = u.charCodeAt(i); return a; }; }
+  if (typeof g.TextDecoder !== 'function') { g.TextDecoder = function () {}; g.TextDecoder.prototype.decode = function (a) { let s = ''; a = new Uint8Array(a); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); try { return decodeURIComponent(escape(s)); } catch (e) { return s; } }; }
+  if (typeof g.navigator === 'undefined') g.navigator = { userAgent: 'AppsScript' };
+  if (typeof g.window === 'undefined') g.window = g;
+  if (typeof g.self === 'undefined') g.self = g;
 }
 function api_previewPdf(club) {
   guard_();

@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032126">
+<meta name="build" content="202612032246">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -504,6 +504,7 @@ footer a { color: var(--a1); }
   </div>
 </aside>
 
+<script src="clubpdf.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 (function () {
@@ -1161,60 +1162,9 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const coordSub = (raw) => { const co = COORD[raw.__club]; if (!co) return ''; const p = []; if (co.faculty.length) p.push('Faculty: ' + co.faculty.join(', ')); if (co.student.length) p.push('Students: ' + co.student.join(', ')); return p.join(' · '); };
 
     if (D.kind === 'club') {
-      y = header(['Club activity report · Academic year ' + D.label, fmt(D.a) + ' – ' + fmt(D.b) + (D.ongoing ? ' (in progress, figures up to ' + fmt(TODAY) + ')' : ''), 'Generated ' + fmt(TODAY) + ' · Source: Events @ RSET']);
-      doc.setDrawColor(C.line); doc.setFillColor('#ffffff'); doc.roundedRect(M, y, 26, 26, 3, 3, 'FD'); drawLogo(D.club, M + 2.5, y + 2.5, 21);
-      const tx = M + 31, tw = CW - 31;
-      font('s', 7, C.mut); doc.text((CATS[D.club] || 'Other').toUpperCase(), tx, y + 4.5, { charSpace: 0.5 });
-      let ns = 20; font('b', ns); while (doc.getTextWidth(D.club) > tw && ns > 13) { ns -= 1; font('b', ns); }
-      doc.text(D.club, tx, y + 12.5);
-      font('n', 8.6, C.mut); doc.text('Event activity report for the academic year ' + D.label, tx, y + 18);
-      let cy = y + 23.5;
-      if (D.co) [['Faculty coordinators', D.co.faculty], ['Student coordinators', D.co.student]].forEach(([k, v]) => { if (!v.length) return; font('n', 7.6, C.mut); doc.text(k, tx, cy); font('s', 7.8, C.ink); const lines = doc.splitTextToSize(v.join(', '), tw - 34); doc.text(lines, tx + 33, cy); cy += 3.8 * lines.length; });
-      y = Math.max(y + 31, cy + 3);
-      kpis([
-        [D.ongoing ? 'Events held so far' : 'Events in the year', D.ongoing ? D.held.length : D.evs.length, D.ongoing && D.sched.length ? D.sched.length + ' more scheduled' : ''],
-        ['Odd semester', D.odd, 'Jul – Nov'], ['Even semester', D.even, 'Dec – Jun'],
-        ['Compared with last year', D.diff == null ? '–' : (D.diff > 0 ? '+' : '') + D.diff, D.cmpTxt, D.diff > 0 ? C.up : D.diff < 0 ? C.dn : C.mut],
-      ], 23);
-      font('n', 7.4, C.mut); doc.text(`Average across all ${ALL_CLUBS.length} clubs and bodies in ${D.label}${D.ongoing ? ' so far' : ''}: ${D.avg.toFixed(1)} events each.`, M, y); y += 8;
-      // month chart
-      section('Events by month', 46);
-      const ch = 36, base = y + ch - 6, mMax = Math.max(3, ...D.mc.map((m) => m.h + m.s)), bw = CW / 12;
-      doc.setDrawColor(C.line); doc.line(M, base, PW - M, base);
-      D.mc.forEach((m, i) => {
-        const x = M + i * bw + bw * 0.22, w = bw * 0.56, hh = (m.h / mMax) * (ch - 12), hs = (m.s / mMax) * (ch - 12);
-        if (hh) { doc.setFillColor(i < 5 ? C.odd : C.even); doc.roundedRect(x, base - hh, w, hh, 0.8, 0.8, 'F'); }
-        if (hs) { doc.setDrawColor('#94a3b8'); doc.setLineDashPattern([0.8, 0.6], 0); doc.rect(x, base - hh - hs, w, hs); doc.setLineDashPattern([], 0); }
-        if (m.h + m.s) { font('s', 7, C.ink); doc.text(String(m.h + m.s), x + w / 2, base - hh - hs - 1.3, { align: 'center' }); }
-        font('n', 6.8, C.mut); doc.text(D.months[i], x + w / 2, base + 3.6, { align: 'center' });
-      });
-      y = base + 8;
-      const leg = [[C.odd, 'Odd semester'], [C.even, 'Even semester']]; let lx = M;
-      leg.forEach(([c, t]) => { doc.setFillColor(c); doc.roundedRect(lx, y - 2.3, 2.6, 2.6, 0.5, 0.5, 'F'); font('n', 7, C.mut); doc.text(t, lx + 3.6, y); lx += 4.5 + doc.getTextWidth(t) + 5; });
-      if (D.sched.length) { doc.setDrawColor('#94a3b8'); doc.setLineDashPattern([0.6, 0.5], 0); doc.rect(lx, y - 2.3, 2.6, 2.6); doc.setLineDashPattern([], 0); font('n', 7, C.mut); doc.text('Scheduled', lx + 3.6, y); }
-      y += 9;
-      // three columns
-      space(40);
-      const colW = (CW - 10) / 3, top = y;
-      [['Event types', D.types, 0], ['Event level', D.levels, 1]].forEach(([t, rows, i]) => {
-        const x = M + i * (colW + 5); doc.setFillColor(C.acc); doc.rect(x, top - 3.6, 1.1, 4.6, 'F'); font('b', 10.5); doc.text(t, x + 3.4, top);
-        doc.autoTable(tableBase({ startY: top + 3, margin: { left: x, right: PW - x - colW, top: 16, bottom: 18 }, tableWidth: colW, showHead: 'never', body: rows.length ? rows.map(([k, v]) => [k, String(v)]) : [['No events', '']], columnStyles: { 1: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 12 } } }));
-      });
-      const t1 = doc.lastAutoTable.finalY;
-      const hx = M + 2 * (colW + 5); doc.setFillColor(C.acc); doc.rect(hx, top - 3.6, 1.1, 4.6, 'F'); font('b', 10.5); doc.text('Year by year', hx + 3.4, top);
-      const hMax = Math.max(1, ...D.hist.map((h) => h.n));
-      D.hist.forEach((h, i) => { const yy = top + 7 + i * 5.6; font('n', 7.4, C.mut); doc.text(ayLabel(h.y), hx, yy); const w = Math.max(1, (h.n / hMax) * (colW - 30)); doc.setFillColor(h.y === D.ay ? C.acc : '#c7d2fe'); doc.roundedRect(hx + 15, yy - 2.6, w, 3, 0.8, 0.8, 'F'); font('b', 7.6); doc.text(String(h.n), hx + 17 + w, yy); });
-      font('n', 6.6, C.mut); doc.text('Records available from ' + ayLabel(AYS[0]) + '.', hx, top + 9 + D.hist.length * 5.6);
-      y = Math.max(t1 || top, top + 12 + D.hist.length * 5.6) + 10;
-      // event list
-      section('Event list (' + D.evs.length + ')', 20);
-      if (!D.evs.length) { font('n', 8.5, C.mut); doc.text('No events recorded for this academic year.', M, y); }
-      else { const hasVenue = D.evs.some((e) => e.venue); doc.autoTable(tableBase({
-        startY: y, head: [['Date', 'Event', 'Type', 'Level'].concat(hasVenue ? ['Venue'] : [])],
-        body: D.evs.map((e) => [fmt(e.date) + (e.end && e.end !== e.date ? '\n– ' + fmt(e.end) : ''), e.title + (e.date > TODAY ? ' (scheduled)' : '') + (e.clubs.length > 1 ? '\nWith ' + e.clubs.filter((x) => x !== D.club).join(', ') : ''), e.type || '', e.level || ''].concat(hasVenue ? [e.venue || ''] : [])),
-        columnStyles: { 0: { cellWidth: 24, textColor: C.acc, font: 'InterSB' }, 2: { cellWidth: 30 }, 3: { cellWidth: 22 }, 4: { cellWidth: 36 } },
-        didParseCell: (h) => { if (h.section === 'body' && D.evs[h.row.index].date > TODAY) h.cell.styles.textColor = h.column.index === 0 ? '#94a3b8' : C.mut; },
-      })); }
+      // shared with the Club Mailer, so emailed reports look exactly the same
+      const D2 = RSETClubPdf.clubData({ events: ALL_EVENTS, club: D.club, ay: D.ay, today: TODAY, dataStart: DATA_START, nClubs: ALL_CLUBS.length, category: CATS[D.club] || 'Other', coord: COORD[D.club] || null });
+      return RSETClubPdf.build({ jsPDF: K.jsPDF, fonts: K.fonts, D: D2, logos: L, rset: rsetLogo, clubLogos: [].concat(LOGOS[D.club] || []), darkLogos: [...DARK_LOGOS] }).output('blob');
     } else {
       const X = D.X, cur = D.cur, prev = D.prev;
       y = header(['Period: ' + fmt(X.a) + ' – ' + fmt(X.b) + (X.ongoing ? ' (in progress)' : ''), D.filters, 'Data updated: ' + DATA_UPDATED, 'Report generated: ' + fmt(TODAY)]);
