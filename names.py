@@ -36,6 +36,19 @@ def main():
             aliases = [a for a in aliases if len(a) >= 3 and a.lower() not in TOO_GENERIC and not any(ch in a for ch in '<>"')]
             add.append({'name': club, 'category': row['Type'].strip(), 'aliases': aliases})
     extra = {'add': add, 'hide': sorted(set(hide))}
+    # targets set in the Club Mailer (rows with Role "Setting")
+    st = {(r.get('Club') or '').strip(): (r.get('Name') or '').strip() for r in rows if (r.get('Role') or '').strip() == 'Setting'}
+    def num(k, d):
+        try:
+            v = int(float(st.get(k, d)))
+            return v if 0 < v < 1000 else d
+        except ValueError:
+            return d
+    settings = {'targets': {'events': num('target_events', 15), 'weekend': num('target_weekend', 4)}}
+    sp = os.path.join(HERE, 'docs', 'settings.json')
+    if not os.path.exists(sp) or json.load(open(sp)) != settings:
+        json.dump(settings, open(sp, 'w'), indent=1)
+        print('names: targets', settings['targets'])
     old_extra = json.load(open(EXTRA)) if os.path.exists(EXTRA) else None
     if old_extra != extra:
         json.dump(extra, open(EXTRA, 'w'), indent=1, ensure_ascii=False)

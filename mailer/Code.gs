@@ -105,6 +105,20 @@ function data_() {
   return slim;
 }
 let CATS_ = {};
+function targets_() { const p = props_(); return { events: +(p.getProperty('TARGET_EVENTS') || 15), weekend: +(p.getProperty('TARGET_WEEKEND') || 4) }; }
+function isWeekend_(e) {
+  const s = Date.UTC(+e.d.slice(0, 4), +e.d.slice(5, 7) - 1, +e.d.slice(8, 10));
+  const t = e.e && e.e > e.d ? Math.min(Date.UTC(+e.e.slice(0, 4), +e.e.slice(5, 7) - 1, +e.e.slice(8, 10)), s + 13 * 864e5) : s;
+  for (let x = s; x <= t; x += 864e5) { const w = new Date(x).getUTCDay(); if (w === 0 || w === 6) return true; }
+  return false;
+}
+function targetStatus_(n, target, a, b, today) {
+  if (n >= target) return 'met'; if (today < a) return 'upcoming'; if (today > b) return 'missed';
+  const u = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  return n >= Math.floor(target * (u(today) - u(a) + 864e5) / (u(b) - u(a) + 864e5)) ? 'ontrack' : 'behind';
+}
+const ST_TXT_ = { met: 'Target met', ontrack: 'On track', behind: 'Behind target', missed: 'Target not met', upcoming: 'Not started' };
+const ST_COL_ = { met: '#059669', ontrack: '#0e7490', behind: '#b45309', missed: '#dc2626', upcoming: '#64748b' };
 function today_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'); }
 function fd_(s) { const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return s.slice(8, 10) + ' ' + m[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
 function ayOf_(s) { const y = +s.slice(0, 4); return s.slice(5) >= '07-01' ? y : y - 1; }
@@ -126,7 +140,13 @@ function stats_() {
     per[c].held.sort((a, b) => (a.d < b.d ? -1 : 1)); per[c].up.sort((a, b) => (a.d < b.d ? -1 : 1));
     per[c].top = per[c].n > 0 && per[c].n >= counts[Math.min(4, counts.length - 1)];
   });
-  return { T, AY, ayLabel: AY + '-' + String(AY + 1).slice(2), start, lyCut, inEven: T > oddEnd, per, updated: D.updated, clubs: D.clubs };
+  // current semester target progress (held events only)
+  const tg = targets_(), semA = T > oddEnd ? AY + '-12-01' : start, semB = T > oddEnd ? (AY + 1) + '-06-30' : oddEnd;
+  Object.keys(per).forEach((c) => {
+    const held = per[c].held.filter((e) => e.d >= semA && e.d <= semB), wk = held.filter(isWeekend_).length;
+    per[c].sem = { n: held.length, wk, st: targetStatus_(held.length, tg.events, semA, semB, T), wst: targetStatus_(wk, tg.weekend, semA, semB, T) };
+  });
+  return { T, AY, ayLabel: AY + '-' + String(AY + 1).slice(2), start, lyCut, inEven: T > oddEnd, per, updated: D.updated, clubs: D.clubs, tg, semName: T > oddEnd ? 'Even semester (Dec – Jun)' : 'Odd semester (Jul – Nov)' };
 }
 
 // ---------------- email ----------------
@@ -175,6 +195,7 @@ function build_(S, club, name, logoSrc, attach) {
     + '<p style="margin:0 0 12px">Here is the event activity summary of <b>' + h_(club) + '</b> for the academic year <b>' + AYL + '</b>, based on the events recorded on Events @ RSET.</p>'
     + '<p style="margin:0 0 6px;padding:12px 14px;background:#f8fafc;border-left:4px solid ' + accent + ';border-radius:6px">' + hook + '</p></td></tr>'
     + '<tr><td style="padding:6px 20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>' + tiles + '</tr></table></td></tr>'
+    + targetBlock_(S, r)
     + '<tr><td style="padding:12px 26px 4px">'
     + (r.held.length ? '<div style="font-size:15px;font-weight:800;margin:6px 0 8px">Events this year <span style="color:#64748b;font-weight:600">(' + n + ')</span></div><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">' + r.held.map((e) => row(e, '#4f46e5', true)).join('') + '</table>' : '')
     + (r.up.length ? '<div style="font-size:15px;font-weight:800;margin:18px 0 6px">Coming up</div><table width="100%" cellpadding="0" cellspacing="0" style="background:#ecfeff;border-radius:10px;font-size:13px">' + r.up.map((e) => row(e, '#0891b2', false)).join('') + '</table>' : '')
@@ -186,7 +207,8 @@ function build_(S, club, name, logoSrc, attach) {
     + '</table></div>';
   const lines = ['Dear ' + (name || 'Coordinator') + ',', '', 'Here is the event activity summary of ' + club + ' for the academic year ' + AYL + ' (1 July – ' + fd_(S.T) + '), based on the events recorded on Events @ RSET.', '',
     hook.replace(/<[^>]+>/g, ''), '', 'Events so far: ' + n, 'Odd semester: ' + r.odd].concat(S.inEven ? ['Even semester: ' + r.even] : [])
-    .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + cmp + ')', '']);
+    .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + cmp + ')', '',
+      'Semester target – ' + S.semName + ': events ' + r.sem.n + ' / ' + S.tg.events + ', weekend events ' + r.sem.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[r.sem.st] + ')', '']);
   if (r.held.length) lines.push('Events this year (' + n + ')', ...r.held.map((e) => fd_(e.d) + ': ' + e.t), '');
   if (r.up.length) lines.push('Coming up', ...r.up.map((e) => fd_(e.d) + ': ' + e.t), '');
   if (attach) lines.push('Attached: the detailed ' + club + ' activity report for ' + AYL + ' (PDF).', '');
@@ -194,6 +216,16 @@ function build_(S, club, name, logoSrc, attach) {
   return { subject, html, text: lines.join('\n') };
 }
 
+function targetBlock_(S, r) {
+  const t = S.tg, sm = r.sem;
+  const bar = (label, n, target, st) => '<tr><td style="padding:4px 0;font-size:12px;color:#475569;width:120px">' + label + '</td><td style="padding:4px 8px"><table width="100%" cellpadding="0" cellspacing="0" style="background:#e2e8f0;border-radius:99px"><tr><td style="height:8px;font-size:1px;line-height:8px;border-radius:99px;background:' + ST_COL_[st] + ';width:' + Math.max(1, Math.min(100, Math.round(n / target * 100))) + '%">&nbsp;</td><td style="font-size:1px">&nbsp;</td></tr></table></td><td style="padding:4px 0;font-size:13px;font-weight:700;white-space:nowrap;text-align:right">' + n + ' / ' + target + '</td></tr>';
+  const need = (n, target, what) => (n >= target ? what + ' target reached' : (target - n) + ' more ' + what + (target - n === 1 ? '' : 's') + ' needed');
+  return '<tr><td style="padding:10px 26px 0"><div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px">'
+    + '<table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:14px;font-weight:800">Semester target – ' + S.semName + '</td><td style="text-align:right;font-size:12px;font-weight:700;color:' + ST_COL_[sm.st] + '">' + ST_TXT_[sm.st] + '</td></tr></table>'
+    + '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">' + bar('Events', sm.n, t.events, sm.st) + bar('Weekend events', sm.wk, t.weekend, sm.wst) + '</table>'
+    + '<div style="font-size:12px;color:#64748b;margin-top:4px">Target: ' + t.events + ' events per semester, including ' + t.weekend + ' on Saturdays or Sundays. ' + need(sm.n, t.events, 'event') + ' · ' + need(sm.wk, t.weekend, 'weekend event') + '.</div>'
+    + '</div></td></tr>';
+}
 function pngSize_(bytes) {
   const b = (i) => (bytes[i] + 256) % 256;
   return [(b(16) << 24) | (b(17) << 16) | (b(18) << 8) | b(19), (b(20) << 24) | (b(21) << 16) | (b(22) << 8) | b(23)];
@@ -226,7 +258,7 @@ function api_state() {
     attach: attach_(),
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
-    show: showFlags_(), auto: autoState_(),
+    show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(),
     customClubs: readClubs_(), types: TYPES,
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
@@ -260,6 +292,7 @@ function writePublic_() {
   const rows = readCoordinators_().filter((c) => c.name && c.role === 'Faculty' && f.fac)
     .map((c) => [c.club, c.role, c.name, '', '']);
   readClubs_().forEach((c) => rows.push(c.action === 'Hide' ? [c.name, 'Hide', '', '', ''] : [c.name, 'Body', '', c.type, c.aliases]));
+  const tg = targets_(); rows.push(['target_events', 'Setting', String(tg.events), '', ''], ['target_weekend', 'Setting', String(tg.weekend), '', '']);
   const sh = sheet_().getSheetByName('Public names');
   sh.getRange(1, 1, 1, 5).setValues([['Club', 'Role', 'Name', 'Type', 'Organiser names']]).setFontWeight('bold');
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(5, sh.getLastColumn())).clearContent();
@@ -354,7 +387,7 @@ function reportPdf_(S, club) {
     files.forEach((f) => { logos[f] = pngData_(SITE + 'logos/' + f + '.png'); });
     const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e }));
     const fac = readCoordinators_().filter((c) => c.club === club && c.role === 'Faculty' && c.name).map((c) => c.name);
-    const D = globalThis.RSETClubPdf.clubData({ events, club, ay: S.AY, today: S.T, dataStart: D0.start || '2023-07-01', nClubs: D0.clubs.length, category: (D0.cats || {})[club] || 'Other', coord: { faculty: fac, student: [] } });
+    const D = globalThis.RSETClubPdf.clubData({ events, club, ay: S.AY, today: S.T, dataStart: D0.start || '2023-07-01', nClubs: D0.clubs.length, category: (D0.cats || {})[club] || 'Other', coord: { faculty: fac, student: [] }, targets: targets_() });
     const doc = globalThis.RSETClubPdf.build({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos, rset: pngData_(SITE + 'rset-logo.png'), clubLogos: files, darkLogos: ['ieee'] });
     const u8 = new Uint8Array(doc.output('arraybuffer'));
     pdf = Utilities.newBlob(Array.from(u8, (b) => (b > 127 ? b - 256 : b)), 'application/pdf', name);
@@ -534,10 +567,64 @@ function monthlyContinue() {
     return;
   }
   props_().deleteProperty('AUTO_RUN');
+  let mg = 0; try { mg = sendManagement_(mgmt_()); } catch (e) { run.failed.push('Management summary: ' + (e.message || e)); }
   const summary = { at: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a'), sent: run.sent, failed: run.failed.length };
   props_().setProperty('AUTO_LAST', JSON.stringify(summary));
   props_().setProperty('LAST_RUN', JSON.stringify({ at: summary.at, by: 'Automatic (monthly)', runId: 'auto-' + run.day }));
-  const body = 'The monthly club status emails were sent automatically.\n\nSent: ' + run.sent + '\nFailed: ' + run.failed.length
+  const body = 'The monthly club status emails were sent automatically.\n\nSent: ' + run.sent + (mg ? '\nManagement summary sent to ' + mg + ' recipient(s).' : '') + '\nFailed: ' + run.failed.length
     + (run.failed.length ? '\n\n' + run.failed.join('\n') : '') + '\n\nFull log: ' + sheet_().getUrl() + '\n\nTo stop these, open the Club Mailer and untick “Send automatically every month”.';
   MailApp.sendEmail({ to: allowed_().join(','), subject: 'Club status emails sent – ' + run.sent + ' emails (' + fd_(run.day) + ')', body: body, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
+}
+
+
+// ---------------- targets + management summary ----------------
+function api_saveTargets(events, weekend) {
+  guard_();
+  events = Math.round(+events); weekend = Math.round(+weekend);
+  if (!(events >= 1 && events <= 200) || !(weekend >= 0 && weekend <= 100)) throw new Error('Enter sensible numbers for the targets.');
+  props_().setProperty('TARGET_EVENTS', String(events)); props_().setProperty('TARGET_WEEKEND', String(weekend));
+  writePublic_();
+  return targets_();
+}
+function mgmt_() { const v = props_().getProperty('MGMT'); return v ? JSON.parse(v) : []; }
+function api_saveMgmt(list) {
+  guard_();
+  const clean = [...new Set((list || []).map((x) => String(x).trim().toLowerCase()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))].slice(0, 20);
+  props_().setProperty('MGMT', JSON.stringify(clean));
+  return clean;
+}
+function api_sendMgmtTest() { const me = guard_(); sendManagement_([me]); return me; }
+/** Consolidated PDF (same builder as the dashboard's "Download report") + a short summary email. */
+function sendManagement_(to) {
+  if (!to || !to.length) return 0;
+  const S = stats_(), K = pdfKit_(), D0 = data_();
+  const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e }));
+  const coord = {}; readCoordinators_().filter((c) => c.role === 'Faculty' && c.name).forEach((c) => { (coord[c.club] = coord[c.club] || { faculty: [], student: [] }).faculty.push(c.name); });
+  const files = [...new Set(Object.keys(PDF_LOGOS).flatMap((c) => PDF_LOGOS[c]))];
+  const resp = UrlFetchApp.fetchAll(files.map((f) => SITE + 'logos/' + f + '.png').concat([SITE + 'rset-logo.png']));
+  const logos = {}; files.forEach((f, i) => { const b = resp[i].getContent(), wh = pngSize_(b); logos[f] = { data: 'data:image/png;base64,' + Utilities.base64Encode(b), w: wh[0], h: wh[1] }; });
+  const rb = resp[files.length].getContent(), rwh = pngSize_(rb), rset = { data: 'data:image/png;base64,' + Utilities.base64Encode(rb), w: rwh[0], h: rwh[1] };
+  const D = globalThis.RSETClubPdf.allData({ events, clubs: D0.clubs, cats: D0.cats || {}, ay: S.AY, sem: 'all', thr: 2, today: S.T, dataStart: D0.start || '2023-07-01', updated: D0.updated, targets: targets_() });
+  const doc = globalThis.RSETClubPdf.buildAll({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos, logoMap: PDF_LOGOS, rset, darkLogos: ['ieee'], coord });
+  const u8 = new Uint8Array(doc.output('arraybuffer'));
+  const pdf = Utilities.newBlob(Array.from(u8, (b) => (b > 127 ? b - 256 : b)), 'application/pdf', 'RSET-consolidated-event-report-' + S.ayLabel + '.pdf');
+  // summary numbers for the current semester
+  const vals = Object.keys(S.per).map((c) => S.per[c]), cnt = (k) => vals.filter((v) => v.sem.st === k).length;
+  const top = Object.keys(S.per).sort((a, b) => S.per[b].n - S.per[a].n).slice(0, 5);
+  const totalHeld = new Set(); D0.events.forEach((e) => { if (e.d >= S.start && e.d <= S.T) totalHeld.add(e.d + '|' + e.t); });
+  const cell = (v, l, col) => '<td style="padding:6px"><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 6px;text-align:center"><div style="font-size:24px;font-weight:800;color:' + (col || '#0f172a') + '">' + v + '</div><div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.05em">' + l + '</div></div></td>';
+  const html = '<div style="background:#eef2f7;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#0f172a"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">'
+    + '<tr><td bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#3730a3 55%,#0891b2 100%);padding:22px 26px;color:#fff"><div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;font-weight:700">Monthly summary · ' + S.ayLabel + '</div><div style="font-size:24px;font-weight:800;margin-top:4px">Clubs, associations &amp; professional bodies</div><div style="font-size:12px;color:#c7d2fe;margin-top:4px">1 July – ' + fd_(S.T) + ' · Events @ RSET</div></td></tr>'
+    + '<tr><td style="padding:20px 26px 4px;font-size:14px;line-height:1.6">Here is this month’s summary of club activity. The full consolidated report is attached as a PDF.</td></tr>'
+    + '<tr><td style="padding:6px 20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>' + cell(totalHeld.size, 'Events so far') + cell(vals.filter((v) => v.n).length + '/' + vals.length, 'Active bodies') + '</tr><tr>'
+    + cell(cnt('met'), 'Met semester target', '#059669') + cell(cnt('ontrack'), 'On track', '#0e7490') + '</tr><tr>' + cell(cnt('behind') + cnt('missed'), 'Behind target', '#b45309') + cell(vals.filter((v) => v.sem.wk >= S.tg.weekend).length, 'Weekend target met', '#059669') + '</tr></table></td></tr>'
+    + '<tr><td style="padding:12px 26px"><div style="font-size:15px;font-weight:800;margin-bottom:6px">Most active this year</div><table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px">' + top.map((c, i) => '<tr><td style="padding:6px 0;border-bottom:1px solid #eef2f7;color:#64748b;width:22px">' + (i + 1) + '</td><td style="padding:6px 0;border-bottom:1px solid #eef2f7">' + h_(c) + '</td><td style="padding:6px 0;border-bottom:1px solid #eef2f7;text-align:right;font-weight:700">' + S.per[c].n + '</td></tr>').join('') + '</table>'
+    + '<div style="font-size:12px;color:#64748b;margin-top:10px">Semester target: ' + S.tg.events + ' events per body, including ' + S.tg.weekend + ' on weekends (' + S.semName + ').</div>'
+    + (S.inEven ? (() => { const oddEnd = S.AY + '-11-30', res = vals.map((v) => { const h = v.held.filter((e) => e.d <= oddEnd); return { n: h.length, wk: h.filter(isWeekend_).length }; });
+        return '<div style="margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px"><b>Odd semester result (Jul – Nov):</b> ' + res.filter((x) => x.n >= S.tg.events).length + ' of ' + res.length + ' bodies met the events target, ' + res.filter((x) => x.wk >= S.tg.weekend).length + ' met the weekend target.</div>'; })() : '')
+    + '</td></tr>'
+    + '<tr><td style="padding:12px 26px 22px;font-size:14px;line-height:1.6">' + h_(props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF).replace(/\n/g, '<br>') + '</td></tr></table></div>';
+  MailApp.sendEmail({ to: to.join(','), subject: 'Club activity summary – ' + fd_(S.T) + ' (' + S.ayLabel + ')', body: 'Monthly club activity summary. The consolidated report is attached as a PDF.', htmlBody: html, attachments: [pdf], name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
+  log_([[new Date(), 'Management summary', '—', 'Management', '', to.join(', '), 'Club activity summary', 'SENT']]);
+  return to.length;
 }

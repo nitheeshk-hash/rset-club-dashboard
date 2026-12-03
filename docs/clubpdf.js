@@ -9,6 +9,32 @@
   const semOf = (d) => { const m = +d.slice(5, 7); return m >= 7 && m <= 11 ? 'odd' : 'even'; };
   const ayLabel = (y) => `${y}-${String(y + 1).slice(2)}`;
   const fmtDate = (d) => `${d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+  const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const DEFAULT_TARGETS = { events: 15, weekend: 4 };
+  const dayMs = 86400000;
+  const toUTC = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  /** True when any day of the event (start to end, up to 14 days) is a Saturday or Sunday. */
+  const isWeekend = (e) => { const s = toUTC(e.date), t = e.end && e.end > e.date ? Math.min(toUTC(e.end), s + 13 * dayMs) : s; for (let x = s; x <= t; x += dayMs) { const w = new Date(x).getUTCDay(); if (w === 0 || w === 6) return true; } return false; };
+  const semRange = (ay, sem) => (sem === 'odd' ? [`${ay}-07-01`, `${ay}-11-30`] : [`${ay}-12-01`, `${ay + 1}-06-30`]);
+  /** met / ontrack / behind / missed / upcoming, comparing with a straight-line share of the target for the time elapsed. */
+  function targetStatus(n, target, a, b, today) {
+    if (n >= target) return 'met';
+    if (today < a) return 'upcoming';
+    if (today > b) return 'missed';
+    const frac = (toUTC(today) - toUTC(a) + dayMs) / (toUTC(b) - toUTC(a) + dayMs);
+    return n >= Math.floor(target * frac) ? 'ontrack' : 'behind';
+  }
+  const STATUS_TEXT = { met: 'Target met', ontrack: 'On track', behind: 'Behind', missed: 'Not met', upcoming: 'Not started' };
+  const STATUS_COLOR = { met: '#059669', ontrack: '#0e7490', behind: '#b45309', missed: '#dc2626', upcoming: '#64748b' };
+  /** Target progress of one club for one semester (held events only; scheduled ones listed separately). */
+  function semProgress(events, club, ay, sem, today, targets) {
+    const [a, b] = semRange(ay, sem);
+    const mine = events.filter((e) => e.clubs.includes(club) && e.date >= a && e.date <= b);
+    const held = mine.filter((e) => e.date <= today), sched = mine.length - held.length;
+    const n = held.length, wk = held.filter(isWeekend).length;
+    return { sem, a, b, n, sched, wk, wkSched: mine.filter((e) => e.date > today && isWeekend(e)).length,
+      st: targetStatus(n, targets.events, a, b, today), wst: targetStatus(wk, targets.weekend, a, b, today) };
+  }
   const initials = (n) => { const w = n.replace(/\(.*?\)/g, '').split(/[\s&\-]+/).filter((x) => /[A-Za-z0-9]/.test(x)); if (w.length === 1 || /^[A-Z0-9-]{2,5}$/.test(w[0])) return w[0].replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(); return (w[0][0] + w[1][0]).toUpperCase(); };
 
   /** Works out every number in the club report. events: [{date, end, title, type, level, venue, clubs}] */
@@ -35,12 +61,13 @@
     const cmpTxt = diff == null ? 'no earlier year on record' : (diff === 0 ? 'same as ' : `${Math.abs(diff)} ${diff > 0 ? 'more' : 'fewer'} than `) + ayLabel(ay - 1) + (cut ? ' at the same point' : '');
     return { kind: 'club', club, ay, a, b, ongoing, evs, held, sched, odd, even, cut, prevN, diff, cmpTxt, avg, mc, months: AY_MONTHS,
       hist: AYS.map((y) => ({ y, n: all.filter((e) => e.ay === y).length })), firstAY: AYS[0], label: ayLabel(ay), co: o.coord || null,
-      types: tally('type'), levels: tally('level'), today, nClubs: o.nClubs, category: o.category || 'Other' };
+      types: tally('type'), levels: tally('level'), today, nClubs: o.nClubs, category: o.category || 'Other',
+      targets: Object.assign({}, DEFAULT_TARGETS, o.targets || {}),
+      sems: ['odd', 'even'].map((sem) => semProgress(events, club, ay, sem, today, Object.assign({}, DEFAULT_TARGETS, o.targets || {}))) };
   }
 
-  /** Draws the report. o: { jsPDF, fonts: [regularB64, semiboldB64, boldB64], D, logos: {file: {data, w, h}}, rset: {data, w, h}, clubLogos: [file], darkLogos: [file] } */
-  function build(o) {
-    const D = o.D, today = D.today;
+  /** Shared page kit: fonts, colours, header, sections, KPI boxes, tables, logos, footer. */
+  function kit(o, today) {
     const doc = new o.jsPDF({ unit: 'mm', format: 'a4', compress: true });
     [['Inter-Regular.ttf', 'Inter', 'normal', 0], ['Inter-Bold.ttf', 'Inter', 'bold', 2], ['Inter-SemiBold.ttf', 'InterSB', 'normal', 1]].forEach(([f, n, st, i]) => { doc.addFileToVFS(f, o.fonts[i]); doc.addFont(f, n, st); });
     const PW = 210, PH = 297, M = 14, CW = PW - 2 * M, BOTTOM = PH - 16;
@@ -48,11 +75,11 @@
     const font = (w, size, color) => { if (w === 'b') doc.setFont('Inter', 'bold'); else if (w === 's') doc.setFont('InterSB', 'normal'); else doc.setFont('Inter', 'normal'); doc.setFontSize(size); doc.setTextColor(color || C.ink); };
     const fit = (im, w, h) => { const k = Math.min(w / im.w, h / im.h); return [im.w * k, im.h * k]; };
     const dark = new Set(o.darkLogos || []);
-    function drawLogo(x, y, size) {
-      const fs = (o.clubLogos || []).filter((f) => o.logos && o.logos[f]);
+    function drawLogo(club, x, y, size) {
+      const fs = [].concat((o.logoMap && o.logoMap[club]) || o.clubLogos || []).filter((f) => o.logos && o.logos[f]);
       if (!fs.length) {
         doc.setFillColor('#e0e7ff'); doc.roundedRect(x, y, size, size, size * 0.18, size * 0.18, 'F');
-        font('b', Math.max(4.5, size * 1.25), '#3730a3'); doc.text(initials(D.club), x + size / 2, y + size / 2 + size * 0.17, { align: 'center' }); return;
+        font('b', Math.max(4.5, size * 1.25), '#3730a3'); doc.text(initials(club), x + size / 2, y + size / 2 + size * 0.17, { align: 'center' }); return;
       }
       const each = (size - (fs.length - 1) * 0.6) / fs.length;
       fs.forEach((f, i) => {
@@ -61,11 +88,11 @@
         doc.addImage(im.data, 'PNG', xx, yy, w, h, f, 'FAST');
       });
     }
-    let y = 0;
-    const space = (need) => { if (y + need > BOTTOM) { doc.addPage(); y = 18; } };
-    function section(t, need) { space((need || 0) + 10); doc.setFillColor(C.acc); doc.rect(M, y - 3.6, 1.1, 4.6, 'F'); font('b', 11, C.ink); doc.text(t, M + 3.4, y); y += 5; }
+    const P = { y: 0 };
+    const space = (need) => { if (P.y + need > BOTTOM) { doc.addPage(); P.y = 18; } };
+    function section(t, need) { space((need || 0) + 10); doc.setFillColor(C.acc); doc.rect(M, P.y - 3.6, 1.1, 4.6, 'F'); font('b', 11, C.ink); doc.text(t, M + 3.4, P.y); P.y += 5; }
     function kpis(items, h) {
-      const n = items.length, gap = 3, w = (CW - gap * (n - 1)) / n; space(h + 2);
+      const n = items.length, gap = 3, w = (CW - gap * (n - 1)) / n; space(h + 2); const y = P.y;
       items.forEach(([lab, val, sub, subColor], i) => {
         const x = M + i * (w + gap);
         doc.setFillColor(C.soft); doc.setDrawColor(C.line); doc.roundedRect(x, y, w, h, 2, 2, 'FD');
@@ -74,7 +101,7 @@
         doc.text(String(val), x + 3, y + 13.2);
         if (sub) { font('n', 6.8, subColor || C.mut); doc.text(doc.splitTextToSize(sub, w - 6).slice(0, 2), x + 3, y + 17.6); }
       });
-      y += h + 4;
+      P.y = y + h + 4;
     }
     const tableBase = (extra) => Object.assign({
       theme: 'plain', margin: { left: M, right: M, top: 16, bottom: 18 },
@@ -82,16 +109,40 @@
       headStyles: { font: 'InterSB', fontSize: 6.8, textColor: C.mut, fillColor: '#f1f5f9' },
       didDrawCell: (h) => { if (h.section === 'body') { doc.setDrawColor(C.line); doc.setLineWidth(0.15); doc.line(h.cell.x, h.cell.y + h.cell.height, h.cell.x + h.cell.width, h.cell.y + h.cell.height); } },
     }, extra);
+    function header(meta) {
+      if (o.rset) { const [w, h] = fit(o.rset, 40, 15); doc.addImage(o.rset.data, 'PNG', M, 11, w, h, 'rset', 'FAST'); }
+      font('n', 7.6, C.mut); meta.forEach((t, i) => doc.text(t, PW - M, 14 + i * 3.8, { align: 'right' }));
+      doc.setDrawColor(C.maroon); doc.setLineWidth(0.7); doc.line(M, 29, PW - M, 29); doc.setLineWidth(0.2);
+      P.y = 36;
+    }
+    function footer() {
+      const n = doc.getNumberOfPages();
+      for (let i = 1; i <= n; i++) {
+        doc.setPage(i); doc.setDrawColor(C.line); doc.setLineWidth(0.2); doc.line(M, PH - 12, PW - M, PH - 12);
+        font('n', 6.8, C.mut); doc.text('Rajagiri School of Engineering & Technology (Autonomous), Kochi · Based on events recorded on Events @ RSET', M, PH - 8);
+        doc.text('Page ' + i + ' of ' + n, PW - M, PH - 8, { align: 'right' });
+      }
+    }
+    /** A labelled progress bar: "Events 8 / 15" with a coloured fill. */
+    function progress(x, y, w, label, n, target, st) {
+      font('n', 7, C.mut); doc.text(label, x, y);
+      font('b', 7.4, C.ink); doc.text(`${n} / ${target}`, x + w, y, { align: 'right' });
+      doc.setFillColor('#e2e8f0'); doc.roundedRect(x, y + 1.4, w, 2.2, 1.1, 1.1, 'F');
+      const fw = Math.max(0, Math.min(1, n / target)) * w; if (fw > 0.5) { doc.setFillColor(STATUS_COLOR[st] || C.acc); doc.roundedRect(x, y + 1.4, fw, 2.2, 1.1, 1.1, 'F'); }
+    }
+    return { doc, PW, PH, M, CW, BOTTOM, C, font, fit, drawLogo, P, space, section, kpis, tableBase, header, footer, progress };
+  }
 
-    // header
-    if (o.rset) { const [w, h] = fit(o.rset, 40, 15); doc.addImage(o.rset.data, 'PNG', M, 11, w, h, 'rset', 'FAST'); }
-    font('n', 7.6, C.mut);
-    ['Club activity report · Academic year ' + D.label, fmtDate(D.a) + ' – ' + fmtDate(D.b) + (D.ongoing ? ' (in progress, figures up to ' + fmtDate(today) + ')' : ''), 'Generated ' + fmtDate(today) + ' · Source: Events @ RSET']
-      .forEach((t, i) => doc.text(t, PW - M, 14 + i * 3.8, { align: 'right' }));
-    doc.setDrawColor(C.maroon); doc.setLineWidth(0.7); doc.line(M, 29, PW - M, 29); doc.setLineWidth(0.2);
-    y = 36;
+  /** Club report. o: { jsPDF, fonts: [regularB64, semiboldB64, boldB64], D (from clubData), logos: {file: {data, w, h}}, rset, clubLogos: [file], darkLogos: [file] } */
+  function build(o) {
+    const D = o.D, today = D.today;
+    const K = kit(o, today), { doc, PW, M, CW, C, font, drawLogo, P, space, section, kpis, tableBase, progress } = K;
+    let y;
+
+    K.header(['Club activity report · Academic year ' + D.label, fmtDate(D.a) + ' – ' + fmtDate(D.b) + (D.ongoing ? ' (in progress, figures up to ' + fmtDate(today) + ')' : ''), 'Generated ' + fmtDate(today) + ' · Source: Events @ RSET']);
+    y = P.y;
     // club block
-    doc.setDrawColor(C.line); doc.setFillColor('#ffffff'); doc.roundedRect(M, y, 26, 26, 3, 3, 'FD'); drawLogo(M + 2.5, y + 2.5, 21);
+    doc.setDrawColor(C.line); doc.setFillColor('#ffffff'); doc.roundedRect(M, y, 26, 26, 3, 3, 'FD'); drawLogo(D.club, M + 2.5, y + 2.5, 21);
     const tx = M + 31, tw = CW - 31;
     font('s', 7, C.mut); doc.text(D.category.toUpperCase(), tx, y + 4.5, { charSpace: 0.5 });
     let ns = 20; font('b', ns); while (doc.getTextWidth(D.club) > tw && ns > 13) { ns -= 1; font('b', ns); }
@@ -99,15 +150,31 @@
     font('n', 8.6, C.mut); doc.text('Event activity report for the academic year ' + D.label, tx, y + 18);
     let cy = y + 23.5;
     if (D.co) [['Faculty coordinators', D.co.faculty || []], ['Student coordinators', D.co.student || []]].forEach(([k, v]) => { if (!v.length) return; font('n', 7.6, C.mut); doc.text(k, tx, cy); font('s', 7.8, C.ink); const lines = doc.splitTextToSize(v.join(', '), tw - 34); doc.text(lines, tx + 33, cy); cy += 3.8 * lines.length; });
-    y = Math.max(y + 31, cy + 3);
+    P.y = Math.max(y + 31, cy + 3);
     kpis([
       [D.ongoing ? 'Events held so far' : 'Events in the year', D.ongoing ? D.held.length : D.evs.length, D.ongoing && D.sched.length ? D.sched.length + ' more scheduled' : ''],
       ['Odd semester', D.odd, 'Jul – Nov'], ['Even semester', D.even, 'Dec – Jun'],
       ['Compared with last year', D.diff == null ? '–' : (D.diff > 0 ? '+' : '') + D.diff, D.cmpTxt, D.diff > 0 ? C.up : D.diff < 0 ? C.dn : C.mut],
     ], 23);
-    font('n', 7.4, C.mut); doc.text(`Average across all ${D.nClubs} clubs and bodies in ${D.label}${D.ongoing ? ' so far' : ''}: ${D.avg.toFixed(1)} events each.`, M, y); y += 8;
+    y = P.y;
+    font('n', 7.4, C.mut); doc.text(`Average across all ${D.nClubs} clubs and bodies in ${D.label}${D.ongoing ? ' so far' : ''}: ${D.avg.toFixed(1)} events each.`, M, y); P.y = y + 8;
+    // semester targets
+    section(`Semester targets (${D.targets.events} events and ${D.targets.weekend} weekend events per semester)`, 24);
+    y = P.y + 1;
+    D.sems.forEach((sp, i) => {
+      const x = M + i * (CW / 2 + 2), w = CW / 2 - 4;
+      doc.setFillColor(C.soft); doc.setDrawColor(C.line); doc.roundedRect(x, y, w, 21, 2, 2, 'FD');
+      font('b', 8.2); doc.text(sp.sem === 'odd' ? 'Odd semester (Jul – Nov)' : 'Even semester (Dec – Jun)', x + 3, y + 5);
+      font('s', 7, STATUS_COLOR[sp.st]); doc.text(STATUS_TEXT[sp.st] + (sp.sched ? ` · ${sp.sched} scheduled` : ''), x + w - 3, y + 5, { align: 'right' });
+      progress(x + 3, y + 10, w / 2 - 6, 'Events', sp.n, D.targets.events, sp.st);
+      progress(x + w / 2 + 2, y + 10, w / 2 - 5, 'Weekend events', sp.wk, D.targets.weekend, sp.wst);
+      font('n', 6.4, C.mut); doc.text(sp.n >= D.targets.events ? 'Events target reached.' : `${D.targets.events - sp.n} more event${D.targets.events - sp.n === 1 ? '' : 's'} needed`, x + 3, y + 18.3);
+      doc.text(sp.wk >= D.targets.weekend ? 'Weekend target reached.' : `${D.targets.weekend - sp.wk} more weekend event${D.targets.weekend - sp.wk === 1 ? '' : 's'} needed`, x + w / 2 + 2, y + 18.3);
+    });
+    P.y = y + 28;
     // month chart
     section('Events by month', 46);
+    y = P.y;
     const ch = 36, base = y + ch - 6, mMax = Math.max(3, ...D.mc.map((m) => m.h + m.s)), bw = CW / 12;
     doc.setDrawColor(C.line); doc.line(M, base, PW - M, base);
     D.mc.forEach((m, i) => {
@@ -121,9 +188,9 @@
     let lx = M;
     [[C.odd, 'Odd semester'], [C.even, 'Even semester']].forEach(([c, t]) => { doc.setFillColor(c); doc.roundedRect(lx, y - 2.3, 2.6, 2.6, 0.5, 0.5, 'F'); font('n', 7, C.mut); doc.text(t, lx + 3.6, y); lx += 4.5 + doc.getTextWidth(t) + 5; });
     if (D.sched.length) { doc.setDrawColor('#94a3b8'); doc.setLineDashPattern([0.6, 0.5], 0); doc.rect(lx, y - 2.3, 2.6, 2.6); doc.setLineDashPattern([], 0); font('n', 7, C.mut); doc.text('Scheduled', lx + 3.6, y); }
-    y += 9;
+    y += 9; P.y = y;
     // three columns
-    space(40);
+    space(40); y = P.y;
     const colW = (CW - 10) / 3, top = y;
     [['Event types', D.types, 0], ['Event level', D.levels, 1]].forEach(([t, rows, i]) => {
       const x = M + i * (colW + 5); doc.setFillColor(C.acc); doc.rect(x, top - 3.6, 1.1, 4.6, 'F'); font('b', 10.5); doc.text(t, x + 3.4, top);
@@ -134,9 +201,10 @@
     const hMax = Math.max(1, ...D.hist.map((h) => h.n));
     D.hist.forEach((h, i) => { const yy = top + 7 + i * 5.6; font('n', 7.4, C.mut); doc.text(ayLabel(h.y), hx, yy); const w = Math.max(1, (h.n / hMax) * (colW - 30)); doc.setFillColor(h.y === D.ay ? C.acc : '#c7d2fe'); doc.roundedRect(hx + 15, yy - 2.6, w, 3, 0.8, 0.8, 'F'); font('b', 7.6); doc.text(String(h.n), hx + 17 + w, yy); });
     font('n', 6.6, C.mut); doc.text('Records available from ' + ayLabel(D.firstAY) + '.', hx, top + 9 + D.hist.length * 5.6);
-    y = Math.max(t1 || top, top + 12 + D.hist.length * 5.6) + 10;
+    P.y = Math.max(t1 || top, top + 12 + D.hist.length * 5.6) + 10;
     // event list
     section('Event list (' + D.evs.length + ')', 20);
+    y = P.y;
     if (!D.evs.length) { font('n', 8.5, C.mut); doc.text('No events recorded for this academic year.', M, y); }
     else {
       const hasVenue = D.evs.some((e) => e.venue);
@@ -147,16 +215,161 @@
         didParseCell: (h) => { if (h.section === 'body' && D.evs[h.row.index].date > today) h.cell.styles.textColor = h.column.index === 0 ? '#94a3b8' : C.mut; },
       }));
     }
-    // footer
-    const n = doc.getNumberOfPages();
-    for (let i = 1; i <= n; i++) {
-      doc.setPage(i); doc.setDrawColor(C.line); doc.setLineWidth(0.2); doc.line(M, PH - 12, PW - M, PH - 12);
-      font('n', 6.8, C.mut); doc.text('Rajagiri School of Engineering & Technology (Autonomous), Kochi · Based on events recorded on Events @ RSET', M, PH - 8);
-      doc.text('Page ' + i + ' of ' + n, PW - M, PH - 8, { align: 'right' });
-    }
+    K.footer();
     doc.setProperties({ title: `RSET-${D.club.replace(/[^A-Za-z0-9]+/g, '-')}-${D.label}-report`, subject: D.club + ' – ' + D.label, creator: 'RSET Event Analytics' });
     return doc;
   }
 
-  root.RSETClubPdf = { clubData, build, ayOf, ayLabel, fmtDate };
+
+  const CAT_ORDER = ['Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations', 'Other'];
+
+  /** Every number in the consolidated report (same rules as the dashboard).
+      o: { events, clubs, cats, ay ('all' or year), sem ('all'|'odd'|'even'), cat, etype, cmp, thr, today, dataStart, updated, targets } */
+  function allData(o) {
+    const today = o.today, cats = o.cats || {}, sem = o.sem || 'all', thr = o.thr == null ? 2 : o.thr, cat = o.cat || '', etype = o.etype || '';
+    const targets = Object.assign({}, DEFAULT_TARGETS, o.targets || {});
+    const base = o.events.map((e) => (e.ay != null ? e : Object.assign({}, e, { ay: ayOf(e.date), sem: semOf(e.date) })));
+    const CLUBS = cat ? o.clubs.filter((c) => (cats[c] || 'Other') === cat) : o.clubs.slice();
+    const set = new Set(CLUBS);
+    const EVENTS = base.filter((e) => !etype || (e.type || 'Not stated') === etype).filter((e) => e.clubs.some((c) => set.has(c)))
+      .map((e) => (cat ? Object.assign({}, e, { clubs: e.clubs.filter((c) => set.has(c)) }) : e));
+    const curAY = ayOf(today), AYS = []; for (let y = ayOf(o.dataStart); y <= Math.max(curAY, ...base.map((e) => e.ay)); y++) AYS.push(y);
+    const ay = o.ay === 'all' ? 'all' : (o.ay == null ? curAY : +o.ay);
+    const rangeOf = (y, s2) => (y === 'all' ? [`${AYS[0]}-07-01`, `${AYS[AYS.length - 1] + 1}-06-30`] : s2 === 'odd' ? semRange(y, 'odd') : s2 === 'even' ? semRange(y, 'even') : [`${y}-07-01`, `${y + 1}-06-30`]);
+    const inP = (e, y, s2) => (y === 'all' || e.ay === y) && (s2 === 'all' || e.sem === s2);
+    function stats(y, s2, cut) {
+      const evs = EVENTS.filter((e) => inP(e, y, s2) && (!cut || e.date <= cut));
+      const per = new Map(CLUBS.map((c) => [c, { club: c, n: 0, odd: 0, even: 0 }]));
+      evs.forEach((e) => e.clubs.forEach((c) => { const r = per.get(c); if (r) { r.n++; r[e.sem]++; } }));
+      const rows = [...per.values()];
+      const top = rows.slice().sort((a2, b2) => b2.n - a2.n || a2.club.localeCompare(b2.club))[0];
+      return { evs, rows, per, events: evs.length, active: rows.filter((r) => r.n).length, avg: rows.length ? rows.reduce((t, r) => t + r.n, 0) / rows.length : 0, top };
+    }
+    const [a, b] = rangeOf(ay, sem);
+    const ongoing = today >= a && today <= b;
+    const cut = ongoing ? (+today.slice(0, 4) - 1) + today.slice(4) : null;
+    const can = o.cmp !== false && ay !== 'all' && AYS.includes(ay - 1) && rangeOf(ay - 1, sem)[0] >= o.dataStart;
+    const cur = stats(ay, sem), prev = can ? stats(ay - 1, sem, cut) : null;
+    const rows = cur.rows.slice().sort((x, y2) => y2.n - x.n || x.club.localeCompare(y2.club));
+    const low = rows.filter((r) => r.n <= thr);
+    const catList = [...new Set(CLUBS.map((c) => cats[c] || 'Other'))].sort((x, y2) => CAT_ORDER.indexOf(x) - CAT_ORDER.indexOf(y2));
+    const catRows = catList.map((k) => { const cs = rows.filter((r) => (cats[r.club] || 'Other') === k); const ev = cur.evs.filter((e) => e.clubs.some((c) => (cats[c] || 'Other') === k)).length; return { k, bodies: cs.length, active: cs.filter((r) => r.n).length, ev, share: cur.events ? Math.round(ev / cur.events * 100) : 0 }; });
+    const odd = cur.evs.filter((e) => e.sem === 'odd').length, even = cur.evs.length - odd;
+    const period = (ay === 'all' ? `${ayLabel(AYS[0])} to ${ayLabel(AYS[AYS.length - 1])}` : ayLabel(ay)) + (sem === 'odd' ? ' · odd semester' : sem === 'even' ? ' · even semester' : '');
+    const d = prev ? cur.events - prev.events : null;
+    const ledeText = 'In ' + period + (cat ? ` (${cat.toLowerCase()})` : '') + (etype ? `, counting only "${etype}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
+      + (cur.top && cur.top.n ? `${cur.top.club} leads with ${cur.top.n}. ` : '')
+      + (prev ? `That is ${d === 0 ? 'level with' : Math.abs(d) + ' ' + (d > 0 ? 'more' : 'fewer') + ' than'} ${ayLabel(ay - 1)}${cut ? ' at the same point' : ''}. ` : '')
+      + `${low.length} of ${CLUBS.length} bodies need attention.`;
+    const cmpNote = prev ? (cut ? `Compared with ${ayLabel(ay - 1)} up to the same date (${fmtDate(cut)}).` : `Compared with ${ayLabel(ay - 1)}.`) : '';
+    const lastOf = {}; EVENTS.forEach((e) => { if (e.date <= today) e.clubs.forEach((c) => { if (!lastOf[c] || e.date > lastOf[c]) lastOf[c] = e.date; }); });
+    // targets for the period (a semester, or a full year = both semesters)
+    let tgt = null;
+    if (ay !== 'all') {
+      const mult = sem === 'all' ? 2 : 1, tE = targets.events * mult, tW = targets.weekend * mult;
+      const held = cur.evs.filter((e) => e.date <= today);
+      const per = {}; CLUBS.forEach((c) => { per[c] = { n: 0, wk: 0 }; });
+      held.forEach((e) => { const w = isWeekend(e); e.clubs.forEach((c) => { if (per[c]) { per[c].n++; if (w) per[c].wk++; } }); });
+      Object.keys(per).forEach((c) => { per[c].st = targetStatus(per[c].n, tE, a, b, today); per[c].wst = targetStatus(per[c].wk, tW, a, b, today); });
+      const count = (k) => Object.values(per).filter((p) => p.st === k).length;
+      tgt = { events: tE, weekend: tW, per, met: count('met'), ontrack: count('ontrack'), behind: count('behind') + count('missed'), wkMet: Object.values(per).filter((p) => p.wk >= tW).length, perSem: targets };
+    }
+    return { kind: 'all', ay, sem, a, b, ongoing, cut, cur, prev, rows, low, catRows, odd, even, evs: cur.evs.slice().sort((x, y2) => x.date.localeCompare(y2.date)),
+      ledeText, cmpNote, period, filters: [cat ? 'Body type: ' + cat : 'All body types', etype ? 'Event type: ' + etype : 'All event types'].join(' · '),
+      pv: (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null), thr, nClubs: CLUBS.length, cats, lastOf, today, dataStart: o.dataStart, updated: o.updated || '—', tgt };
+  }
+
+  /** Consolidated report. o: { jsPDF, fonts, D (from allData), logos: {file: img}, logoMap: {club: [file]}, rset, darkLogos, coord: {club: {faculty, student}} } */
+  function buildAll(o) {
+    const D = o.D, today = D.today;
+    const K = kit(o, today), { doc, PW, M, CW, C, font, drawLogo, P, section, kpis, tableBase } = K;
+    const coord = o.coord || {};
+    const logoCol = (idx, sub) => ({
+      didParseCell: (h) => { if (h.section === 'body' && h.column.index === idx) { h.cell.styles.cellPadding = { top: 1.7, bottom: 1.7, left: 8.5, right: 2 }; if (sub && sub(h.row.raw)) h.cell.text = [h.cell.text.join(' '), ' ']; } },
+      didDrawCell: (h) => {
+        if (h.section === 'body') { doc.setDrawColor(C.line); doc.setLineWidth(0.15); doc.line(h.cell.x, h.cell.y + h.cell.height, h.cell.x + h.cell.width, h.cell.y + h.cell.height); }
+        if (h.section === 'body' && h.column.index === idx) {
+          drawLogo(h.row.raw.__club, h.cell.x + 2, h.cell.y + (h.cell.height - 5) / 2, 5);
+          const t = sub && sub(h.row.raw);
+          if (t) { font('n', 6.2, C.mut); const max = h.cell.width - 10.5; let line = t; if (doc.getTextWidth(line) > max) { while (line.length > 1 && doc.getTextWidth(line + '…') > max) line = line.slice(0, -1); line = line.replace(/[\s,·]+$/, '') + '…'; } doc.text(line, h.cell.x + 8.5, h.cell.y + h.cell.height - 2.2); }
+        }
+      },
+    });
+    const coordSub = (raw) => { const co = coord[raw.__club]; if (!co) return ''; const p = []; if (co.faculty && co.faculty.length) p.push('Faculty: ' + co.faculty.join(', ')); if (co.student && co.student.length) p.push('Students: ' + co.student.join(', ')); return p.join(' · '); };
+    const cur = D.cur, prev = D.prev;
+    K.header(['Period: ' + fmtDate(D.a) + ' – ' + fmtDate(D.b) + (D.ongoing ? ' (in progress)' : ''), D.filters, 'Data updated: ' + D.updated, 'Report generated: ' + fmtDate(today)]);
+    let y = P.y;
+    font('b', 19); doc.text('Consolidated Event Report', M, y + 2); font('n', 9, C.mut); doc.text('Clubs, associations & professional bodies · ' + D.period, M, y + 8); y += 15;
+    font('n', 9.2, C.ink); const ll = doc.splitTextToSize(D.ledeText, CW); doc.text(ll, M, y); P.y = y + ll.length * 4.4 + 3;
+    const d = prev ? cur.events - prev.events : null;
+    kpis([
+      ['Club events', fmtN(cur.events), prev ? `${d === 0 ? '±0' : (d > 0 ? '+' : '') + d} vs ${fmtN(prev.events)} last year` : 'events in the period', d > 0 ? C.up : d < 0 ? C.dn : C.mut],
+      ['Active bodies', `${cur.active}/${D.nClubs}`, 'held at least one event'],
+      ['Average per body', cur.avg.toFixed(1), 'events per body'],
+      ['Most active', cur.top && cur.top.n ? cur.top.club : '–', cur.top && cur.top.n ? cur.top.n + ' events' : ''],
+      ['Need attention', D.low.length, `bodies with ${D.thr} or fewer events`],
+    ], 23);
+    y = P.y; font('n', 7.4, C.mut);
+    const semNote = (D.sem === 'all' && D.ay !== 'all' ? `Odd semester (Jul – Nov): ${D.odd} events · Even semester (Dec – Jun): ${D.even} events. ` : '') + D.cmpNote;
+    if (semNote.trim()) { const sl = doc.splitTextToSize(semNote, CW); doc.text(sl, M, y); y += sl.length * 3.6 + 5; }
+    P.y = y;
+    // targets summary
+    if (D.tgt) {
+      const T = D.tgt;
+      section(`Targets: ${T.events} events and ${T.weekend} weekend events per body ${D.sem === 'all' ? 'this year (' + T.perSem.events + ' and ' + T.perSem.weekend + ' per semester)' : 'this semester'}`, 20);
+      kpis([['Events target met', T.met, `of ${D.nClubs} bodies`, C.up], ['On track', T.ontrack, 'for the time elapsed', '#0e7490'], ['Behind target', T.behind, 'need more events', '#b45309'], ['Weekend target met', T.wkMet, `${T.weekend} or more weekend events`, C.up]], 21);
+    }
+    // body type + top 10 side by side
+    section('By body type and most active', 50);
+    const lw = 98, top = P.y;
+    doc.autoTable(tableBase({ startY: top, margin: { left: M, right: PW - M - lw, top: 16, bottom: 18 }, tableWidth: lw, head: [['Body type', 'Bodies', 'Active', 'Events', 'Share']],
+      body: D.catRows.map((r) => [r.k, r.bodies, r.active, r.ev, r.share + '%']), columnStyles: { 0: { font: 'InterSB' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } } }));
+    const f1 = doc.lastAutoTable.finalY;
+    font('n', 6.6, C.mut); doc.text(doc.splitTextToSize('An event run jointly by bodies of different types counts once in each.', lw), M, f1 + 4);
+    const top10 = D.rows.filter((r) => r.n).slice(0, 10);
+    doc.autoTable(tableBase(Object.assign({ startY: top, margin: { left: M + lw + 6, right: M, top: 16, bottom: 18 }, head: [['#', 'Top 10 most active', 'Events']],
+      body: top10.map((r, i) => Object.assign([i + 1, r.club, r.n], { __club: r.club })),
+      columnStyles: { 0: { cellWidth: 8.5, textColor: C.mut }, 2: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 14 } } }, logoCol(1))));
+    P.y = Math.max(f1 + 8, doc.lastAutoTable.finalY) + 9;
+    // attention
+    section(`Bodies needing attention (${D.thr} or fewer events)`, 20);
+    if (!D.low.length) { font('n', 8.5, C.mut); doc.text('Every body is above the threshold.', M, P.y); P.y += 8; }
+    else {
+      const lowRows = D.low.slice().sort((x, y2) => x.n - y2.n || x.club.localeCompare(y2.club)).map((r) => { const l = D.lastOf[r.club]; return Object.assign([r.club, D.cats[r.club] || 'Other', r.n, l ? fmtDate(l) : 'None since ' + fmtDate(D.dataStart)], { __club: r.club }); });
+      doc.autoTable(tableBase(Object.assign({ startY: P.y, head: [['Body', 'Type', 'Events', 'Last event on record']], body: lowRows, columnStyles: { 2: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 16 }, 3: { cellWidth: 40 }, 1: { cellWidth: 46 } } }, logoCol(0))));
+    }
+    // all bodies
+    doc.addPage(); P.y = 20; section('All bodies', 10);
+    const T = D.tgt;
+    const head = ['#', 'Body', 'Type'].concat(D.sem === 'all' ? ['Odd', 'Even'] : []).concat(['Events']).concat(T ? ['Wknd'] : []).concat(prev ? ['Last yr', 'Change'] : []).concat([T ? 'Target' : 'Status']);
+    const allRows = D.rows.map((r, i) => {
+      const pvN = D.pv(r.club), tp = T ? T.per[r.club] : null;
+      const status = T ? ({ met: 'Met', ontrack: 'On track', behind: 'Behind', missed: 'Not met', upcoming: 'Not started' })[tp.st] : (r.n === 0 ? 'No events' : r.n <= D.thr ? 'Low activity' : 'Active');
+      const row = [i + 1, r.club, D.cats[r.club] || 'Other'].concat(D.sem === 'all' ? [r.odd, r.even] : []).concat([r.n]).concat(T ? [tp.wk] : []).concat(prev ? [pvN, r.n - pvN === 0 ? '±0' : (r.n - pvN > 0 ? '+' : '') + (r.n - pvN)] : []).concat([status]);
+      return Object.assign(row, { __club: r.club, __n: r.n, __d: prev ? r.n - pvN : 0, __st: tp ? tp.st : null, __wst: tp ? tp.wst : null });
+    });
+    const nCols = head.length, chIdx = prev ? nCols - 2 : -1, stIdx = nCols - 1, evIdx = head.indexOf('Events'), wkIdx = head.indexOf('Wknd');
+    const cs = { 0: { cellWidth: 8.5, textColor: C.mut }, 2: { cellWidth: 27 } };
+    head.forEach((h2, i) => { if (i > 2) cs[i] = { halign: 'right', cellWidth: h2 === 'Change' || h2 === 'Last yr' ? 13 : 11.5 }; });
+    cs[evIdx] = { halign: 'right', cellWidth: 13, font: 'Inter', fontStyle: 'bold' }; cs[stIdx] = { cellWidth: 20, font: 'InterSB' };
+    const lc = logoCol(1, coordSub);
+    doc.autoTable(tableBase({ startY: P.y, head: [head], body: allRows, columnStyles: cs,
+      didParseCell: (h) => { lc.didParseCell(h); if (h.section !== 'body') return; const raw = h.row.raw;
+        if (h.column.index === chIdx) h.cell.styles.textColor = raw.__d > 0 ? C.up : raw.__d < 0 ? C.dn : C.mut;
+        if (h.column.index === wkIdx) h.cell.styles.textColor = raw.__wst === 'met' ? C.up : C.ink;
+        if (h.column.index === stIdx) h.cell.styles.textColor = raw.__st ? STATUS_COLOR[raw.__st] : raw.__n === 0 ? C.dn : raw.__n <= D.thr ? '#b45309' : C.up; },
+      didDrawCell: lc.didDrawCell }));
+    if (T) { const fy = doc.lastAutoTable.finalY + 5; font('n', 6.6, C.mut); doc.text(doc.splitTextToSize(`Wknd = events on a Saturday or Sunday. Target: ${T.events} events (${T.weekend} on weekends) per body for the period; "On track" compares with the share of the target expected by ${fmtDate(today)}.`, CW), M, fy); }
+    // events
+    doc.addPage(); P.y = 20; section('Event list (' + D.evs.length + ')', 10);
+    doc.autoTable(tableBase({ startY: P.y, head: [['Date', 'Event', 'Organised by', 'Type', 'Level']],
+      body: D.evs.map((e) => [fmtDate(e.date) + (e.end && e.end !== e.date ? '\n– ' + fmtDate(e.end) : ''), e.title, e.clubs.join(', '), e.type || '', e.level || '']),
+      styles: { font: 'Inter', fontSize: 7.4, textColor: C.ink, cellPadding: { top: 1.4, bottom: 1.4, left: 1.8, right: 1.8 }, overflow: 'linebreak', valign: 'top' },
+      columnStyles: { 0: { cellWidth: 22, textColor: C.acc, font: 'InterSB' }, 2: { cellWidth: 40 }, 3: { cellWidth: 26 }, 4: { cellWidth: 20 } } }));
+    K.footer();
+    doc.setProperties({ title: 'RSET Consolidated Event Report – ' + D.period, subject: 'Consolidated event report – ' + D.period, creator: 'RSET Event Analytics' });
+    return doc;
+  }
+
+  root.RSETClubPdf = { clubData, build, allData, buildAll, semProgress, targetStatus, isWeekend, semRange, DEFAULT_TARGETS, STATUS_TEXT, STATUS_COLOR, ayOf, ayLabel, fmtDate };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

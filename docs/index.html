@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032246">
+<meta name="build" content="202612032311">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -167,6 +167,58 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* Panels */
+/* targets */
+.tg { display: grid; gap: 6px; }
+.tg-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.tg-row b { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 12px; }
+.tg-bar { height: 6px; border-radius: 99px; background: var(--line-2); overflow: hidden; position: relative; }
+.tg-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+.tg-bar s { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .35; text-decoration: none; }
+.st-met { color: #059669; } .st-ontrack { color: #0e7490; } .st-behind { color: #b45309; } .st-missed { color: #dc2626; } .st-upcoming { color: var(--muted); }
+.bg-met { background: #10b981; } .bg-ontrack { background: #06b6d4; } .bg-behind { background: #f59e0b; } .bg-missed { background: #ef4444; } .bg-upcoming { background: #94a3b8; }
+.cc-tg { border-top: 1px dashed var(--line); padding-top: 8px; }
+.tsum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.tsum div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+.tsum b { display: block; font: 700 22px var(--display); }
+.tsum span { font-size: 11px; color: var(--muted); }
+.tlist { display: grid; gap: 9px; }
+.tlist .nm { font-size: 12.5px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.dtg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.dtg > div { background: rgba(255,255,255,.07); border: 1px solid rgba(148,170,255,.2); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+.dtg .tg-row { color: var(--hero-muted); grid-template-columns: 58px minmax(0,1fr) auto; } .dtg .tg-row b { color: var(--hero-ink); }
+.dtg .tg-bar { background: rgba(255,255,255,.14); } .dtg .tg-bar s { background: #fff; opacity: .6; }
+.dtg h4 { margin: 0; font-size: 12px; display: flex; justify-content: space-between; color: var(--hero-ink); }
+/* week list + calendar */
+.wk { display: grid; gap: 2px; }
+.wk-row { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; padding: 8px 6px; border-radius: 10px; align-items: start; }
+.wk-row:hover { background: var(--panel-2); }
+.wk-d { text-align: center; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); padding: 4px 0; line-height: 1.15; }
+.wk-d b { display: block; font: 700 18px var(--display); } .wk-d span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.wk-d.we { background: color-mix(in srgb, var(--a2) 12%, var(--panel)); }
+.wk-e { font-size: 13px; } .wk-e + .wk-e { margin-top: 6px; } .wk-e .t { font-weight: 600; } .wk-e .m { font-size: 11.5px; color: var(--muted); }
+.flag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+.flag.v { background: #fee2e2; color: #991b1b; } .flag.b { background: #fef3c7; color: #92400e; } .flag.w { background: #e0f2fe; color: #075985; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cal-head h2 { margin: 0; font: 700 20px var(--head); }
+.cal-nav { display: flex; gap: 6px; }
+.cal-nav button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; height: 34px; min-width: 34px; padding: 0 12px; cursor: pointer; font: 600 13px var(--body); }
+.cal-nav button:hover { background: var(--panel-2); }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal .dow { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 4px 2px; }
+.cal .day { min-height: 98px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; background: var(--panel); cursor: pointer; display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: inherit; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+.cal .day:hover { border-color: var(--a1); }
+.cal .day.out { opacity: .38; } .cal .day.we { background: color-mix(in srgb, var(--a2) 6%, var(--panel)); }
+.cal .day.today .n { background: var(--a1); color: #fff; }
+.cal .day.sel { box-shadow: 0 0 0 2px var(--a1); }
+.cal .n { font-size: 12px; font-weight: 700; width: 24px; height: 24px; border-radius: 99px; display: grid; place-items: center; }
+.cal .top { display: flex; justify-content: space-between; align-items: center; }
+.cal .dot { width: 8px; height: 8px; border-radius: 99px; }
+.cal .chip { font-size: 11px; line-height: 1.25; padding: 2px 6px; border-radius: 6px; background: var(--panel-2); border-left: 3px solid var(--a1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal .more { font-size: 10.5px; color: var(--muted); padding-left: 4px; }
+.cal-side { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); margin-top: 16px; }
+.clash { padding: 9px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.clash:last-child { border-bottom: 0; }
+@media (max-width: 760px) { .cal .day { min-height: 64px; } .cal .chip { display: none; } .cal-side { grid-template-columns: 1fr; } .tsum { grid-template-columns: repeat(2, 1fr); } .dtg { grid-template-columns: 1fr; } }
 .grid { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .c-8 { grid-column: span 8; } .c-4 { grid-column: span 4; } .c-12 { grid-column: span 12; } .c-7 { grid-column: span 7; } .c-5 { grid-column: span 5; }
 @media (max-width: 1000px) { .c-8, .c-4, .c-7, .c-5 { grid-column: span 12; } }
@@ -409,6 +461,7 @@ footer a { color: var(--a1); }
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
     <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" data-tab="calendar" aria-selected="false">Calendar <span class="badge" id="b-cal">—</span></button>
     <button type="button" role="tab" data-tab="clubs" aria-selected="false">Clubs <span class="badge" id="b-clubs">—</span></button>
     <button type="button" role="tab" data-tab="attention" aria-selected="false">Needs attention <span class="badge" id="b-att">—</span></button>
     <button type="button" role="tab" data-tab="events" aria-selected="false">Event log <span class="badge" id="b-ev">—</span></button>
@@ -417,6 +470,14 @@ footer a { color: var(--a1); }
 
   <section class="pane" id="p-overview" role="tabpanel">
     <div class="grid">
+      <div class="panel c-7">
+        <div class="ph"><div><h2>Coming up this week</h2><p id="wk-sub">—</p></div><button type="button" class="chipbtn" id="wk-cal" style="border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;font:600 12px var(--body)">Open calendar</button></div>
+        <div class="wk" id="week"></div>
+      </div>
+      <div class="panel c-5">
+        <div class="ph"><div><h2>Semester targets</h2><p id="tg-sub">—</p></div></div>
+        <div id="tgsum"></div>
+      </div>
       <div class="panel c-8">
         <div class="ph"><div><h2>Activity through the year</h2><p id="trend-sub">—</p></div>
           <div class="legend"><span><i style="background:var(--a1)"></i>Selected period</span><span id="trend-prev-leg"><i class="dash"></i>Last year</span></div></div>
@@ -439,6 +500,19 @@ footer a { color: var(--a1); }
         <div class="ph"><div><h2>What kind of events</h2><p id="types-sub">—</p></div></div>
         <div class="hbars" id="types"></div>
       </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-calendar" role="tabpanel" hidden>
+    <div class="panel">
+      <div class="cal-head"><h2 id="cal-title">—</h2>
+        <div class="legend"><span><span class="flag b" style="margin:0">Busy</span> 2+ events on a day</span><span><span class="flag v" style="margin:0">Venue clash</span> same venue, same day</span></div>
+        <div class="cal-nav"><button type="button" id="cal-prev" aria-label="Previous month">‹</button><button type="button" id="cal-today">Today</button><button type="button" id="cal-next" aria-label="Next month">›</button></div></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="cal-side">
+      <div class="panel"><div class="ph"><div><h2 id="cal-day-title">—</h2><p id="cal-day-sub"></p></div></div><div class="wk" id="cal-day"></div></div>
+      <div class="panel"><div class="ph"><div><h2>Possible clashes</h2><p>Upcoming days with a venue clash or 3+ events, next 60 days.</p></div></div><div id="clashes"></div></div>
     </div>
   </section>
 
@@ -496,6 +570,7 @@ footer a { color: var(--a1); }
       <button class="icon-btn" id="d-close" type="button" aria-label="Close club details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="dcoord" id="d-coord"></div>
     <div class="dstats" id="d-stats"></div>
+    <div class="dtg" id="d-tg"></div>
     <div class="drep"><label for="d-ay">Club report for</label><select id="d-ay" class="sel"></select><button type="button" class="rep-btn" id="d-rep" title="One-page report of this club for the chosen academic year – save as PDF"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Club report (PDF)</button></div>
   </div>
   <div class="dbody">
@@ -524,7 +599,9 @@ footer a { color: var(--a1); }
   const eventUrl = (id) => `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(id)}`;
 
   const S = { ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
-  let COORD = {}, DATA_UPDATED = '—';
+  let cardTargets = null;
+  let COORD = {}, DATA_UPDATED = '—', TARGETS = { events: 15, weekend: 4 };
+  const CAL = { y: 0, m: 0, sel: '' };
   let DATA_START = '2023-07-01', ALL_CLUBS = [], ALL_EVENTS = [], CATS = {}, CLUBS = [], EVENTS = [], AYS = [], CUR_AY;
   let animateCards = true;
 
@@ -637,6 +714,8 @@ footer a { color: var(--a1); }
     $('b-ev').textContent = fmtN(X.cur.events);
 
     if (S.tab === 'overview') { drawTrend(X); drawDonut(); drawBoard(X); drawYears(); drawTypes(X); }
+    if (S.tab === 'overview') { drawWeek(); drawTargets(X); }
+    if (S.tab === 'calendar') drawCalendar();
     if (S.tab === 'clubs') drawClubs(X);
     if (S.tab === 'attention') drawAttention(X);
     if (S.tab === 'events') drawLog();
@@ -815,6 +894,7 @@ footer a { color: var(--a1); }
   function drawClubs(X) {
     $('cards').hidden = S.view !== 'cards'; $('matrix-panel').hidden = S.view !== 'matrix';
     const q = S.cq.toLowerCase();
+    cardTargets = periodTargets(X);
     const pv = (c) => (X.prev ? (X.prev.per.get(c) || { n: 0 }).n : 0);
     const coordTxt = (c) => { const co = COORD[c]; return co ? (co.faculty.concat(co.student)).join(' ').toLowerCase() : ''; };
     let rows = X.cur.rows.filter((r) => !q || r.club.toLowerCase().includes(q) || coordTxt(r.club).includes(q));
@@ -842,7 +922,8 @@ footer a { color: var(--a1); }
       mid.append(n, right);
       const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('aria-hidden', 'true');
       const foot = el('div', 'cc-foot'); foot.append(el('span', null, ayLabel(AYS[0])), el('span', null, 'events per semester'), el('span', null, ayLabel(AYS[AYS.length - 1])));
-      c.append(top, mid, sv, foot);
+      let tgEl = null; const TG = cardTargets; if (TG) { const p = TG.per.get(r.club); if (p) { tgEl = el('div', 'cc-tg tg'); tgEl.append(tgRow('Events', p.n, TG.tE, p.st, TG.frac), tgRow('Weekend', p.wk, TG.tW, p.wst, TG.frac)); } }
+      c.append(...[top, mid, tgEl, sv, foot].filter(Boolean));
       c.setAttribute('aria-label', `${r.club}: ${r.n} events. Open details.`);
       c.addEventListener('click', () => openClub(r.club));
       c._vals = keys.map(([y, s]) => EVENTS.filter((e) => e.ay === y && e.sem === s && e.clubs.includes(r.club)).length);
@@ -1093,140 +1174,20 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     return imgCache.get(src);
   }
 
+  // Both PDFs come from clubpdf.js, which the Club Mailer also uses – so emailed reports match exactly.
   async function buildPdf(r) {
     const K = await loadPdfKit();
     const D = r.data;
-    const doc = new K.jsPDF({ unit: 'mm', format: 'a4', compress: true });
-    [['Inter-Regular.ttf', 'Inter', 'normal', 0], ['Inter-Bold.ttf', 'Inter', 'bold', 2], ['Inter-SemiBold.ttf', 'InterSB', 'normal', 1]].forEach(([f, n, st, i]) => { doc.addFileToVFS(f, K.fonts[i]); doc.addFont(f, n, st); });
-    const PW = 210, PH = 297, M = 14, CW = PW - 2 * M, BOTTOM = PH - 16;
-    const C = { ink: '#0f172a', mut: '#64748b', line: '#e2e8f0', soft: '#f8fafc', acc: '#4f46e5', odd: '#4f46e5', even: '#0ea5a4', up: '#059669', dn: '#dc2626', warn: '#b45309', maroon: '#7b1e24' };
-    const font = (w, size, color) => { if (w === 'b') doc.setFont('Inter', 'bold'); else if (w === 's') doc.setFont('InterSB', 'normal'); else doc.setFont('Inter', 'normal'); doc.setFontSize(size); doc.setTextColor(color || C.ink); };
-    const fmt = (d) => fmtDate(d);
-    // logos
-    const clubsNeeded = D.kind === 'club' ? [D.club] : D.rows.map((x) => x.club);
-    const files = [...new Set(clubsNeeded.flatMap((c) => [].concat(LOGOS[c] || [])))];
+    const clubs = D.kind === 'club' ? [D.club] : ALL_CLUBS;
+    const files = [...new Set(clubs.flatMap((c) => [].concat(LOGOS[c] || [])))];
     const L = {}; await Promise.all(files.map(async (f) => { L[f] = await loadImg('logos/' + f + '.png'); }));
     const rsetLogo = await loadImg('rset-logo.png');
-    const fit = (im, w, h) => { const k = Math.min(w / im.w, h / im.h); return [im.w * k, im.h * k]; };
-    function drawLogo(club, x, y, size) {
-      const fs = [].concat(LOGOS[club] || []).filter((f) => L[f]);
-      if (!fs.length) {
-        doc.setFillColor('#e0e7ff'); doc.roundedRect(x, y, size, size, size * 0.18, size * 0.18, 'F');
-        font('b', Math.max(4.5, size * 1.25), '#3730a3'); doc.text(initials(club), x + size / 2, y + size / 2 + size * 0.17, { align: 'center' }); return;
-      }
-      const each = (size - (fs.length - 1) * 0.6) / fs.length;
-      fs.forEach((f, i) => {
-        const im = L[f], [w, h] = fit(im, size, each), yy = y + i * (each + 0.6) + (each - h) / 2, xx = x + (size - w) / 2;
-        if (DARK_LOGOS.has(f)) { doc.setFillColor('#0b2a4a'); doc.roundedRect(xx - 0.6, yy - 0.6, w + 1.2, h + 1.2, 0.8, 0.8, 'F'); }
-        doc.addImage(im.data, 'PNG', xx, yy, w, h, f, 'FAST');
-      });
-    }
-    function header(meta) {
-      if (rsetLogo) { const [w, h] = fit(rsetLogo, 40, 15); doc.addImage(rsetLogo.data, 'PNG', M, 11, w, h, 'rset', 'FAST'); }
-      font('n', 7.6, C.mut); meta.forEach((t, i) => doc.text(t, PW - M, 14 + i * 3.8, { align: 'right' }));
-      doc.setDrawColor(C.maroon); doc.setLineWidth(0.7); doc.line(M, 29, PW - M, 29); doc.setLineWidth(0.2);
-      return 36;
-    }
-    let y = 0;
-    const space = (need) => { if (y + need > BOTTOM) { doc.addPage(); y = 18; } };
-    function section(t, need) { space((need || 0) + 10); doc.setFillColor(C.acc); doc.rect(M, y - 3.6, 1.1, 4.6, 'F'); font('b', 11, C.ink); doc.text(t, M + 3.4, y); y += 5; }
-    function kpis(items, h) {
-      const n = items.length, gap = 3, w = (CW - gap * (n - 1)) / n; space(h + 2);
-      items.forEach(([lab, val, sub, subColor], i) => {
-        const x = M + i * (w + gap);
-        doc.setFillColor(C.soft); doc.setDrawColor(C.line); doc.roundedRect(x, y, w, h, 2, 2, 'FD');
-        font('s', 6.4, C.mut); doc.text(doc.splitTextToSize(lab.toUpperCase(), w - 6)[0], x + 3, y + 5.2, { charSpace: 0.15 });
-        let vs = 17; font('b', vs, C.ink); while (doc.getTextWidth(String(val)) > w - 6 && vs > 9) { vs -= 1; font('b', vs, C.ink); }
-        doc.text(String(val), x + 3, y + 13.2);
-        if (sub) { font('n', 6.8, subColor || C.mut); doc.text(doc.splitTextToSize(sub, w - 6).slice(0, 2), x + 3, y + 17.6); }
-      });
-      y += h + 4;
-    }
-    const tableBase = (extra) => Object.assign({
-      theme: 'plain', margin: { left: M, right: M, top: 16, bottom: 18 },
-      styles: { font: 'Inter', fontSize: 8, textColor: C.ink, cellPadding: { top: 1.7, bottom: 1.7, left: 2, right: 2 }, overflow: 'linebreak', valign: 'middle' },
-      headStyles: { font: 'InterSB', fontSize: 6.8, textColor: C.mut, fillColor: '#f1f5f9' },
-      didDrawCell: (h) => { if (h.section === 'body') { doc.setDrawColor(C.line); doc.setLineWidth(0.15); doc.line(h.cell.x, h.cell.y + h.cell.height, h.cell.x + h.cell.width, h.cell.y + h.cell.height); } },
-    }, extra);
-    // logo + optional second line in a "body" column
-    const logoCol = (idx, sub) => ({
-      didParseCell: (h) => { if (h.section === 'body' && h.column.index === idx) { h.cell.styles.cellPadding = { top: 1.7, bottom: 1.7, left: 8.5, right: 2 }; if (sub && sub(h.row.raw)) h.cell.text = [h.cell.text.join(' '), ' ']; } },
-      didDrawCell: (h) => {
-        if (h.section === 'body') { doc.setDrawColor(C.line); doc.setLineWidth(0.15); doc.line(h.cell.x, h.cell.y + h.cell.height, h.cell.x + h.cell.width, h.cell.y + h.cell.height); }
-        if (h.section === 'body' && h.column.index === idx) {
-          const club = h.row.raw.__club; drawLogo(club, h.cell.x + 2, h.cell.y + (h.cell.height - 5) / 2, 5);
-          const t = sub && sub(h.row.raw); if (t) { font('n', 6.2, C.mut); const max = h.cell.width - 10.5; let line = t; if (doc.getTextWidth(line) > max) { while (line.length > 1 && doc.getTextWidth(line + '…') > max) line = line.slice(0, -1); line = line.replace(/[\s,·]+$/, '') + '…'; } doc.text(line, h.cell.x + 8.5, h.cell.y + h.cell.height - 2.2); }
-        }
-      },
-    });
-    const coordSub = (raw) => { const co = COORD[raw.__club]; if (!co) return ''; const p = []; if (co.faculty.length) p.push('Faculty: ' + co.faculty.join(', ')); if (co.student.length) p.push('Students: ' + co.student.join(', ')); return p.join(' · '); };
-
     if (D.kind === 'club') {
-      // shared with the Club Mailer, so emailed reports look exactly the same
-      const D2 = RSETClubPdf.clubData({ events: ALL_EVENTS, club: D.club, ay: D.ay, today: TODAY, dataStart: DATA_START, nClubs: ALL_CLUBS.length, category: CATS[D.club] || 'Other', coord: COORD[D.club] || null });
+      const D2 = RSETClubPdf.clubData({ events: ALL_EVENTS, club: D.club, ay: D.ay, today: TODAY, dataStart: DATA_START, nClubs: ALL_CLUBS.length, category: CATS[D.club] || 'Other', coord: COORD[D.club] || null, targets: TARGETS });
       return RSETClubPdf.build({ jsPDF: K.jsPDF, fonts: K.fonts, D: D2, logos: L, rset: rsetLogo, clubLogos: [].concat(LOGOS[D.club] || []), darkLogos: [...DARK_LOGOS] }).output('blob');
-    } else {
-      const X = D.X, cur = D.cur, prev = D.prev;
-      y = header(['Period: ' + fmt(X.a) + ' – ' + fmt(X.b) + (X.ongoing ? ' (in progress)' : ''), D.filters, 'Data updated: ' + DATA_UPDATED, 'Report generated: ' + fmt(TODAY)]);
-      font('b', 19); doc.text('Consolidated Event Report', M, y + 2); font('n', 9, C.mut); doc.text('Clubs, associations & professional bodies · ' + D.period, M, y + 8); y += 15;
-      font('n', 9.2, C.ink); const ll = doc.splitTextToSize(D.ledeText, CW); doc.text(ll, M, y); y += ll.length * 4.4 + 3;
-      const d = prev ? cur.events - prev.events : null;
-      kpis([
-        ['Club events', fmtN(cur.events), prev ? `${d === 0 ? '±0' : (d > 0 ? '+' : '') + d} vs ${fmtN(prev.events)} last year` : 'events in the period', d > 0 ? C.up : d < 0 ? C.dn : C.mut],
-        ['Active bodies', `${cur.active}/${D.nClubs}`, 'held at least one event'],
-        ['Average per body', d3.format('.1f')(cur.avg), 'events per body'],
-        ['Most active', cur.top && cur.top.n ? cur.top.club : '–', cur.top && cur.top.n ? cur.top.n + ' events' : ''],
-        ['Need attention', D.low.length, `bodies with ${D.thr} or fewer events`],
-      ], 23);
-      font('n', 7.4, C.mut);
-      const semNote = (S.sem === 'all' && S.ay !== 'all' ? `Odd semester (Jul – Nov): ${D.odd} events · Even semester (Dec – Jun): ${D.even} events. ` : '') + D.cmpNote;
-      if (semNote.trim()) { const sl = doc.splitTextToSize(semNote, CW); doc.text(sl, M, y); y += sl.length * 3.6 + 5; }
-      // body type + top 10 side by side
-      section('By body type and most active', 50);
-      const lw = 98, top = y;
-      doc.autoTable(tableBase({ startY: top, margin: { left: M, right: PW - M - lw, top: 16, bottom: 18 }, tableWidth: lw, head: [['Body type', 'Bodies', 'Active', 'Events', 'Share']],
-        body: D.catRows.map((r) => [r.k, r.bodies, r.active, r.ev, r.share + '%']), columnStyles: { 0: { font: 'InterSB' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } } }));
-      const f1 = doc.lastAutoTable.finalY;
-      font('n', 6.6, C.mut); doc.text(doc.splitTextToSize('An event run jointly by bodies of different types counts once in each.', lw), M, f1 + 4);
-      const top10 = D.rows.filter((r) => r.n).slice(0, 10);
-      doc.autoTable(tableBase(Object.assign({ startY: top, margin: { left: M + lw + 6, right: M, top: 16, bottom: 18 }, head: [['#', 'Top 10 most active', 'Events']],
-        body: top10.map((r, i) => ({ 0: i + 1, 1: r.club, 2: r.n, __club: r.club })).map((o) => Object.assign([o[0], o[1], o[2]], { __club: o.__club })),
-        columnStyles: { 0: { cellWidth: 8.5, textColor: C.mut }, 2: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 14 } } }, logoCol(1))));
-      y = Math.max(f1 + 8, doc.lastAutoTable.finalY) + 9;
-      // attention
-      section(`Bodies needing attention (${D.thr} or fewer events)`, 20);
-      if (!D.low.length) { font('n', 8.5, C.mut); doc.text('Every body is above the threshold.', M, y); y += 8; }
-      else {
-        const lowRows = D.low.slice().sort((a, b) => a.n - b.n || a.club.localeCompare(b.club)).map((r) => { const l = lastOf(r.club); return Object.assign([r.club, CATS[r.club] || 'Other', r.n, l ? fmt(l) : 'None since ' + fmt(DATA_START)], { __club: r.club }); });
-        doc.autoTable(tableBase(Object.assign({ startY: y, head: [['Body', 'Type', 'Events', 'Last event on record']], body: lowRows, columnStyles: { 2: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 16 }, 3: { cellWidth: 40 }, 1: { cellWidth: 46 } } }, logoCol(0))));
-      }
-      // all bodies
-      doc.addPage(); y = 20; section('All bodies', 10);
-      const head = ['#', 'Body', 'Type'].concat(S.sem === 'all' ? ['Odd', 'Even'] : []).concat(['Events']).concat(prev ? ['Last yr', 'Change'] : []).concat(['Status']);
-      const allRows = D.rows.map((r, i) => { const pvN = D.pv(r.club); const row = [i + 1, r.club, CATS[r.club] || 'Other'].concat(S.sem === 'all' ? [r.odd, r.even] : []).concat([r.n]).concat(prev ? [pvN, r.n - pvN === 0 ? '±0' : (r.n - pvN > 0 ? '+' : '') + (r.n - pvN)] : []).concat([r.n === 0 ? 'No events' : r.n <= D.thr ? 'Low activity' : 'Active']); return Object.assign(row, { __club: r.club, __n: r.n, __d: prev ? r.n - pvN : 0 }); });
-      const nCols = head.length, chIdx = prev ? nCols - 2 : -1, stIdx = nCols - 1, evIdx = head.indexOf('Events');
-      const cs = { 0: { cellWidth: 8.5, textColor: C.mut }, 2: { cellWidth: 28 } }; head.forEach((h, i) => { if (i > 2) cs[i] = { halign: 'right', cellWidth: h === 'Status' ? 22 : h === 'Change' || h === 'Last yr' ? 14 : 12 }; });
-      cs[evIdx] = { halign: 'right', cellWidth: 13, font: 'Inter', fontStyle: 'bold' }; cs[stIdx] = { cellWidth: 22, font: 'InterSB' };
-      const lc = logoCol(1, coordSub);
-      doc.autoTable(tableBase({ startY: y, head: [head], body: allRows, columnStyles: cs,
-        didParseCell: (h) => { lc.didParseCell(h); if (h.section !== 'body') return; const raw = h.row.raw; if (h.column.index === chIdx) h.cell.styles.textColor = raw.__d > 0 ? C.up : raw.__d < 0 ? C.dn : C.mut; if (h.column.index === stIdx) h.cell.styles.textColor = raw.__n === 0 ? C.dn : raw.__n <= D.thr ? C.warn : C.up; },
-        didDrawCell: lc.didDrawCell }));
-      // events
-      doc.addPage(); y = 20; section('Event list (' + D.evs.length + ')', 10);
-      doc.autoTable(tableBase({ startY: y, head: [['Date', 'Event', 'Organised by', 'Type', 'Level']],
-        body: D.evs.map((e) => [fmt(e.date) + (e.end && e.end !== e.date ? '\n– ' + fmt(e.end) : ''), e.title, e.clubs.join(', '), e.type || '', e.level || '']),
-        styles: { font: 'Inter', fontSize: 7.4, textColor: C.ink, cellPadding: { top: 1.4, bottom: 1.4, left: 1.8, right: 1.8 }, overflow: 'linebreak', valign: 'top' },
-        columnStyles: { 0: { cellWidth: 22, textColor: C.acc, font: 'InterSB' }, 2: { cellWidth: 40 }, 3: { cellWidth: 26 }, 4: { cellWidth: 20 } } }));
     }
-    // footer on every page
-    const n = doc.getNumberOfPages();
-    for (let i = 1; i <= n; i++) {
-      doc.setPage(i); doc.setDrawColor(C.line); doc.setLineWidth(0.2); doc.line(M, PH - 12, PW - M, PH - 12);
-      font('n', 6.8, C.mut); doc.text('Rajagiri School of Engineering & Technology (Autonomous), Kochi · Based on events recorded on Events @ RSET', M, PH - 8);
-      doc.text('Page ' + i + ' of ' + n, PW - M, PH - 8, { align: 'right' });
-    }
-    doc.setProperties({ title: r.title, subject: D.kind === 'club' ? D.club + ' – ' + D.label : 'Consolidated event report – ' + D.period, creator: 'RSET Event Analytics' });
-    return doc.output('blob');
+    const DA = RSETClubPdf.allData({ events: ALL_EVENTS, clubs: ALL_CLUBS, cats: CATS, ay: S.ay, sem: S.sem, cat: S.cat, etype: S.etype, cmp: S.cmp, thr: S.thr, today: TODAY, dataStart: DATA_START, updated: DATA_UPDATED, targets: TARGETS });
+    return RSETClubPdf.buildAll({ jsPDF: K.jsPDF, fonts: K.fonts, D: DA, logos: L, logoMap: LOGOS, rset: rsetLogo, darkLogos: [...DARK_LOGOS], coord: COORD }).output('blob');
   }
 
   // Builds the PDF as soon as the report opens, so "Download PDF" is a single click (Safari only allows a download straight from a click).
@@ -1382,6 +1343,105 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     return { html, title: fname, csv: csvLines, csvName: fname, data: { kind: 'all', X, cur, prev, rows, low, catRows, odd, even, evs, ledeText, cmpNote: cmpNote.replace(/&amp;/g, '&'), period, filters, pv, thr: S.thr, nClubs: CLUBS.length } };
   }
 
+
+  // ---------- Targets ----------
+  const ST_TXT = { met: 'Target met', ontrack: 'On track', behind: 'Behind', missed: 'Not met', upcoming: 'Not started' };
+  function periodTargets(X) {
+    if (S.ay === 'all') return null;
+    const mult = S.sem === 'all' ? 2 : 1, tE = TARGETS.events * mult, tW = TARGETS.weekend * mult;
+    const per = new Map(CLUBS.map((c) => [c, { n: 0, wk: 0 }]));
+    EVENTS.forEach((e) => { if (e.date > TODAY || !inP(e, S.ay, S.sem)) return; const w = RSETClubPdf.isWeekend(e); e.clubs.forEach((c) => { const p = per.get(c); if (p) { p.n++; if (w) p.wk++; } }); });
+    per.forEach((p) => { p.st = RSETClubPdf.targetStatus(p.n, tE, X.a, X.b, TODAY); p.wst = RSETClubPdf.targetStatus(p.wk, tW, X.a, X.b, TODAY); });
+    const frac = TODAY < X.a ? 0 : TODAY > X.b ? 1 : (Date.parse(TODAY) - Date.parse(X.a) + 864e5) / (Date.parse(X.b) - Date.parse(X.a) + 864e5);
+    return { tE, tW, per, frac };
+  }
+  function tgRow(label, n, target, st, frac) {
+    const r = el('div', 'tg-row'); const bar = el('div', 'tg-bar'); const f = el('i', 'bg-' + st); f.style.width = '0%'; bar.append(f);
+    if (frac > 0 && frac < 1 && n < target) { const m = el('s'); m.style.left = (frac * 100) + '%'; m.title = 'Expected by today'; bar.append(m); }
+    requestAnimationFrame(() => { f.style.width = Math.min(100, n / target * 100) + '%'; });
+    const v = el('b', null, `${n}/${target}`); r.append(el('span', null, label), bar, v); r.title = `${label}: ${n} of ${target} · ${ST_TXT[st]}`; return r;
+  }
+  function drawTargets(X) {
+    const T = periodTargets(X), box = $('tgsum');
+    if (!T) { $('tg-sub').textContent = 'Choose an academic year to see targets.'; box.replaceChildren(); return; }
+    $('tg-sub').textContent = `${T.tE} events, ${T.tW} on weekends, per body ${S.sem === 'all' ? 'this year (' + TARGETS.events + ' + ' + TARGETS.weekend + ' per semester)' : 'this semester'}.`;
+    const vals = [...T.per.values()], cnt = (k) => vals.filter((p) => p.st === k).length;
+    const sum = el('div', 'tsum');
+    [[cnt('met'), 'met target', 'st-met'], [cnt('ontrack'), 'on track', 'st-ontrack'], [cnt('behind') + cnt('missed'), 'behind', 'st-behind'], [vals.filter((p) => p.wst === 'met').length, 'weekend target met', 'st-met']]
+      .forEach(([n, l, c]) => { const d = el('div'); const b = el('b', c, String(n)); d.append(b, el('span', null, l)); sum.append(d); });
+    const list = el('div', 'tlist');
+    const near = [...T.per.entries()].filter(([, p]) => p.st !== 'met').sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+    if (near.length) list.append(el('div', 'small', 'Closest to the target'));
+    near.forEach(([c, p]) => { const w = el('div'); const nm = el('div', 'nm'); nm.append(el('span', null, c), el('span', 'st-' + p.st, ST_TXT[p.st])); w.append(nm, tgRow('Events', p.n, T.tE, p.st, T.frac)); w.style.cursor = 'pointer'; w.addEventListener('click', () => openClub(c)); list.append(w); });
+    box.replaceChildren(sum, list);
+  }
+
+  // ---------- Week + calendar ----------
+  const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const vnorm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function dayIndex() {
+    const idx = new Map();
+    EVENTS.forEach((e) => { const last = e.end && e.end > e.date ? (e.end < addDays(e.date, 13) ? e.end : addDays(e.date, 13)) : e.date; for (let d = e.date; d <= last; d = addDays(d, 1)) { if (!idx.has(d)) idx.set(d, []); idx.get(d).push(e); } });
+    return idx;
+  }
+  function dayFlags(list) {
+    const seen = new Map(); let venue = false;
+    list.forEach((e) => { const v = vnorm(e.venue); if (!v) return; if (seen.has(v) && seen.get(v) !== e.id) venue = true; seen.set(v, e.id); });
+    return { venue, busy: list.length >= 2 };
+  }
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function eventLines(list) {
+    return list.map((e) => { const d = el('div', 'wk-e'); const t = el('div', 't'); const a = el('a', null, e.title); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'inherit'; a.style.textDecoration = 'none'; t.append(a);
+      d.append(t, el('div', 'm', [e.clubs.join(', '), e.venue, e.level].filter(Boolean).join(' · '))); return d; });
+  }
+  function drawWeek() {
+    const idx = dayIndex(), host = $('week'); host.replaceChildren(); let total = 0;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(TODAY, i), list = idx.get(d) || []; if (!list.length) continue; total += list.length;
+      const wd = new Date(d + 'T00:00:00Z').getUTCDay(), row = el('div', 'wk-row');
+      const dd = el('div', 'wk-d' + (wd === 0 || wd === 6 ? ' we' : '')); dd.append(el('b', null, String(+d.slice(8))), el('span', null, i === 0 ? 'Today' : DOW[wd]));
+      const ev = el('div'); const f = dayFlags(list);
+      if (f.venue || list.length >= 3) { const fl = el('div'); fl.append(f.venue ? el('span', 'flag v', 'Venue clash') : el('span', 'flag b', list.length + ' events')); fl.firstChild.style.marginLeft = '0'; fl.style.marginBottom = '4px'; ev.append(fl); }
+      ev.append(...eventLines(list)); row.append(dd, ev); host.append(row);
+    }
+    $('wk-sub').textContent = total ? `${total} event${total === 1 ? '' : 's'} in the next 7 days` : 'Nothing scheduled on Events @ RSET for the next 7 days.';
+    if (!total) host.append(el('p', 'empty', 'No upcoming events yet. Clubs add them on RSMS / Events @ RSET.'));
+  }
+  function drawCalendar() {
+    const idx = dayIndex(), y = CAL.y, m = CAL.m;
+    const first = `${y}-${String(m + 1).padStart(2, '0')}-01`, startDow = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7;
+    const start = addDays(first, -startDow);
+    $('cal-title').textContent = new Date(Date.UTC(y, m, 1)).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const cal = $('cal'); cal.replaceChildren(...['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => el('div', 'dow', d)));
+    let monthTotal = 0;
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(start, i), list = idx.get(d) || [], inMonth = +d.slice(5, 7) === m + 1, wd = (i % 7);
+      if (i >= 35 && !inMonth && wd === 0) break;
+      if (inMonth) monthTotal += list.filter((e) => e.date === d).length;
+      const b = el('button', 'day' + (inMonth ? '' : ' out') + (wd >= 5 ? ' we' : '') + (d === TODAY ? ' today' : '') + (d === CAL.sel ? ' sel' : '')); b.type = 'button';
+      const top = el('div', 'top'); top.append(el('span', 'n', String(+d.slice(8))));
+      const f = dayFlags(list); if (list.length) { const dot = el('span', 'dot'); dot.style.background = f.venue ? '#ef4444' : f.busy ? '#f59e0b' : '#10b981'; dot.title = f.venue ? 'Venue clash' : f.busy ? list.length + ' events' : '1 event'; top.append(dot); }
+      b.append(top);
+      list.slice(0, 3).forEach((e) => { const c = el('div', 'chip', e.title); c.style.borderLeftColor = catColor(CATS[e.clubs[0]] || 'Other'); c.title = e.title + ' – ' + e.clubs.join(', '); b.append(c); });
+      if (list.length > 3) b.append(el('div', 'more', `+${list.length - 3} more`));
+      b.setAttribute('aria-label', `${fmtDate(d)}: ${list.length} event${list.length === 1 ? '' : 's'}`);
+      b.addEventListener('click', () => { CAL.sel = d; drawCalendar(); });
+      cal.append(b);
+    }
+    $('b-cal').textContent = String(monthTotal);
+    // selected day
+    const sel = CAL.sel || TODAY, list = idx.get(sel) || [], f = dayFlags(list);
+    $('cal-day-title').textContent = fmtDate(sel) + ' · ' + DOW[new Date(sel + 'T00:00:00Z').getUTCDay()];
+    $('cal-day-sub').replaceChildren(list.length ? `${list.length} event${list.length === 1 ? '' : 's'}` : 'No events', ...(f.venue ? [el('span', 'flag v', 'Venue clash')] : list.length >= 2 ? [el('span', 'flag b', 'Busy day')] : []));
+    $('cal-day').replaceChildren(...(list.length ? eventLines(list) : [el('p', 'empty', 'No events on this day.')]));
+    // clashes ahead
+    const out = [];
+    for (let i = 0; i < 60; i++) { const d = addDays(TODAY, i), l = idx.get(d) || []; const fl = dayFlags(l); if (fl.venue || l.length >= 3) out.push([d, l, fl]); }
+    $('clashes').replaceChildren(...(out.length ? out.map(([d, l, fl]) => { const r = el('div', 'clash'); const h = el('div'); h.append(el('b', null, fmtDate(d)), fl.venue ? el('span', 'flag v', 'Venue clash') : el('span', 'flag b', l.length + ' events'));
+      const det = el('div', 'small', fl.venue ? (() => { const g = new Map(); l.forEach((e) => { const v = vnorm(e.venue); if (v) g.set(v, (g.get(v) || []).concat(e)); }); return [...g.values()].filter((x) => x.length > 1).map((x) => `${x[0].venue}: ${x.map((e) => e.clubs[0]).join(' & ')}`).join(' · '); })() : l.map((e) => e.clubs[0]).join(', '));
+      r.append(h, det); r.style.cursor = 'pointer'; r.addEventListener('click', () => { CAL.y = +d.slice(0, 4); CAL.m = +d.slice(5, 7) - 1; CAL.sel = d; drawCalendar(); }); return r; }) : [el('p', 'empty', 'No clashes in the next 60 days.')]));
+  }
+
   // ---------- Drawer ----------
   let lastFocus = null;
   function openClub(c) {
@@ -1406,6 +1466,11 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     { const a = avatar(c, 'dlogo'); a.id = 'd-logo'; $('d-logo').replaceWith(a); }
     const st = (v, l) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); return d; };
     $('d-stats').replaceChildren(st(String(inPer.length), S.ay === 'all' ? 'all years' : ayLabel(S.ay) + (S.sem !== 'all' ? ' · ' + S.sem : '')), st(String(mine.length), 'since ' + ayLabel(AYS[0])), st(last ? d3.utcFormat('%d %b %y')(new Date(last + 'T00:00:00Z')) : '—', 'last event'));
+    { const ay = S.ay === 'all' ? CUR_AY : S.ay, box = $('d-tg'); box.replaceChildren(...['odd', 'even'].map((sem) => {
+        const sp = RSETClubPdf.semProgress(ALL_EVENTS, c, ay, sem, TODAY, TARGETS), w = el('div');
+        const frac = TODAY < sp.a ? 0 : TODAY > sp.b ? 1 : (Date.parse(TODAY) - Date.parse(sp.a) + 864e5) / (Date.parse(sp.b) - Date.parse(sp.a) + 864e5);
+        const h = el('h4'); h.append(el('span', null, (sem === 'odd' ? 'Odd' : 'Even') + ' semester ' + ayLabel(ay)), el('span', 'st-' + sp.st, ST_TXT[sp.st]));
+        w.append(h, tgRow('Events', sp.n, TARGETS.events, sp.st, frac), tgRow('Weekend', sp.wk, TARGETS.weekend, sp.wst, frac)); return w; })); }
     const host = $('d-chart'); d3.select(host).selectAll('svg').remove();
     const keys = semKeys(); const vals = keys.map(([y, s]) => mine.filter((e) => e.ay === y && e.sem === s).length);
     const W = host.clientWidth || 480, H = 180, m = { t: 20, r: 4, b: 26, l: 4 };
@@ -1449,7 +1514,7 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
   function setTab(t) {
     S.tab = t;
     document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-    ['overview', 'clubs', 'attention', 'events'].forEach((k) => { const p = $('p-' + k); p.hidden = k !== t; p.classList.remove('enter'); if (k === t) { void p.offsetWidth; p.classList.add('enter'); } });
+    ['overview', 'calendar', 'clubs', 'attention', 'events'].forEach((k) => { const p = $('p-' + k); p.hidden = k !== t; p.classList.remove('enter'); if (k === t) { void p.offsetWidth; p.classList.add('enter'); } });
     placeInk();
     if (t === 'clubs') animateCards = true;
     render();
@@ -1463,7 +1528,7 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     ALL_EVENTS = data.events.map((e) => ({ ...e, ay: ayOf(e.date), sem: semOf(e.date) }));
     CUR_AY = ayOf(TODAY);
     AYS = d3.range(ayOf(DATA_START), Math.max(CUR_AY, d3.max(ALL_EVENTS, (e) => e.ay) || CUR_AY) + 1);
-    S.ay = CUR_AY; DATA_UPDATED = data.updated || '—';
+    S.ay = CUR_AY; DATA_UPDATED = data.updated || '—'; CAL.y = +TODAY.slice(0, 4); CAL.m = +TODAY.slice(5, 7) - 1; CAL.sel = TODAY;
     if (reportFromUrl()) return;
     $('synced').textContent = data.updated || '—';
     const ay = $('f-ay');
@@ -1488,6 +1553,10 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     $('e-club').addEventListener('change', (e) => { S.eclub = e.target.value; drawLog(); });
     let tq; $('e-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { S.eq = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
     $('csv').addEventListener('click', csv);
+    $('wk-cal').addEventListener('click', () => setTab('calendar'));
+    $('cal-prev').addEventListener('click', () => { CAL.m -= 1; if (CAL.m < 0) { CAL.m = 11; CAL.y -= 1; } drawCalendar(); });
+    $('cal-next').addEventListener('click', () => { CAL.m += 1; if (CAL.m > 11) { CAL.m = 0; CAL.y += 1; } drawCalendar(); });
+    $('cal-today').addEventListener('click', () => { CAL.y = +TODAY.slice(0, 4); CAL.m = +TODAY.slice(5, 7) - 1; CAL.sel = TODAY; drawCalendar(); });
     $('report').addEventListener('click', () => openReportUrl({ report: 'all', ay: S.ay, sem: S.sem, cat: S.cat, etype: S.etype, cmp: S.cmp ? 1 : 0, thr: S.thr }));
     $('d-rep').addEventListener('click', () => openReportUrl({ report: 'club', club: S.club, ay: $('d-ay').value }));
     document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -1514,10 +1583,13 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     let lw = document.body.clientWidth, rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const w = document.body.clientWidth; if (w !== lw) { lw = w; placeInk(); segPlacers.forEach((f) => f()); render(); } }, 150); });
     const h = (location.hash || '').slice(1);
-    if (['clubs', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
+    if (['calendar', 'clubs', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
   }
 
-  const coordP = fetch('coordinators.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { COORD = (j && j.clubs) || {}; }).catch(() => {});
+  const coordP = Promise.all([
+    fetch('coordinators.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { COORD = (j && j.clubs) || {}; }).catch(() => {}),
+    fetch('settings.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.targets) TARGETS = { events: +j.targets.events || 15, weekend: +j.targets.weekend || 4 }; }).catch(() => {}),
+  ]);
   fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then((d) => coordP.then(() => init(d)))

@@ -125,7 +125,27 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card">
-    <h2>3 · Clubs on the dashboard</h2>
+    <h2>3 · Targets and management summary</h2>
+    <p class="hint">Targets appear on the dashboard (cards, club details, reports) and in every club email. The management summary goes out with the automatic monthly emails, with the consolidated PDF attached.</p>
+    <div class="grid2">
+      <div>
+        <b class="small">Semester targets per club / body</b>
+        <div class="row" style="margin-top:8px"><label class="small muted" style="width:170px">Events per semester</label><input type="text" id="tg-ev" inputmode="numeric" style="width:90px"></div>
+        <div class="row" style="margin-top:6px"><label class="small muted" style="width:170px">Weekend events per semester</label><input type="text" id="tg-wk" inputmode="numeric" style="width:90px"></div>
+        <p class="small muted" style="margin:6px 0 0">Weekend = any event on a Saturday or Sunday. For a full academic year the targets are doubled.</p>
+        <div class="row" style="margin-top:10px"><button id="tg-save">Save targets</button></div>
+      </div>
+      <div>
+        <b class="small">Management summary recipients (one email ID per line)</b>
+        <textarea id="mg-list" placeholder="principal@rajagiritech.edu.in" style="margin-top:8px"></textarea>
+        <p class="small muted" style="margin:6px 0 0">Sent on the 1st of every month with the automatic emails (when they are switched on). Leave empty for no summary.</p>
+        <div class="row" style="margin-top:8px"><button id="mg-save">Save recipients</button><button id="mg-test">Send summary to me</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4 · Clubs on the dashboard</h2>
     <p class="hint">Add a new club or body, or hide one that has closed. Changes appear on the public dashboard at its next morning update (6 AM). Events already on Events @ RSET are counted automatically.</p>
     <div class="grid2">
       <div>
@@ -149,7 +169,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card" id="access" style="display:none">
-    <h2>4 · Who can use this page</h2>
+    <h2>5 · Who can use this page</h2>
     <p class="hint">RSET Google accounts allowed to open this page and send emails (one per line). Only the account that owns the mailer can change this.</p>
     <textarea id="allowed"></textarea>
     <div class="row" style="margin-top:8px"><button id="save-allowed">Save access list</button></div>
@@ -207,6 +227,7 @@ async function load() {
   $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
   $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
   renderCustom();
+  $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
   renderCoord(); renderClubs();
 }
@@ -378,6 +399,17 @@ $('au-save').addEventListener('click', async () => {
   try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); ST.auto = await run('api_setAuto', $('au-on').checked, +$('au-hour').value, roles); renderAuto(); toast(ST.auto.on ? 'Automatic monthly emails are on.' : 'Automatic monthly emails are off.'); }
   catch (e) { toast(e.message, 7000); }
   $('au-save').disabled = false;
+});
+$('tg-save').addEventListener('click', async () => {
+  try { ST.targets = await run('api_saveTargets', +$('tg-ev').value, +$('tg-wk').value); toast(`Targets saved: ${ST.targets.events} events, ${ST.targets.weekend} on weekends. The dashboard updates at 6 AM.`, 6000); } catch (e) { toast(e.message, 6000); }
+});
+$('mg-save').addEventListener('click', async () => {
+  try { ST.mgmt = await run('api_saveMgmt', $('mg-list').value.split(/[\s,;]+/).filter(Boolean)); $('mg-list').value = ST.mgmt.join('\n'); toast(ST.mgmt.length ? `${ST.mgmt.length} recipient(s) saved.` : 'No management summary will be sent.'); } catch (e) { toast(e.message, 6000); }
+});
+$('mg-test').addEventListener('click', async () => {
+  $('mg-test').disabled = true; $('mg-test').textContent = 'Sending…';
+  try { const to = await run('api_sendMgmtTest'); toast('Summary with the consolidated PDF sent to ' + to); } catch (e) { toast('Failed: ' + e.message, 7000); }
+  $('mg-test').disabled = false; $('mg-test').textContent = 'Send summary to me';
 });
 function renderCustom() {
   const L = ST.customClubs || [];
