@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032329">
+<meta name="build" content="202612032336">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -180,6 +180,10 @@ button, input, select { font: inherit; color: inherit; }
 .tsum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 #tgsum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
 #tgsum .tsum { margin-bottom: 0; }
+.tg-sems { display: grid; gap: 12px; }
+.tg-semrow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; }
+.tg-lab b { display: block; font-size: 14px; } .tg-lab span { font-size: 11.5px; color: var(--muted); }
+@media (max-width: 600px) { .tg-semrow { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { #tgsum { grid-template-columns: 1fr; } }
 .tsum div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
 .tsum b { display: block; font: 700 22px var(--display); }
@@ -1362,18 +1366,30 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     const v = el('b', null, `${n}/${target}`); r.append(el('span', null, label), bar, v); r.title = `${label}: ${n} of ${target} · ${ST_TXT[st]}`; return r;
   }
   function drawTargets(X) {
-    const T = periodTargets(X), box = $('tgsum');
-    if (!T) { $('tg-sub').textContent = 'Choose an academic year to see targets.'; box.replaceChildren(); return; }
-    $('tg-sub').textContent = `${T.tE} events, ${T.tW} on weekends, per body ${S.sem === 'all' ? 'this year (' + TARGETS.events + ' + ' + TARGETS.weekend + ' per semester)' : 'this semester'}.`;
-    const vals = [...T.per.values()], cnt = (k) => vals.filter((p) => p.st === k).length;
-    const sum = el('div', 'tsum');
-    [[cnt('met'), 'met target', 'st-met'], [cnt('ontrack'), 'on track', 'st-ontrack'], [cnt('behind') + cnt('missed'), 'behind', 'st-behind'], [vals.filter((p) => p.wst === 'met').length, 'weekend target met', 'st-met']]
-      .forEach(([n, l, c]) => { const d = el('div'); const b = el('b', c, String(n)); d.append(b, el('span', null, l)); sum.append(d); });
+    const box = $('tgsum');
+    if (S.ay === 'all') { $('tg-sub').textContent = 'Choose an academic year to see targets.'; box.replaceChildren(); return; }
+    $('tg-sub').textContent = `Each body: ${TARGETS.events} events per semester, including ${TARGETS.weekend} on Saturdays or Sundays.`;
+    const sems = S.sem === 'all' ? ['odd', 'even'] : [S.sem];
+    const curSem = semOf(TODAY), rows = el('div', 'tg-sems'); let focus = null;
+    sems.forEach((sem) => {
+      const prog = CLUBS.map((c) => [c, RSETClubPdf.semProgress(EVENTS, c, S.ay, sem, TODAY, TARGETS)]);
+      const cnt = (k) => prog.filter(([, p]) => p.st === k).length;
+      const a = prog[0] ? prog[0][1].a : '', b = prog[0] ? prog[0][1].b : '';
+      const state = TODAY < a ? 'Not started yet' : TODAY > b ? 'Finished' : 'In progress';
+      const row = el('div', 'tg-semrow');
+      const lab = el('div', 'tg-lab'); lab.append(el('b', null, sem === 'odd' ? 'Odd semester' : 'Even semester'), el('span', null, (sem === 'odd' ? 'Jul – Nov' : 'Dec – Jun') + ' · ' + state));
+      const sum = el('div', 'tsum');
+      [[cnt('met'), 'met target', 'st-met'], [TODAY < a ? '–' : cnt('ontrack'), 'on track', 'st-ontrack'], [TODAY < a ? '–' : cnt('behind') + cnt('missed'), TODAY > b ? 'did not meet target' : 'behind', 'st-behind'], [prog.filter(([, p]) => p.wk >= TARGETS.weekend).length, 'weekend target met', 'st-met']]
+        .forEach(([n, l, c]) => { const d = el('div'); d.append(el('b', c, String(n)), el('span', null, l)); sum.append(d); });
+      row.append(lab, sum); rows.append(row);
+      if (sem === curSem && S.ay === CUR_AY || !focus) focus = { sem, prog, frac: TODAY < a ? 0 : TODAY > b ? 1 : (Date.parse(TODAY) - Date.parse(a) + 864e5) / (Date.parse(b) - Date.parse(a) + 864e5) };
+    });
     const list = el('div', 'tlist');
-    const near = [...T.per.entries()].filter(([, p]) => p.st !== 'met').sort((a, b) => b[1].n - a[1].n).slice(0, 5);
-    if (near.length) list.append(el('div', 'small', 'Closest to the target'));
-    near.forEach(([c, p]) => { const w = el('div'); const nm = el('div', 'nm'); nm.append(el('span', null, c), el('span', 'st-' + p.st, ST_TXT[p.st])); w.append(nm, tgRow('Events', p.n, T.tE, p.st, T.frac)); w.style.cursor = 'pointer'; w.addEventListener('click', () => openClub(c)); list.append(w); });
-    box.replaceChildren(sum, list);
+    const near = focus.prog.filter(([, p]) => p.st !== 'met').sort((x, y) => y[1].n - x[1].n).slice(0, 5);
+    list.append(el('div', 'small', `Closest to the target – ${focus.sem === 'odd' ? 'odd' : 'even'} semester`));
+    if (!near.length) list.append(el('p', 'empty', 'Every body has met the target.'));
+    near.forEach(([c, p]) => { const w = el('div'); const nm = el('div', 'nm'); nm.append(el('span', null, c), el('span', 'st-' + p.st, ST_TXT[p.st])); w.append(nm, tgRow('Events', p.n, TARGETS.events, p.st, focus.frac)); w.style.cursor = 'pointer'; w.addEventListener('click', () => openClub(c)); list.append(w); });
+    box.replaceChildren(rows, list);
   }
 
   // ---------- Week + calendar ----------
