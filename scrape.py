@@ -69,7 +69,6 @@ CLUBS = {
     "Real Mechanica": [],
     "SAE": ["SAE India", "SAEINDIA"],
     "SOUL": [],
-    "Universal Human Values (UHV) Cell": ["UHV", "Universal Human Values"],
     "Unnat Bharat Abhiyan Club": ["Unnat Bharat Abhiyan", "UBA"],
     # Added from Status_Club_Cells_FRSET (TinkerHub left out on request)
     "Arts Club": [],
@@ -87,7 +86,7 @@ CATEGORY = {}
 for _c in ["NSS", "NCC", "Arts Club", "Music Club", "RSET Choir", "Literary Forum", "Debate Club", "Speakers Forum",
            "Media Club", "Film Club", "Mathematics Club", "Quiz Club", "Nature Club", "Physical Education & Sports Club",
            "Astronomy Club", "Hack Club", "NDLI Club", "Dance Club", "Unnat Bharat Abhiyan Club",
-           "Jesus Youth RSET", "SOUL", "Universal Human Values (UHV) Cell"]:
+           "Jesus Youth RSET", "SOUL"]:
     CATEGORY[_c] = "Clubs & Cells"
 for _c in ["ASME", "CSI", "ACM Student Chapter", "ICI RSET Student Chapter", "IEEE RAS", "IEEE Computer Society", "IEEE SPS",
            "IEEE IAS", "IEEE PES", "IEEE", "IEEE WIE", "IEI", "IETE", "IIW", "ISA", "ISTE", "SAE", "ISHRAE",
