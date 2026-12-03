@@ -116,6 +116,8 @@ button, input, select { font: inherit; color: inherit; }
 .range { margin-left: auto; font-size: 12px; color: var(--hero-muted); white-space: nowrap; }
 .rail.stuck .range { color: var(--muted); }
 .range b { color: var(--hero-ink); font-weight: 600; }
+.rep-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 10px; border: 0; cursor: pointer; font: 600 13px/1 var(--body); color: #fff; background: linear-gradient(135deg, #4f46e5, #06b6d4); box-shadow: 0 6px 18px rgba(79,70,229,.35); transition: transform .15s, box-shadow .15s; white-space: nowrap; }
+.rep-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79,70,229,.45); }
 .rail.stuck .range b { color: var(--ink); }
 
 /* KPIs */
@@ -356,6 +358,7 @@ footer a { color: var(--a1); }
       <div class="ctl"><label for="f-etype">Event</label><select class="sel" id="f-etype"></select></div>
       <label class="switch"><input type="checkbox" id="f-cmp" checked><i></i>Compare with last year</label>
       <span class="range" id="range">—</span>
+      <button type="button" class="rep-btn" id="report" title="Consolidated report for the selected period and filters – save as PDF or download for Excel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download report</button>
     </div>
   </div>
 </div>
@@ -909,6 +912,120 @@ footer a { color: var(--a1); }
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+
+  // ---------- Consolidated report ----------
+  function report() {
+    applyFilters();
+    const X = context(), cur = X.cur, prev = X.prev;
+    const H = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const abs = (u) => new URL(u, location.href).href;
+    const period = pname(S.ay, S.sem);
+    const filters = [S.cat ? 'Body type: ' + S.cat : 'All body types', S.etype ? 'Event type: ' + S.etype : 'All event types'].join(' · ');
+    const pv = (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null);
+    const chg = (a, b) => (b == null ? '' : a - b === 0 ? '<span class="z">±0</span>' : a > b ? `<span class="up">▲ ${a - b}</span>` : `<span class="dn">▼ ${b - a}</span>`);
+    const status = (n) => (n === 0 ? '<span class="st bad">No events</span>' : n <= S.thr ? '<span class="st warn">Low activity</span>' : '<span class="st ok">Active</span>');
+    const logo = (c) => (LOGOS[c] ? `<img class="cl${DARK_LOGOS.has(LOGOS[c]) ? ' dk' : ''}" src="${abs('logos/' + LOGOS[c] + '.png')}" alt="">` : `<span class="cl ini">${H(initials(c))}</span>`);
+    const rows = cur.rows.slice().sort((a, b) => b.n - a.n || a.club.localeCompare(b.club));
+    const low = rows.filter((r) => r.n <= S.thr);
+    const cats = [...new Set(CLUBS.map((c) => CATS[c] || 'Other'))].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b));
+    const catRows = cats.map((k) => { const cs = rows.filter((r) => (CATS[r.club] || 'Other') === k); const ev = cur.evs.filter((e) => e.clubs.some((c) => (CATS[c] || 'Other') === k)).length; return { k, bodies: cs.length, active: cs.filter((r) => r.n).length, ev, share: cur.events ? Math.round(ev / cur.events * 100) : 0 }; });
+    const odd = cur.evs.filter((e) => e.sem === 'odd').length, even = cur.evs.filter((e) => e.sem === 'even').length;
+    const evs = cur.evs.slice().sort((a, b) => a.date.localeCompare(b.date));
+    const today = fmtDate(TODAY);
+    const kpi = (lbl, val, sub) => `<div class="k"><div class="kl">${lbl}</div><div class="kv">${val}</div><div class="ks">${sub}</div></div>`;
+    const cmpNote = prev ? (X.cut ? `Compared with ${H(ayLabel(S.ay - 1))} up to the same date (${H(fmtDate(X.cut))}).` : `Compared with ${H(ayLabel(S.ay - 1))}.`) : '';
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSET Event Report – ${H(period)}</title>
+<link rel="icon" href="${abs('rset-icon.png')}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+:root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --soft:#f8fafc; --acc:#4f46e5; }
+* { box-sizing: border-box; } html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #eef2f7; color: var(--ink); font: 13px/1.45 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: #0b1530; color: #cbd5e1; font-size: 13px; }
+.bar button { height: 36px; padding: 0 16px; border-radius: 9px; border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; color: #fff; background: linear-gradient(135deg,#4f46e5,#06b6d4); }
+.bar button.alt { background: #1e293b; border: 1px solid #334155; }
+.page { max-width: 960px; margin: 22px auto; background: #fff; padding: 40px 44px; border-radius: 14px; box-shadow: 0 10px 40px rgba(15,23,42,.08); }
+header { display: flex; align-items: center; gap: 22px; padding-bottom: 18px; border-bottom: 3px solid #7b1e24; }
+header img { height: 64px; } header .t { flex: 1; }
+h1 { font: 800 24px/1.15 'Plus Jakarta Sans', sans-serif; margin: 0; letter-spacing: -.02em; }
+.sub { color: var(--mut); margin-top: 4px; } .meta { text-align: right; color: var(--mut); font-size: 11.5px; line-height: 1.6; }
+h2 { font: 700 16px 'Plus Jakarta Sans', sans-serif; margin: 30px 0 10px; padding-left: 10px; border-left: 4px solid var(--acc); break-after: avoid; }
+.lede { margin: 18px 0 0; font-size: 14px; }
+.ks4 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 18px; }
+.k { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--soft); }
+.kl { font-size: 11px; color: var(--mut); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.kv { font: 800 22px 'Plus Jakarta Sans', sans-serif; margin-top: 4px; } .ks { font-size: 11px; color: var(--mut); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--mut); background: var(--soft); padding: 7px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; } tr { break-inside: avoid; }
+td.n, th.n { text-align: right; } td.b { font-weight: 600; }
+.cw { display: flex; align-items: center; gap: 8px; }
+.cl { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.cl.dk { background: #0b2a4a; border-radius: 5px; padding: 2px; }
+.ini { display: inline-grid; place-items: center; border-radius: 5px; background: #e0e7ff; color: #3730a3; font-size: 8px; font-weight: 700; }
+.up { color: #059669; font-weight: 600; } .dn { color: #dc2626; font-weight: 600; } .z { color: var(--mut); }
+.st { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.st.ok { background: #dcfce7; color: #166534; } .st.warn { background: #fef3c7; color: #92400e; } .st.bad { background: #fee2e2; color: #991b1b; }
+.note { color: var(--mut); font-size: 11.5px; margin: 6px 0 0; }
+.two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; }
+.ev td { font-size: 11.5px; } .ev td:first-child { white-space: nowrap; }
+footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--mut); font-size: 11px; display: flex; justify-content: space-between; gap: 12px; }
+@media (max-width: 700px) { .page { padding: 22px 16px; margin: 0; border-radius: 0; } .ks4 { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } header { flex-wrap: wrap; } .meta { text-align: left; } .tw { overflow-x: auto; } }
+@page { size: A4; margin: 14mm 12mm; }
+@media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; padding: 0; box-shadow: none; max-width: none; border-radius: 0; } .pb { break-before: page; } }
+</style></head><body>
+<div class="bar"><span>Consolidated report · ${H(period)}</span><button id="pdf" type="button">Save as PDF / Print</button><button id="xl" class="alt" type="button">Download for Excel (.csv)</button></div>
+<div class="page">
+<header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>Consolidated Event Report</h1><div class="sub">Clubs, associations &amp; professional bodies · ${H(period)}</div></div>
+<div class="meta">Period: <b>${H(fmtDate(X.a))} – ${H(fmtDate(X.b))}</b>${X.ongoing ? ' (in progress)' : ''}<br>${H(filters)}<br>Data updated: ${H($('synced').textContent)}<br>Report generated: ${H(today)}</div></header>
+<p class="lede">${H($('lede').textContent)}</p>
+<div class="ks4">
+${kpi('Club events', fmtN(cur.events), prev ? `${chg(cur.events, prev.events)} vs ${fmtN(prev.events)} last year` : 'events in the period')}
+${kpi('Active bodies', `${cur.active}/${CLUBS.length}`, 'held at least one event')}
+${kpi('Average per body', d3.format('.1f')(cur.avg), 'events per body')}
+${kpi('Most active', cur.top && cur.top.n ? H(cur.top.club) : '—', cur.top && cur.top.n ? cur.top.n + ' events' : '')}
+${kpi('Need attention', low.length, `bodies with ≤ ${S.thr} events`)}
+</div>
+${S.sem === 'all' && S.ay !== 'all' ? `<p class="note">Odd semester (Jul–Nov): <b>${odd}</b> events · Even semester (Dec–Jun): <b>${even}</b> events. ${cmpNote}</p>` : `<p class="note">${cmpNote}</p>`}
+<div class="two">
+<div><h2>By body type</h2><div class="tw"><table><thead><tr><th>Body type</th><th class="n">Bodies</th><th class="n">Active</th><th class="n">Events</th><th class="n">Share</th></tr></thead><tbody>
+${catRows.map((r) => `<tr><td class="b">${H(r.k)}</td><td class="n">${r.bodies}</td><td class="n">${r.active}</td><td class="n">${r.ev}</td><td class="n">${r.share}%</td></tr>`).join('')}
+</tbody></table></div><p class="note">An event run jointly by bodies of different types counts once in each.</p></div>
+<div><h2>Top 10 most active</h2><table><tbody>
+${rows.filter((r) => r.n).slice(0, 10).map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}${H(r.club)}</span></td><td class="n b">${r.n}</td></tr>`).join('') || '<tr><td>No events in this period.</td></tr>'}
+</tbody></table></div>
+</div>
+<h2>Bodies needing attention (≤ ${S.thr} events)</h2>
+${low.length ? `<div class="tw"><table><thead><tr><th>Body</th><th>Type</th><th class="n">Events</th><th>Last event on record</th></tr></thead><tbody>
+${low.slice().sort((a, b) => a.n - b.n || a.club.localeCompare(b.club)).map((r) => { const l = lastOf(r.club); return `<tr><td><span class="cw">${logo(r.club)}${H(r.club)}</span></td><td>${H(CATS[r.club] || 'Other')}</td><td class="n b">${r.n}</td><td>${l ? H(fmtDate(l)) : 'None since ' + H(fmtDate(DATA_START))}</td></tr>`; }).join('')}
+</tbody></table></div>` : '<p class="note">Every body is above the threshold.</p>'}
+<h2 class="pb">All bodies</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>Body</th><th>Type</th>${S.sem === 'all' ? '<th class="n">Odd</th><th class="n">Even</th>' : ''}<th class="n">Events</th>${prev ? '<th class="n">Last year</th><th class="n">Change</th>' : ''}<th>Status</th></tr></thead><tbody>
+${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}${H(r.club)}</span></td><td>${H(CATS[r.club] || 'Other')}</td>${S.sem === 'all' ? `<td class="n">${r.odd}</td><td class="n">${r.even}</td>` : ''}<td class="n b">${r.n}</td>${prev ? `<td class="n">${pv(r.club)}</td><td class="n">${chg(r.n, pv(r.club))}</td>` : ''}<td>${status(r.n)}</td></tr>`).join('')}
+</tbody></table></div>
+<h2 class="pb">Event list (${evs.length})</h2>
+<div class="tw"><table class="ev"><thead><tr><th>Date</th><th>Event</th><th>Organised by</th><th>Type</th><th>Level</th></tr></thead><tbody>
+${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' – ' + H(fmtDate(e.end)) : ''}</td><td>${H(e.title)}</td><td>${H(e.clubs.join(', '))}</td><td>${H(e.type || '')}</td><td>${H(e.level || '')}</td></tr>`).join('')}
+</tbody></table></div>
+<footer><span>Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Event Analytics</span><span>Sources: RSMS export &amp; Events @ RSET · ${H(location.href.split('#')[0])}</span></footer>
+</div></body></html>`;
+    const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csvLines = [['RSET Event Analytics – consolidated report'], ['Period', period, `${X.a} to ${X.b}`], ['Filters', filters], ['Generated', TODAY], [],
+      ['Body', 'Body type', 'Odd semester', 'Even semester', 'Events'].concat(prev ? ['Last year', 'Change'] : []).concat(['Status', 'Last event'])]
+      .concat(rows.map((r) => [r.club, CATS[r.club] || 'Other', r.odd, r.even, r.n].concat(prev ? [pv(r.club), r.n - pv(r.club)] : []).concat([r.n === 0 ? 'No events' : r.n <= S.thr ? 'Low activity' : 'Active', lastOf(r.club) || ''])))
+      .concat([[], ['Events'], ['Date', 'End date', 'Event', 'Organised by', 'Event type', 'Level', 'Venue', 'Link']])
+      .concat(evs.map((e) => [e.date, e.end || e.date, e.title, e.clubs.join('; '), e.type, e.level, e.venue, eventUrl(e.id)]))
+      .map((r) => r.map(esc).join(',')).join('\n');
+    const fname = `RSET-event-report_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}${S.sem === 'all' ? '' : '_' + S.sem + '-sem'}`;
+    const w = window.open('', '_blank');
+    if (!w) { alert('Please allow pop-ups for this site to open the report.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+    w.document.getElementById('pdf').onclick = () => w.print();
+    w.document.getElementById('xl').onclick = () => { const a = w.document.createElement('a'); a.href = w.URL.createObjectURL(new w.Blob(['﻿' + csvLines], { type: 'text/csv;charset=utf-8' })); a.download = fname + '.csv'; w.document.body.append(a); a.click(); a.remove(); };
+    w.document.title = fname;
+  }
+
   // ---------- Drawer ----------
   let lastFocus = null;
   function openClub(c) {
@@ -1012,6 +1129,7 @@ footer a { color: var(--a1); }
     $('e-club').addEventListener('change', (e) => { S.eclub = e.target.value; drawLog(); });
     let tq; $('e-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { S.eq = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
     $('csv').addEventListener('click', csv);
+    $('report').addEventListener('click', report);
     document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('k-low-card').addEventListener('click', () => { setTab('attention'); $('tabs').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
     $('k-top-card').addEventListener('click', () => { const t = context().cur.top; if (t && t.n) openClub(t.club); });
