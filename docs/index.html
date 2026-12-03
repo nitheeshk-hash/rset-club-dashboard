@@ -986,6 +986,7 @@ footer a { color: var(--a1); }
 body { margin: 0; background: #eef2f7; color: var(--ink); font: 13px/1.45 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: #0b1530; color: #cbd5e1; }
 .bar button { height: 36px; padding: 0 16px; border-radius: 9px; border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; color: #fff; background: linear-gradient(135deg,#4f46e5,#06b6d4); }
+.bar button.alt { background: #1e293b; border: 1px solid #334155; }
 .page { max-width: 900px; margin: 22px auto; background: #fff; padding: 36px 42px; border-radius: 14px; box-shadow: 0 10px 40px rgba(15,23,42,.08); }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 3px solid #7b1e24; }
 .top img.rset { height: 52px; } .top .meta { text-align: right; color: var(--mut); font-size: 11.5px; line-height: 1.6; }
@@ -1015,8 +1016,9 @@ footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line);
 @media (max-width: 700px) { .page { padding: 20px 16px; margin: 0; border-radius: 0; } .ks4 { grid-template-columns: repeat(2, 1fr); } .three { grid-template-columns: 1fr; } .hero { flex-direction: column; align-items: flex-start; } .top { flex-wrap: wrap; } .top .meta { text-align: left; } }
 @page { size: A4; margin: 14mm 12mm; }
 @media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; padding: 0; box-shadow: none; max-width: none; border-radius: 0; } }
+.page.pdfmode { margin: 0 auto; box-shadow: none; border-radius: 0; padding: 0; max-width: 780px; }
 </style></head><body>
-<div class="bar"><span>${H(club)} · ${H(label)}</span><button id="pdf" type="button">Save as PDF / Print</button></div>
+<div class="bar"><span>${H(club)} · ${H(label)}</span><button id="dl" type="button">Download PDF</button><button id="pdf" class="alt" type="button">Print</button></div>
 <div class="page">
 <div class="top"><img class="rset" src="${abs('rset-logo.png')}" alt="RSET"><div class="meta">Club activity report · Academic year <b>${H(label)}</b><br>${H(fmtDate(a))} – ${H(fmtDate(b))}${ongoing ? ' (in progress, figures up to ' + H(fmtDate(TODAY)) + ')' : ''}<br>Generated ${H(fmtDate(TODAY))} · Source: Events @ RSET</div></div>
 <div class="hero"><div class="lg">${logos}</div><div><div class="eb">${H(CATS[club] || 'Other')}</div><h1>${H(club)}</h1><div class="sub">Event activity report for the academic year ${H(label)}</div>${coordHtml ? `<div class="coord">${coordHtml}</div>` : ''}</div></div>
@@ -1053,8 +1055,37 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     document.body.replaceWith(document.importNode(doc.body, true));
     document.title = r.title;
     const p = document.getElementById('pdf'); if (p) p.onclick = () => window.print();
+    const dl = document.getElementById('dl');
+    if (dl) dl.onclick = () => downloadPdf(dl, r.title);
     const x = document.getElementById('xl');
     if (x) x.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + r.csv], { type: 'text/csv;charset=utf-8' })); a.download = r.csvName + '.csv'; document.body.append(a); a.click(); a.remove(); };
+  }
+  // Builds the PDF in the page itself (no print dialog) – Safari's "Save as PDF" can produce empty files.
+  let pdfLib = null;
+  function loadPdfLib() {
+    if (!pdfLib) pdfLib = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = () => res(window.html2pdf); sc.onerror = () => { pdfLib = null; rej(new Error('PDF tool could not be loaded')); }; document.head.append(sc); });
+    return pdfLib;
+  }
+  async function downloadPdf(btn, title) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing PDF…';
+    try {
+      const lib = await loadPdfLib();
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const page = document.querySelector('.page');
+      page.classList.add('pdfmode');
+      const scale = Math.max(1, Math.min(1.6, 30000 / page.scrollHeight));
+      await lib().set({
+        margin: [10, 8, 12, 8], filename: title + '.pdf',
+        image: { type: 'jpeg', quality: 0.88 },
+        html2canvas: { scale, useCORS: true, backgroundColor: '#ffffff', logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.k', '.hb', 'h2', '.hero', '.top'] },
+      }).from(page).save();
+      page.classList.remove('pdfmode');
+    } catch (e) {
+      alert('Could not create the PDF (' + (e.message || e) + '). Please use the Print button instead.');
+    }
+    btn.disabled = false; btn.textContent = label;
   }
   function reportFromUrl() {
     const q = new URLSearchParams(location.search), kind = q.get('report');
@@ -1140,8 +1171,9 @@ footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line);
 @media (max-width: 700px) { .page { padding: 22px 16px; margin: 0; border-radius: 0; } .ks4 { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } header { flex-wrap: wrap; } .meta { text-align: left; } .tw { overflow-x: auto; } }
 @page { size: A4; margin: 14mm 12mm; }
 @media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; padding: 0; box-shadow: none; max-width: none; border-radius: 0; } .pb { break-before: page; } }
+.page.pdfmode { margin: 0 auto; box-shadow: none; border-radius: 0; padding: 0; max-width: 780px; } .pdfmode .pb { break-before: page; page-break-before: always; } .pdfmode .tw { overflow: visible; }
 </style></head><body>
-<div class="bar"><span>Consolidated report · ${H(period)}</span><button id="pdf" type="button">Save as PDF / Print</button><button id="xl" class="alt" type="button">Download for Excel (.csv)</button></div>
+<div class="bar"><span>Consolidated report · ${H(period)}</span><button id="dl" type="button">Download PDF</button><button id="pdf" class="alt" type="button">Print</button><button id="xl" class="alt" type="button">Download for Excel (.csv)</button></div>
 <div class="page">
 <header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>Consolidated Event Report</h1><div class="sub">Clubs, associations &amp; professional bodies · ${H(period)}</div></div>
 <div class="meta">Period: <b>${H(fmtDate(X.a))} – ${H(fmtDate(X.b))}</b>${X.ongoing ? ' (in progress)' : ''}<br>${H(filters)}<br>Data updated: ${H(DATA_UPDATED)}<br>Report generated: ${H(today)}</div></header>
