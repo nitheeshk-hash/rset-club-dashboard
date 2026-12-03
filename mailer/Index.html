@@ -91,6 +91,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
       <label class="chk"><input type="checkbox" id="r-fac" checked> Faculty coordinators</label>
       <label class="chk"><input type="checkbox" id="r-stu" checked> Club email IDs</label>
       <label class="chk"><input type="checkbox" id="r-pdf" checked> Attach the club’s PDF report</label>
+      <label class="chk" title="A coordinator of several organisations gets one email covering all of them"><input type="checkbox" id="r-comb" checked> One email per faculty coordinator</label>
       <span class="muted small" id="quota"></span>
     </div>
     <div class="tw"><table><thead><tr><th style="width:36px"><input type="checkbox" id="all" checked title="Select all"></th><th>Club / organisation</th><th>Events so far</th><th>Will receive</th></tr></thead><tbody id="clubs"></tbody></table></div>
@@ -141,6 +142,14 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
         <p class="small muted" style="margin:6px 0 0">Sent on the 1st of every month with the automatic emails (when they are switched on). Leave empty for no summary.</p>
         <div class="row" style="margin-top:8px"><button id="mg-save">Save recipients</button><button id="mg-test">Send summary to me</button></div>
       </div>
+    </div>
+    <div style="margin-top:16px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:12px">
+      <label class="chk"><input type="checkbox" id="rm-on"> <b>Send target reminders on the 15th of:</b></label>
+      <div class="row small" id="rm-months" style="margin-top:6px"></div>
+      <p class="small muted" style="margin:6px 0 0">Goes to organisations that are behind the events or weekend target in the current semester – one email per person, listing their organisations and how many more events are needed.</p>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="ap-on" checked> <b>Send appreciation emails at the end of each semester</b> (1 December and 1 July) to organisations that met both targets</label>
+      <div class="row" style="margin-top:10px"><button id="rm-save">Save reminder settings</button><button id="rm-test">Reminder test to me</button><button id="ap-test">Appreciation test to me</button><span class="small muted" id="rm-last"></span></div>
+      <p class="small muted" style="margin:6px 0 0">Tests use the organisation picked under “Preview or test one club” above. Appreciation emails are sent with the automatic monthly run, so that needs to be switched on.</p>
     </div>
   </section>
 
@@ -222,11 +231,12 @@ async function load() {
   $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`;
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';
   if (ST.me === ST.owner) { $('access').style.display = ''; $('allowed').value = ST.allowed.join('\n'); }
-  $('sh-fac').checked = ST.show.fac; $('r-pdf').checked = ST.attach !== false;
+  $('sh-fac').checked = ST.show.fac; $('r-pdf').checked = ST.attach !== false; $('r-comb').checked = ST.combine !== false;
   renderAuto();
   $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
   $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
   renderCustom();
+  renderRem();
   $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
   renderCoord(); renderClubs();
@@ -246,6 +256,12 @@ function recipients() {
   const skip = new Set(ST.skip);
   return ST.coordinators.filter((c) => roles.includes(c.role) && !skip.has(c.club) && ST.clubs.some((k) => k.club === c.club));
 }
+function grouped(R) {
+  if (!$('r-comb').checked) return R.map((r) => Object.assign({}, r, { clubs: [r.club] }));
+  const out = [], fac = {};
+  R.forEach((r) => { if (r.role !== 'Faculty') { out.push(Object.assign({}, r, { clubs: [r.club] })); return; } const k = r.email.toLowerCase(); if (!fac[k]) { fac[k] = Object.assign({}, r, { clubs: [] }); out.push(fac[k]); } if (!fac[k].clubs.includes(r.club)) fac[k].clubs.push(r.club); });
+  return out;
+}
 function renderClubs() {
   const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Club');
   const skip = new Set(ST.skip);
@@ -259,12 +275,12 @@ function renderClubs() {
     tr.append(td0, el('td', null, c.club), tdN, tdW); if (skip.has(c.club)) tr.style.opacity = .45; return tr;
   }));
   $('all').checked = ST.skip.length === 0;
-  const R = recipients(); const people = new Set(R.map((r) => r.email)).size;
+  const R = grouped(recipients()); const people = new Set(R.map((r) => r.email)).size;
   $('send').textContent = R.length ? `Send to all (${R.length} emails)` : 'Send to all';
   $('send').disabled = !R.length;
   $('send-hint').textContent = `Each coordinator gets their own email with their club’s events from ${ST.period.from} to ${ST.period.to}. Selected: ${R.length} emails to ${people} people across ${new Set(R.map((r) => r.club)).size} clubs.`;
 }
-let saveT; function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked).catch((e) => toast('Could not save settings: ' + e.message)), 600); }
+let saveT; function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked, $('r-comb').checked).catch((e) => toast('Could not save settings: ' + e.message)), 600); }
 
 // ---------- upload ----------
 $('file').addEventListener('change', async (ev) => {
@@ -335,10 +351,11 @@ $('signoff').addEventListener('input', saveSettings);
 const nameFor = (club) => { const c = ST.coordinators.find((x) => x.club === club && x.role === 'Faculty'); return c ? c.name : club + ' Team'; };
 $('pv').addEventListener('click', async () => {
   $('pv').disabled = true;
-  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); const p = await run('api_preview', $('pv-club').value, nameFor($('pv-club').value)); $('pv-sub').textContent = 'Subject: ' + p.subject; $('pvf').srcdoc = p.html; $('pvbox').style.display = ''; $('pvbox').scrollIntoView({ behavior: 'smooth' }); }
+  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked, $('r-comb').checked); const p = await run('api_preview', $('pv-club').value, nameFor($('pv-club').value)); $('pv-sub').textContent = 'Subject: ' + p.subject; $('pvf').srcdoc = p.html; $('pvbox').style.display = ''; $('pvbox').scrollIntoView({ behavior: 'smooth' }); }
   catch (e) { toast('Preview failed: ' + e.message, 6000); }
   $('pv').disabled = false;
 });
+$('r-comb').addEventListener('change', () => { saveSettings(); renderClubs(); });
 ['sh-fac'].forEach((id) => $(id).addEventListener('change', async () => {
   try { const n = await run('api_setShow', $('sh-fac').checked); toast(n + ' names will be shown on the dashboard after its next update.'); }
   catch (e) { toast('Could not save: ' + e.message, 6000); }
@@ -357,16 +374,16 @@ $('pvpdf').addEventListener('click', async () => {
 $('pv-close').addEventListener('click', () => { $('pvbox').style.display = 'none'; });
 $('test').addEventListener('click', async () => {
   $('test').disabled = true;
-  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); const to = await run('api_sendTest', $('pv-club').value, nameFor($('pv-club').value)); toast('Test email sent to ' + to); }
+  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked, $('r-comb').checked); const to = await run('api_sendTest', $('pv-club').value, nameFor($('pv-club').value)); toast('Test email sent to ' + to); }
   catch (e) { toast('Test failed: ' + e.message, 6000); }
   $('test').disabled = false;
 });
 $('send').addEventListener('click', async () => {
-  const R = recipients(); if (!R.length) return;
+  const R = grouped(recipients()); if (!R.length) return;
   const people = new Set(R.map((r) => r.email)).size;
   if (R.length > ST.quota) { alert(`Only ${ST.quota} emails can be sent today (Google limit). Untick some clubs or try tomorrow.`); return; }
   if (!confirm(`Send ${R.length} emails to ${people} people now?\n\nThey go out from ${ST.owner} and cannot be recalled.`)) return;
-  await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked).catch(() => {});
+  await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked, $('r-comb').checked).catch(() => {});
   const runId = Date.now().toString(36); let done = 0; const fails = [];
   $('send').disabled = true; $('prog').style.display = ''; $('prog-err').textContent = ''; $('prog-t').textContent = 'Sending…';
   const step = () => { $('prog-n').textContent = `${done} of ${R.length}`; $('prog-bar').style.width = (done / R.length * 100) + '%'; };
@@ -396,10 +413,22 @@ $('au-save').addEventListener('click', async () => {
   const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Club');
   if ($('au-on').checked && !confirm(`Turn on automatic emails on the 1st of every month at ${$('au-hour').selectedOptions[0].text}?\n\nThey go to the ticked clubs and recipients, from ${ST.owner}.`)) return;
   $('au-save').disabled = true;
-  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); ST.auto = await run('api_setAuto', $('au-on').checked, +$('au-hour').value, roles); renderAuto(); toast(ST.auto.on ? 'Automatic monthly emails are on.' : 'Automatic monthly emails are off.'); }
+  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked, $('r-comb').checked); ST.auto = await run('api_setAuto', $('au-on').checked, +$('au-hour').value, roles); renderAuto(); toast(ST.auto.on ? 'Automatic monthly emails are on.' : 'Automatic monthly emails are off.'); }
   catch (e) { toast(e.message, 7000); }
   $('au-save').disabled = false;
 });
+function renderRem() {
+  const R = ST.rem || { on: false, months: [10, 3] }, M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  $('rm-months').replaceChildren(...[8, 9, 10, 11, 1, 2, 3, 4, 5, 6].map((m) => { const l = el('label', 'chk'); const c = el('input'); c.type = 'checkbox'; c.value = m; c.checked = R.months.includes(m); l.append(c, ' ' + M[m - 1]); return l; }));
+  $('rm-on').checked = R.on; $('ap-on').checked = ST.appreciate !== false;
+  $('rm-last').textContent = R.last ? 'Last reminders: ' + R.last : '';
+}
+$('rm-save').addEventListener('click', async () => {
+  const months = [...$('rm-months').querySelectorAll('input:checked')].map((c) => +c.value);
+  try { ST.rem = await run('api_setReminders', $('rm-on').checked, months, $('ap-on').checked); ST.appreciate = $('ap-on').checked; renderRem(); toast(ST.rem.on ? 'Reminders on – 15th of ' + months.map((m) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]).join(', ') + '.' : 'Reminders are off.', 6000); } catch (e) { toast(e.message, 7000); }
+});
+$('rm-test').addEventListener('click', async () => { try { toast('Reminder test sent to ' + await run('api_sendReminderTest', $('pv-club').value)); } catch (e) { toast('Failed: ' + e.message, 7000); } });
+$('ap-test').addEventListener('click', async () => { try { toast('Appreciation test sent to ' + await run('api_sendAppreciationTest', $('pv-club').value)); } catch (e) { toast('Failed: ' + e.message, 7000); } });
 $('tg-save').addEventListener('click', async () => {
   try { ST.targets = await run('api_saveTargets', +$('tg-ev').value, +$('tg-wk').value); toast(`Targets saved: ${ST.targets.events} events, ${ST.targets.weekend} on weekends. The dashboard updates at 6 AM.`, 6000); } catch (e) { toast(e.message, 6000); }
 });

@@ -157,7 +157,8 @@ function stats_() {
 function h_(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function escape_(s) { return h_(s); }
 
-function build_(S, club, name, logoSrc, attach) {
+// ---- email building blocks ----
+function hookOf_(S, club) {
   const r = S.per[club]; const n = r.n, p = r.ly, diff = n - p, AYL = S.ayLabel;
   let subject, hook, accent;
   if (n === 0) {
@@ -178,46 +179,75 @@ function build_(S, club, name, logoSrc, attach) {
     accent = '#4f46e5';
   }
   const cmp = diff === 0 ? 'same as last year' : diff > 0 ? diff + ' more than last year' : (-diff) + ' fewer than last year';
-  const cmpcol = diff > 0 ? '#16a34a' : diff < 0 ? '#dc2626' : '#64748b';
+  return { subject, hook, accent, cmp, cmpcol: diff > 0 ? '#16a34a' : diff < 0 ? '#dc2626' : '#64748b' };
+}
+/** The per-organisation part of an email: highlight, number tiles, targets and event list (HTML rows + text lines). */
+function clubRows_(S, club) {
+  const r = S.per[club], H0 = hookOf_(S, club), n = r.n, p = r.ly;
   const tile = (v, l, sub) => '<td style="padding:6px"><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 8px;text-align:center"><div style="font-size:28px;font-weight:800;color:#0f172a;line-height:1.1">' + v + '</div><div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">' + l + '</div>' + (sub || '') + '</div></td>';
   let tiles = tile(n, 'Events so far') + tile(r.odd, 'Odd semester');
   if (S.inEven) tiles += tile(r.even, 'Even semester');
-  tiles += tile(p, 'Last year', '<div style="font-size:11px;font-weight:700;color:' + cmpcol + ';margin-top:3px">' + cmp + '</div>');
-  const row = (e, col, b) => '<tr><td style="padding:6px 8px;' + (b ? 'border-bottom:1px solid #eef2f7;' : '') + 'color:' + col + ';font-size:12px;white-space:nowrap"><b>' + fd_(e.d) + '</b></td><td style="padding:6px 8px;' + (b ? 'border-bottom:1px solid #eef2f7' : '') + '">' + h_(e.t) + '</td></tr>';
-  const logos = logoSrc.map((src, i) => '<img src="' + src.src + '" alt="" width="' + src.w + '" height="' + src.h + '" style="display:block;margin:0 auto ' + (i < logoSrc.length - 1 ? 4 : 0) + 'px;width:' + src.w + 'px;height:' + src.h + 'px">').join('');
-  const signoff = (props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF);
-  const html = '<div style="background:#eef2f7;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#0f172a">'
-    + '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border-collapse:separate">'
-    + '<tr><td bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#3730a3 55%,#0891b2 100%);padding:24px 26px"><table width="100%" cellpadding="0" cellspacing="0"><tr>'
-    + '<td width="112" valign="middle"><div style="background:#ffffff;border-radius:14px;padding:8px;width:92px;text-align:center">' + logos + '</div></td>'
-    + '<td valign="middle" style="padding-left:16px;color:#ffffff"><div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;font-weight:700">Activity snapshot · ' + AYL + '</div>'
-    + '<div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:4px;color:#ffffff">' + h_(club) + '</div>'
-    + '<div style="font-size:12px;color:#c7d2fe;margin-top:4px">1 July – ' + fd_(S.T) + ' · Events @ RSET</div></td></tr></table></td></tr>'
-    + '<tr><td style="height:4px;background:' + accent + ';line-height:4px;font-size:0">&nbsp;</td></tr>'
-    + '<tr><td style="padding:24px 26px 6px;font-size:14px;line-height:1.6">'
-    + '<p style="margin:0 0 12px">Dear ' + h_(name || 'Coordinator') + ',</p>'
-    + '<p style="margin:0 0 12px">Here is the event activity summary of <b>' + h_(club) + '</b> for the academic year <b>' + AYL + '</b>, based on the events recorded on Events @ RSET.</p>'
-    + '<p style="margin:0 0 6px;padding:12px 14px;background:#f8fafc;border-left:4px solid ' + accent + ';border-radius:6px">' + hook + '</p></td></tr>'
+  tiles += tile(p, 'Last year', '<div style="font-size:11px;font-weight:700;color:' + H0.cmpcol + ';margin-top:3px">' + H0.cmp + '</div>');
+  const row = (e) => '<tr><td style="padding:6px 8px;border-bottom:1px solid #eef2f7;color:#4f46e5;font-size:12px;white-space:nowrap"><b>' + fd_(e.d) + '</b></td><td style="padding:6px 8px;border-bottom:1px solid #eef2f7">' + h_(e.t) + '</td></tr>';
+  const html = '<tr><td style="padding:6px 26px 0"><p style="margin:0 0 6px;padding:12px 14px;background:#f8fafc;border-left:4px solid ' + H0.accent + ';border-radius:6px;font-size:14px;line-height:1.6">' + H0.hook + '</p></td></tr>'
     + '<tr><td style="padding:6px 20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>' + tiles + '</tr></table></td></tr>'
     + targetBlock_(S, r)
     + '<tr><td style="padding:12px 26px 4px">'
-    + (r.held.length ? '<div style="font-size:15px;font-weight:800;margin:6px 0 8px">Events this year <span style="color:#64748b;font-weight:600">(' + n + ')</span></div><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">' + r.held.map((e) => row(e, '#4f46e5', true)).join('') + '</table>' : '')
-    + '</td></tr>'
-    + (attach ? '<tr><td style="padding:14px 26px 0;font-size:13px;color:#334155"><b>Attached:</b> the detailed ' + h_(club) + ' activity report for ' + AYL + ' (PDF).</td></tr>' : '')
-    + '<tr><td style="padding:16px 26px 8px;font-size:13px;line-height:1.6;color:#334155"><p style="margin:0;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px"><b>Missing an event?</b> If any event conducted by ' + h_(club) + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.</p></td></tr>'
+    + (r.held.length ? '<div style="font-size:15px;font-weight:800;margin:6px 0 8px">Events this year <span style="color:#64748b;font-weight:600">(' + n + ')</span></div><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">' + r.held.map(row).join('') + '</table>' : '')
+    + '</td></tr>';
+  const text = [H0.hook.replace(/<[^>]+>/g, ''), '', 'Events so far: ' + n, 'Odd semester: ' + r.odd].concat(S.inEven ? ['Even semester: ' + r.even] : [])
+    .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + H0.cmp + ')', ''])
+    .concat(r.sems.map((sm) => (sm.k === 'odd' ? 'Odd semester (Jul – Nov)' : 'Even semester (Dec – Jun)') + ': events ' + sm.n + ' / ' + S.tg.events + ', weekend events ' + sm.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[sm.st] + ')')).concat([''])
+    .concat(r.held.length ? ['Events this year (' + n + ')'].concat(r.held.map((e) => fd_(e.d) + ': ' + e.t)).concat(['']) : []);
+  return { html, text, H: H0 };
+}
+const logoImgs_ = (logoSrc) => logoSrc.map((src, i) => '<img src="' + src.src + '" alt="" width="' + src.w + '" height="' + src.h + '" style="display:block;margin:0 auto ' + (i < logoSrc.length - 1 ? 4 : 0) + 'px;width:' + src.w + 'px;height:' + src.h + 'px">').join('');
+/** Standard email frame: gradient header (optional logo box), accent bar, body rows, sign-off and footer. */
+function frame_(o) {
+  const signoff = (props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF);
+  return '<div style="background:#eef2f7;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#0f172a">'
+    + '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border-collapse:separate">'
+    + '<tr><td bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#3730a3 55%,#0891b2 100%);padding:24px 26px"><table width="100%" cellpadding="0" cellspacing="0"><tr>'
+    + (o.logos ? '<td width="112" valign="middle"><div style="background:#ffffff;border-radius:14px;padding:8px;width:92px;text-align:center">' + o.logos + '</div></td>' : '')
+    + '<td valign="middle" style="padding-left:' + (o.logos ? 16 : 0) + 'px;color:#ffffff"><div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;font-weight:700">' + o.eyebrow + '</div>'
+    + '<div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:4px;color:#ffffff">' + o.title + '</div>'
+    + '<div style="font-size:12px;color:#c7d2fe;margin-top:4px">' + o.sub + '</div></td></tr></table></td></tr>'
+    + '<tr><td style="height:4px;background:' + (o.accent || '#4f46e5') + ';line-height:4px;font-size:0">&nbsp;</td></tr>'
+    + o.rows
     + '<tr><td style="padding:12px 26px 22px;font-size:14px;line-height:1.6">' + h_(signoff).replace(/\n/g, '<br>') + '</td></tr>'
     + '<tr><td style="background:#f8fafc;padding:14px 26px;font-size:11px;color:#94a3b8;text-align:center">Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Clubs, Associations &amp; Professional Bodies</td></tr>'
     + '</table></div>';
-  const lines = ['Dear ' + (name || 'Coordinator') + ',', '', 'Here is the event activity summary of ' + club + ' for the academic year ' + AYL + ' (1 July – ' + fd_(S.T) + '), based on the events recorded on Events @ RSET.', '',
-    hook.replace(/<[^>]+>/g, ''), '', 'Events so far: ' + n, 'Odd semester: ' + r.odd].concat(S.inEven ? ['Even semester: ' + r.even] : [])
-    .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + cmp + ')', '',
-      ...r.sems.map((sm) => (sm.k === 'odd' ? 'Odd semester (Jul – Nov)' : 'Even semester (Dec – Jun)') + ': events ' + sm.n + ' / ' + S.tg.events + ', weekend events ' + sm.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[sm.st] + ')'), '']);
-  if (r.held.length) lines.push('Events this year (' + n + ')', ...r.held.map((e) => fd_(e.d) + ': ' + e.t), '');
+}
+const para_ = (html) => '<tr><td style="padding:18px 26px 4px;font-size:14px;line-height:1.6">' + html + '</td></tr>';
+const missing_ = (what) => '<tr><td style="padding:16px 26px 8px;font-size:13px;line-height:1.6;color:#334155"><p style="margin:0;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px"><b>Missing an event?</b> If any event conducted by ' + what + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.</p></td></tr>';
+
+function build_(S, club, name, logoSrc, attach) {
+  const AYL = S.ayLabel, c = clubRows_(S, club), signoff = (props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF);
+  const html = frame_({ logos: logoImgs_(logoSrc), eyebrow: 'Activity snapshot · ' + AYL, title: h_(club), sub: '1 July – ' + fd_(S.T) + ' · Events @ RSET', accent: c.H.accent,
+    rows: para_('<p style="margin:0 0 12px">Dear ' + h_(name || 'Coordinator') + ',</p><p style="margin:0">Here is the event activity summary of <b>' + h_(club) + '</b> for the academic year <b>' + AYL + '</b>, based on the events recorded on Events @ RSET.</p>')
+      + c.html
+      + (attach ? '<tr><td style="padding:14px 26px 0;font-size:13px;color:#334155"><b>Attached:</b> the detailed ' + h_(club) + ' activity report for ' + AYL + ' (PDF).</td></tr>' : '')
+      + missing_(h_(club)) });
+  const lines = ['Dear ' + (name || 'Coordinator') + ',', '', 'Here is the event activity summary of ' + club + ' for the academic year ' + AYL + ' (1 July – ' + fd_(S.T) + '), based on the events recorded on Events @ RSET.', ''].concat(c.text);
   if (attach) lines.push('Attached: the detailed ' + club + ' activity report for ' + AYL + ' (PDF).', '');
   lines.push('Missing an event? If any event conducted by ' + club + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.', '', signoff);
-  return { subject, html, text: lines.join('\n') };
+  return { subject: c.H.subject, html, text: lines.join('\n') };
 }
-
+/** One email for a faculty coordinator covering all the organisations they coordinate. logosByClub: {club: [{src,w,h}]} */
+function buildCombined_(S, clubs, name, logosByClub, attach) {
+  const AYL = S.ayLabel, list = clubs.length === 2 ? clubs.join(' and ') : clubs.slice(0, -1).join(', ') + ' and ' + clubs[clubs.length - 1];
+  let rows = para_('<p style="margin:0 0 12px">Dear ' + h_(name || 'Coordinator') + ',</p><p style="margin:0">Here is the event activity summary of the ' + clubs.length + ' organisations you coordinate – <b>' + h_(list) + '</b> – for the academic year <b>' + AYL + '</b>, based on the events recorded on Events @ RSET.</p>');
+  const text = ['Dear ' + (name || 'Coordinator') + ',', '', 'Here is the event activity summary of the ' + clubs.length + ' organisations you coordinate (' + list + ') for ' + AYL + ', based on the events recorded on Events @ RSET.', ''];
+  clubs.forEach((club) => {
+    const c = clubRows_(S, club), lg = (logosByClub[club] || []).map((l) => '<img src="' + l.src + '" alt="" width="' + Math.round(l.w * 0.6) + '" height="' + Math.round(l.h * 0.6) + '" style="vertical-align:middle;margin-right:8px">').join('');
+    rows += '<tr><td style="padding:22px 26px 4px"><div style="border-top:2px solid #e2e8f0;padding-top:16px;font-size:19px;font-weight:800">' + lg + h_(club) + '</div></td></tr>' + c.html;
+    text.push('=== ' + club + ' ===', ...c.text);
+  });
+  if (attach) { rows += '<tr><td style="padding:14px 26px 0;font-size:13px;color:#334155"><b>Attached:</b> the detailed activity report of each organisation for ' + AYL + ' (PDF).</td></tr>'; text.push('Attached: the detailed activity report of each organisation (PDF).', ''); }
+  rows += missing_('these organisations');
+  const total = clubs.reduce((t, c) => t + S.per[c].n, 0);
+  return { subject: 'Your organisations’ ' + AYL + ' activity snapshot: ' + list + ' (' + total + ' events)', html: frame_({ eyebrow: 'Activity snapshot · ' + AYL, title: 'Your ' + clubs.length + ' organisations', sub: '1 July – ' + fd_(S.T) + ' · Events @ RSET', rows }), text: text.concat(['Missing an event? Please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.', '', props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF]).join('\n') };
+}
 function targetBlock_(S, r) {
   const t = S.tg;
   const bar = (n, target, st) => '<table width="100%" cellpadding="0" cellspacing="0" style="background:#e2e8f0;border-radius:99px"><tr><td style="height:8px;font-size:1px;line-height:8px;border-radius:99px;background:' + ST_COL_[st] + ';width:' + Math.max(1, Math.min(100, Math.round(n / target * 100))) + '%">&nbsp;</td><td style="font-size:1px">&nbsp;</td></tr></table>';
@@ -267,7 +297,7 @@ function api_state() {
     attach: attach_(),
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
-    show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(),
+    show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(), combine: combine_(), rem: remState_(), appreciate: appreciate_(),
     customClubs: readClubs_(), types: TYPES,
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
@@ -348,11 +378,12 @@ function api_setShow(fac) {
 }
 
 function attach_() { return props_().getProperty('ATTACH') !== '0'; }
-function api_saveSettings(skip, signoff, attach) {
+function api_saveSettings(skip, signoff, attach, combine) {
   guard_();
   if (Array.isArray(skip)) props_().setProperty('SKIP', JSON.stringify(skip));
   if (typeof signoff === 'string' && signoff.trim()) props_().setProperty('SIGNOFF', signoff.trim().slice(0, 600));
   if (typeof attach === 'boolean') props_().setProperty('ATTACH', attach ? '1' : '0');
+  if (typeof combine === 'boolean') props_().setProperty('COMBINE', combine ? '1' : '0');
   return true;
 }
 
@@ -374,13 +405,36 @@ function api_preview(club, name) {
 
 function greetName_(item) { return item.role === 'Club' ? item.club + ' Team' : (item.name || 'Coordinator'); }
 function sendOne_(S, item, to, me) {
-  const L = logoBlobs_(item.club), attach = attach_();
-  const m = build_(S, item.club, greetName_(item), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })), attach);
-  const inline = {}; L.forEach((l) => { inline[l.key] = l.blob; });
-  const opts = { to: to, subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline, name: props_().getProperty('SENDER_NAME') || SENDER_NAME };
-  if (attach) opts.attachments = [reportPdf_(S, item.club)];
+  const clubs = (item.clubs && item.clubs.length ? item.clubs : [item.club]).filter((c) => S.per[c]), attach = attach_();
+  if (!clubs.length) throw new Error('Unknown organisation');
+  const opts = { to: to, name: props_().getProperty('SENDER_NAME') || SENDER_NAME }, inline = {};
+  let m;
+  if (clubs.length === 1) {
+    const L = logoBlobs_(clubs[0]);
+    m = build_(S, clubs[0], greetName_(Object.assign({}, item, { club: clubs[0] })), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })), attach);
+    L.forEach((l) => { inline[l.key] = l.blob; });
+  } else {
+    const byClub = {};
+    clubs.forEach((c, ci) => { byClub[c] = LOGOS[c] ? logoBlobs_(c).map((l, i) => { const key = 'l' + ci + '_' + i; inline[key] = l.blob; return { src: 'cid:' + key, w: l.w, h: l.h }; }) : []; });
+    m = buildCombined_(S, clubs, item.name, byClub, attach);
+  }
+  Object.assign(opts, { subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline });
+  if (attach) opts.attachments = clubs.map((c) => reportPdf_(S, c));
   MailApp.sendEmail(opts);
   return m.subject;
+}
+/** One faculty email per coordinator (all their organisations) when "combine" is on. */
+function combine_() { return props_().getProperty('COMBINE') !== '0'; }
+function groupItems_(items, combine) {
+  if (!combine) return items.map((it) => Object.assign({}, it, { clubs: [it.club] }));
+  const out = [], fac = {};
+  items.forEach((it) => {
+    if (it.role !== 'Faculty') { out.push(Object.assign({}, it, { clubs: [it.club] })); return; }
+    const k = it.email.toLowerCase();
+    if (!fac[k]) { fac[k] = Object.assign({}, it, { clubs: [] }); out.push(fac[k]); }
+    if (fac[k].clubs.indexOf(it.club) < 0) fac[k].clubs.push(it.club);
+  });
+  return out;
 }
 
 // ---------------- PDF report (Google's HTML-to-PDF; simple table layout so it converts cleanly) ----------------
@@ -493,16 +547,16 @@ function api_sendBatch(items, runId) {
     const cache = CacheService.getScriptCache();
     const out = [], logRows = [];
     items.forEach((it) => {
-      const key = 'sent:' + runId + ':' + it.club + ':' + it.email;
-      if (cache.get(key)) { out.push({ email: it.email, club: it.club, ok: true, skipped: true }); return; }
+      const key = 'sent:' + runId + ':' + (it.clubs || [it.club]).join('+') + ':' + it.email;
+      if (cache.get(key)) { out.push({ email: it.email, club: (it.clubs || [it.club]).join(', '), ok: true, skipped: true }); return; }
       try {
         const subj = sendOne_(S, it, it.email, me);
         cache.put(key, '1', 21600);
-        out.push({ email: it.email, club: it.club, ok: true });
-        logRows.push([new Date(), me, it.club, it.role, it.name, it.email, subj, 'SENT']);
+        out.push({ email: it.email, club: (it.clubs || [it.club]).join(', '), ok: true });
+        logRows.push([new Date(), me, (it.clubs || [it.club]).join(', '), it.role, it.name, it.email, subj, 'SENT']);
       } catch (e) {
-        out.push({ email: it.email, club: it.club, ok: false, error: String(e.message || e) });
-        logRows.push([new Date(), me, it.club, it.role, it.name, it.email, '', 'FAILED: ' + (e.message || e)]);
+        out.push({ email: it.email, club: (it.clubs || [it.club]).join(', '), ok: false, error: String(e.message || e) });
+        logRows.push([new Date(), me, (it.clubs || [it.club]).join(', '), it.role, it.name, it.email, '', 'FAILED: ' + (e.message || e)]);
       }
     });
     if (logRows.length) log_(logRows);
@@ -548,13 +602,15 @@ function api_setAuto(on, hour, roles) {
 }
 function autoRecipients_() {
   const roles = rolesSetting_(), skip = new Set(skipSetting_()), clubs = new Set(data_().clubs);
-  return readCoordinators_().filter((c) => roles.indexOf(c.role) >= 0 && !skip.has(c.club) && clubs.has(c.club))
+  const items = readCoordinators_().filter((c) => roles.indexOf(c.role) >= 0 && !skip.has(c.club) && clubs.has(c.club))
     .sort((a, b) => (a.club + a.email < b.club + b.email ? -1 : 1));
+  return groupItems_(items, combine_());
 }
 /** Runs on the 1st of each month (time-driven trigger). */
 function monthlySend() {
   const T = today_();
-  if (T.slice(5, 7) === '07') { props_().setProperty('AUTO_LAST', JSON.stringify({ at: fd_(T), sent: 0, failed: 0, note: 'Skipped – new academic year starts in July' })); return; }
+  let ap = 0; try { ap = sendAppreciations_(T); } catch (e) { console.error(e); }
+  if (T.slice(5, 7) === '07') { props_().setProperty('AUTO_LAST', JSON.stringify({ at: fd_(T), sent: 0, failed: 0, note: 'Skipped – new academic year starts in July' + (ap ? ' (' + ap + ' appreciation emails sent)' : '') })); return; }
   CacheService.getScriptCache().remove('data');
   props_().setProperty('AUTO_RUN', JSON.stringify({ day: T, done: 0, sent: 0, failed: [] }));
   monthlyContinue();
@@ -566,8 +622,8 @@ function monthlyContinue() {
   const list = autoRecipients_(), S = stats_(), t0 = Date.now(), logRows = [];
   while (run.done < list.length && Date.now() - t0 < 4.5 * 60 * 1000) {
     const it = list[run.done++];
-    try { const subj = sendOne_(S, it, it.email, 'automatic'); run.sent++; logRows.push([new Date(), 'Automatic (monthly)', it.club, it.role, it.name, it.email, subj, 'SENT']); }
-    catch (e) { run.failed.push(it.club + ' → ' + it.email + ': ' + (e.message || e)); logRows.push([new Date(), 'Automatic (monthly)', it.club, it.role, it.name, it.email, '', 'FAILED: ' + (e.message || e)]); }
+    try { const subj = sendOne_(S, it, it.email, 'automatic'); run.sent++; logRows.push([new Date(), 'Automatic (monthly)', it.clubs.join(', '), it.role, it.name, it.email, subj, 'SENT']); }
+    catch (e) { run.failed.push(it.clubs.join(', ') + ' → ' + it.email + ': ' + (e.message || e)); logRows.push([new Date(), 'Automatic (monthly)', it.clubs.join(', '), it.role, it.name, it.email, '', 'FAILED: ' + (e.message || e)]); }
   }
   if (logRows.length) log_(logRows);
   if (run.done < list.length) {
@@ -636,4 +692,93 @@ function sendManagement_(to) {
   MailApp.sendEmail({ to: to.join(','), subject: 'Club activity summary – ' + fd_(S.T) + ' (' + S.ayLabel + ')', body: 'Monthly club activity summary. The consolidated report is attached as a PDF.', htmlBody: html, attachments: [pdf], name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
   log_([[new Date(), 'Management summary', '—', 'Management', '', to.join(', '), 'Club activity summary', 'SENT']]);
   return to.length;
+}
+
+
+// ---------------- target reminders (15th of chosen months) + appreciation (semester end) ----------------
+function appreciate_() { return props_().getProperty('APPRECIATE') !== '0'; }
+function remState_() {
+  const p = props_();
+  return { on: ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'reminderRun'), months: p.getProperty('REM_MONTHS') ? JSON.parse(p.getProperty('REM_MONTHS')) : [10, 3], last: p.getProperty('REM_LAST') || '' };
+}
+function api_setReminders(on, months, appreciate) {
+  const me = guard_();
+  if (typeof appreciate === 'boolean') props_().setProperty('APPRECIATE', appreciate ? '1' : '0');
+  months = (months || []).map(Number).filter((m) => m >= 1 && m <= 12 && m !== 7 && m !== 12);
+  props_().setProperty('REM_MONTHS', JSON.stringify(months));
+  const want = !!on && months.length > 0, has = remState_().on;
+  if (want !== has) {
+    if (me !== owner_()) throw new Error('Only ' + owner_() + ' can switch reminders on or off, so that they are sent from that account.');
+    ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'reminderRun').forEach((t) => ScriptApp.deleteTrigger(t));
+    if (want) ScriptApp.newTrigger('reminderRun').timeBased().onMonthDay(15).atHour(+(props_().getProperty('AUTO_HOUR') || 9)).nearMinute(0).inTimezone('Asia/Kolkata').create();
+  }
+  return remState_();
+}
+/** Group the chosen recipients of the given organisations by email address. */
+function recipientsFor_(clubs) {
+  const roles = rolesSetting_(), set = new Set(clubs), by = {};
+  readCoordinators_().filter((c) => set.has(c.club) && roles.indexOf(c.role) >= 0).forEach((c) => {
+    const k = c.email.toLowerCase(); if (!by[k]) by[k] = { email: c.email, role: c.role, name: c.name, clubs: [] };
+    if (by[k].clubs.indexOf(c.club) < 0) by[k].clubs.push(c.club);
+  });
+  return Object.keys(by).map((k) => by[k]);
+}
+function greetList_(r) { return r.role === 'Club' ? (r.clubs.length === 1 ? r.clubs[0] + ' Team' : 'Team') : (r.name || 'Coordinator'); }
+function sendReminder_(S, r, to) {
+  const t = S.tg, sem = S.semName, end = S.inEven ? fd_((S.AY + 1) + '-06-30') : fd_(S.AY + '-11-30');
+  const rowsHtml = r.clubs.map((c) => { const sm = S.per[c].sem; const ne = Math.max(0, t.events - sm.n), nw = Math.max(0, t.weekend - sm.wk);
+    return '<tr><td style="padding:10px 12px;border-bottom:1px solid #eef2f7"><b>' + h_(c) + '</b><div style="font-size:12px;color:#64748b">' + sm.n + ' of ' + t.events + ' events · ' + sm.wk + ' of ' + t.weekend + ' weekend events</div></td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;text-align:right;font-size:13px;color:#b45309;font-weight:700;white-space:nowrap">' + (ne ? ne + ' more event' + (ne === 1 ? '' : 's') : 'Events done') + (nw ? '<br>' + nw + ' more on weekends' : '') + '</td></tr>'; }).join('');
+  const html = frame_({ eyebrow: 'Target reminder · ' + sem, title: r.clubs.length === 1 ? h_(r.clubs[0]) : 'Your organisations', sub: 'Semester ends ' + end + ' · Events @ RSET', accent: '#d97706',
+    rows: para_('<p style="margin:0 0 12px">Dear ' + h_(greetList_(r)) + ',</p><p style="margin:0">A friendly reminder: the semester target is <b>' + t.events + ' events</b>, including <b>' + t.weekend + ' on Saturdays or Sundays</b>. Here is where things stand on ' + fd_(S.T) + ' – there is still time to reach it before ' + end + '.</p>')
+      + '<tr><td style="padding:10px 26px"><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:12px;border-collapse:separate;font-size:14px">' + rowsHtml + '</table></td></tr>'
+      + missing_(r.clubs.length === 1 ? h_(r.clubs[0]) : 'your organisations') });
+  const text = ['Dear ' + greetList_(r) + ',', '', 'Reminder: the semester target is ' + t.events + ' events, including ' + t.weekend + ' on weekends. Status on ' + fd_(S.T) + ' (semester ends ' + end + '):', '']
+    .concat(r.clubs.map((c) => { const sm = S.per[c].sem; return c + ': ' + sm.n + '/' + t.events + ' events, ' + sm.wk + '/' + t.weekend + ' weekend events'; }));
+  MailApp.sendEmail({ to: to, subject: 'Target reminder – ' + (r.clubs.length === 1 ? r.clubs[0] : r.clubs.length + ' organisations') + ': ' + sem, body: text.join('\n'), htmlBody: html, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
+}
+/** Runs on the 15th (time-driven trigger); sends only in the chosen months, to organisations behind target. */
+function reminderRun() {
+  const T = today_(), st = remState_();
+  if (st.months.indexOf(+T.slice(5, 7)) < 0) return;
+  const S = stats_(), skip = new Set(skipSetting_());
+  const behind = Object.keys(S.per).filter((c) => !skip.has(c) && (S.per[c].sem.st === 'behind' || S.per[c].sem.wst === 'behind'));
+  let n = 0; const rows = [];
+  recipientsFor_(behind).forEach((r) => { try { sendReminder_(S, r, r.email); n++; rows.push([new Date(), 'Automatic (reminder)', r.clubs.join(', '), r.role, r.name, r.email, 'Target reminder', 'SENT']); } catch (e) { rows.push([new Date(), 'Automatic (reminder)', r.clubs.join(', '), r.role, r.name, r.email, '', 'FAILED: ' + (e.message || e)]); } });
+  if (rows.length) log_(rows);
+  props_().setProperty('REM_LAST', fd_(T) + ' – ' + n + ' reminders to ' + behind.length + ' organisations');
+}
+function api_sendReminderTest(club) { const me = guard_(); sendReminder_(stats_(), { role: 'Faculty', name: 'Coordinator', clubs: [club] }, me); return me; }
+
+/** Organisations that met both targets in a semester that has just ended (run on 1 Dec and 1 Jul). */
+function semesterWinners_(T) {
+  const m = +T.slice(5, 7), y = +T.slice(0, 4);
+  let a, b, label;
+  if (m === 12) { a = y + '-07-01'; b = y + '-11-30'; label = 'Odd semester ' + y + '-' + String(y + 1).slice(2); }
+  else if (m === 7) { a = (y - 1) + '-12-01'; b = y + '-06-30'; label = 'Even semester ' + (y - 1) + '-' + String(y).slice(2); }
+  else return null;
+  const D = data_(), tg = targets_(), per = {};
+  D.events.forEach((e) => { if (e.d < a || e.d > b) return; const w = isWeekend_(e); e.c.forEach((c) => { const p = per[c] = per[c] || { n: 0, wk: 0 }; p.n++; if (w) p.wk++; }); });
+  return { label, winners: Object.keys(per).filter((c) => per[c].n >= tg.events && per[c].wk >= tg.weekend).map((c) => ({ club: c, n: per[c].n, wk: per[c].wk })) };
+}
+function sendAppreciation_(r, res, to) {
+  const tg = targets_(), mine = res.winners.filter((w) => r.clubs.indexOf(w.club) >= 0);
+  const list = mine.map((w) => '<tr><td style="padding:10px 12px;border-bottom:1px solid #eef2f7"><b>' + h_(w.club) + '</b></td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;text-align:right;font-size:13px"><b style="color:#059669">' + w.n + '</b> events · <b style="color:#059669">' + w.wk + '</b> on weekends</td></tr>').join('');
+  const html = frame_({ eyebrow: 'Target achieved · ' + res.label, title: mine.length === 1 ? h_(mine[0].club) : 'Your organisations', sub: 'Congratulations from the Office of Student Affairs', accent: '#059669',
+    rows: para_('<p style="margin:0 0 12px">Dear ' + h_(greetList_(r)) + ',</p><p style="margin:0">Congratulations! ' + (mine.length === 1 ? h_(mine[0].club) + ' has' : 'Your organisations have') + ' achieved the semester target for the <b>' + res.label + '</b> – at least <b>' + tg.events + ' events</b>, including <b>' + tg.weekend + ' on weekends</b>. Thank you to the coordinators and students who made it happen.</p>')
+      + '<tr><td style="padding:10px 26px 4px"><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;border-collapse:separate;font-size:14px">' + list + '</table></td></tr>'
+      + para_('Your organisation now carries a <b>Target achieved</b> badge on the RSET Event Analytics dashboard. Keep up the great work in the coming semester!') });
+  MailApp.sendEmail({ to: to, subject: 'Congratulations – target achieved: ' + mine.map((w) => w.club).join(', ') + ' (' + res.label + ')', body: 'Congratulations! ' + mine.map((w) => w.club + ': ' + w.n + ' events, ' + w.wk + ' on weekends').join('; ') + '. Target achieved for the ' + res.label + '.', htmlBody: html, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
+}
+function sendAppreciations_(T) {
+  if (!appreciate_()) return 0;
+  const res = semesterWinners_(T); if (!res || !res.winners.length) return 0;
+  let n = 0; const rows = [];
+  recipientsFor_(res.winners.map((w) => w.club)).forEach((r) => { try { sendAppreciation_(r, res, r.email); n++; rows.push([new Date(), 'Automatic (appreciation)', r.clubs.join(', '), r.role, r.name, r.email, 'Target achieved', 'SENT']); } catch (e) { rows.push([new Date(), 'Automatic (appreciation)', r.clubs.join(', '), r.role, r.name, r.email, '', 'FAILED: ' + (e.message || e)]); } });
+  if (rows.length) log_(rows);
+  return n;
+}
+function api_sendAppreciationTest(club) {
+  const me = guard_(), S = stats_(), sm = S.per[club].sems[0];
+  sendAppreciation_({ role: 'Faculty', name: 'Coordinator', clubs: [club] }, { label: 'Odd semester ' + S.ayLabel + ' (test)', winners: [{ club, n: sm.n, wk: sm.wk }] }, me);
+  return me;
 }
