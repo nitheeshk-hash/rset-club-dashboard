@@ -113,8 +113,32 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     <div id="pvbox" style="display:none;margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="pv-sub"></b><button id="pv-close">Close preview</button></div><iframe id="pvf" title="Email preview"></iframe></div>
   </section>
 
+  <section class="card">
+    <h2>3 · Clubs on the dashboard</h2>
+    <p class="hint">Add a new club or body, or hide one that has closed. Changes appear on the public dashboard at its next morning update (6 AM). Events already on Events @ RSET are counted automatically.</p>
+    <div class="grid2">
+      <div>
+        <label class="small muted">Club / body name (as it should appear on the dashboard)</label>
+        <input type="text" id="nc-name" maxlength="80" placeholder="e.g. Robotics Club">
+        <label class="small muted" style="display:block;margin-top:8px">Type</label>
+        <select id="nc-type"></select>
+        <label class="small muted" style="display:block;margin-top:8px">Organiser name(s) used on Events @ RSET – separate with commas</label>
+        <input type="text" id="nc-alias" placeholder="e.g. Robotics Club RSET, RoboClub">
+        <p class="small muted" style="margin:6px 0 0">Events are counted for this club when the organiser on Events @ RSET contains one of these names (or the club name itself). Use the exact name the club uses – a general word like “Robotics” would also match other organisers.</p>
+        <div class="row" style="margin-top:10px"><button class="pri" id="nc-add">Add club</button></div>
+      </div>
+      <div>
+        <label class="small muted">Hide an existing club from the dashboard</label>
+        <div class="row" style="margin-top:4px"><select id="hc-club" style="flex:1;min-width:180px"></select><button class="danger" id="hc-hide">Hide</button></div>
+        <p class="small muted" style="margin:6px 0 12px">Hidden clubs disappear from the dashboard, reports and emails. You can undo this below.</p>
+        <b class="small">Added or hidden from this page</b>
+        <div class="tw" style="margin-top:6px;max-height:220px"><table><thead><tr><th>Club / body</th><th>Change</th><th></th></tr></thead><tbody id="cc-list"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
   <section class="card" id="access" style="display:none">
-    <h2>3 · Who can use this page</h2>
+    <h2>4 · Who can use this page</h2>
     <p class="hint">RSET Google accounts allowed to open this page and send emails (one per line). Only the account that owns the mailer can change this.</p>
     <textarea id="allowed"></textarea>
     <div class="row" style="margin-top:8px"><button id="save-allowed">Save access list</button></div>
@@ -168,6 +192,9 @@ async function load() {
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';
   if (ST.me === ST.owner) { $('access').style.display = ''; $('allowed').value = ST.allowed.join('\n'); }
   $('sh-fac').checked = ST.show.fac;
+  $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
+  $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
+  renderCustom();
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
   renderCoord(); renderClubs();
 }
@@ -310,6 +337,26 @@ $('send').addEventListener('click', async () => {
   $('prog-err').textContent = fails.map((f) => `${f.club} → ${f.email}: ${f.error}`).join('\n');
   $('send').disabled = false;
   try { const s = await run('api_state'); ST.quota = s.quota; ST.lastRun = s.lastRun; $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`; $('last').textContent = `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}`; } catch (e) {}
+});
+function renderCustom() {
+  const L = ST.customClubs || [];
+  $('cc-list').replaceChildren(...(L.length ? L.map((c) => {
+    const tr = el('tr'); const b = el('button', null, 'Undo'); b.style.padding = '4px 10px';
+    b.addEventListener('click', async () => { if (!confirm(`Undo "${c.action === 'Add' ? 'add' : 'hide'}" for ${c.name}?`)) return; try { ST.customClubs = await run('api_removeClubEntry', c.name, c.action); renderCustom(); toast('Done – the dashboard updates at 6 AM.'); } catch (e) { toast(e.message, 6000); } });
+    const td = el('td'); td.append(b);
+    tr.append(el('td', null, c.name), el('td', 'small', c.action === 'Add' ? `Added · ${c.type}${c.aliases ? ' · matches: ' + c.aliases : ''}` : 'Hidden'), td); return tr;
+  }) : [(() => { const tr = el('tr'); const td = el('td', 'small muted', 'Nothing added or hidden yet.'); td.colSpan = 3; tr.append(td); return tr; })()]));
+}
+$('nc-add').addEventListener('click', async () => {
+  const name = $('nc-name').value.trim(); if (!name) { toast('Enter the club name.'); return; }
+  $('nc-add').disabled = true;
+  try { ST.customClubs = await run('api_addClub', name, $('nc-type').value, $('nc-alias').value); $('nc-name').value = ''; $('nc-alias').value = ''; renderCustom(); toast(name + ' added – it appears on the dashboard after the 6 AM update.', 6000); }
+  catch (e) { toast(e.message, 6000); }
+  $('nc-add').disabled = false;
+});
+$('hc-hide').addEventListener('click', async () => {
+  const c = $('hc-club').value; if (!c || !confirm(`Hide ${c} from the dashboard, reports and emails?`)) return;
+  try { ST.customClubs = await run('api_hideClub', c); renderCustom(); toast(c + ' will be hidden after the 6 AM update.', 6000); } catch (e) { toast(e.message, 6000); }
 });
 $('save-allowed').addEventListener('click', async () => {
   try { ST.allowed = await run('api_setAllowed', $('allowed').value.split(/[\s,;]+/).filter(Boolean)); $('allowed').value = ST.allowed.join('\n'); toast('Access list saved.'); }

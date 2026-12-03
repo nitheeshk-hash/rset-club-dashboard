@@ -8,6 +8,9 @@ from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'names_source.txt')
 OUT = os.path.join(HERE, 'docs', 'coordinators.json')
+EXTRA = os.path.join(HERE, 'extra_clubs.json')
+TYPES = {'Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations'}
+TOO_GENERIC = {'club', 'clubs', 'rset', 'forum', 'society', 'association', 'cell', 'chapter', 'ieee', 'student', 'students', 'team', 'department', 'dept', 'the', 'and'}
 
 def main():
     url = open(SRC).read().strip() if os.path.exists(SRC) else ''
@@ -17,9 +20,27 @@ def main():
         raw = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'rset-dashboard'}), timeout=30).read().decode('utf-8-sig')
     except Exception as e:
         print('names: fetch failed –', e); return
-    clubs = set(json.load(open(os.path.join(HERE, 'docs', 'data.json')))['clubs'])
+    rows = list(csv.DictReader(io.StringIO(raw)))
+    # clubs added / hidden in the Club Mailer
+    add, hide = [], []
+    for row in rows:
+        role, club = (row.get('Role') or '').strip(), (row.get('Club') or '').strip()[:80]
+        if not club or any(ch in club for ch in '<>"'):
+            continue
+        if role == 'Hide':
+            hide.append(club)
+        elif role == 'Body' and (row.get('Type') or '').strip() in TYPES:
+            aliases = [a.strip()[:80] for a in (row.get('Organiser names') or '').split(';')]
+            aliases = [a for a in aliases if len(a) >= 3 and a.lower() not in TOO_GENERIC and not any(ch in a for ch in '<>"')]
+            add.append({'name': club, 'category': row['Type'].strip(), 'aliases': aliases})
+    extra = {'add': add, 'hide': sorted(set(hide))}
+    old_extra = json.load(open(EXTRA)) if os.path.exists(EXTRA) else None
+    if old_extra != extra:
+        json.dump(extra, open(EXTRA, 'w'), indent=1, ensure_ascii=False)
+        print('names: club list changes –', len(add), 'added,', len(extra['hide']), 'hidden')
+    clubs = (set(json.load(open(os.path.join(HERE, 'docs', 'data.json')))['clubs']) | {c['name'] for c in add}) - set(hide)
     out = {}
-    for row in csv.DictReader(io.StringIO(raw)):
+    for row in rows:
         club, role, name = (row.get('Club') or '').strip(), (row.get('Role') or '').strip(), (row.get('Name') or '').strip()
         if club not in clubs or not name or '@' in name:
             continue

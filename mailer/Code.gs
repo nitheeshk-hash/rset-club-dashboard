@@ -9,6 +9,7 @@ const SITE = 'https://nitheeshk-hash.github.io/rset-club-dashboard/';
 const DATA_URL = SITE + 'data.json';
 const DEFAULT_ALLOWED = ['nitheeshk@rajagiritech.edu.in'];
 const DEFAULT_SKIP = ['Media Club', 'RSET Choir', 'Arts Club'];
+const TYPES = ['Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations'];
 const DEFAULT_SIGNOFF = 'Regards,\nDean – Student Affairs\nRajagiri School of Engineering & Technology (Autonomous), Kochi';
 const LOGOS = {
   'Hack Club': ['hack-club'], 'Literary Forum': ['literary-forum'], 'Mathematics Club': ['mathematics-club'], 'NDLI Club': ['ndli-club'],
@@ -60,6 +61,11 @@ function sheet_() {
     c = ss.getSheets()[0]; c.setName('Coordinators');
     c.getRange(1, 1, 1, 5).setValues([['Club', 'Role', 'Name', 'Email', 'Updated']]).setFontWeight('bold');
     c.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName('Clubs')) {
+    const cl = ss.insertSheet('Clubs');
+    cl.getRange(1, 1, 1, 6).setValues([['Name', 'Action', 'Type', 'Organiser names on Events @ RSET', 'By', 'Date']]).setFontWeight('bold');
+    cl.setFrozenRows(1);
   }
   if (!ss.getSheetByName('Public names')) {
     const pn = ss.insertSheet('Public names');
@@ -213,6 +219,7 @@ function api_state() {
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
     show: showFlags_(),
+    customClubs: readClubs_(), types: TYPES,
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
   };
@@ -235,14 +242,54 @@ function showFlags_() {
   const p = props_();
   return { fac: p.getProperty('SHOW_FAC') !== '0' };
 }
+function readClubs_() {
+  const sh = sheet_().getSheetByName('Clubs'); const n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, 6).getValues().filter((r) => r[0]).map((r) => ({ name: String(r[0]).trim(), action: /hide/i.test(r[1]) ? 'Hide' : 'Add', type: String(r[2] || ''), aliases: String(r[3] || ''), by: String(r[4] || ''), date: r[5] ? Utilities.formatDate(new Date(r[5]), 'Asia/Kolkata', 'dd MMM yyyy') : '' }));
+}
 function writePublic_() {
   const f = showFlags_();
   const rows = readCoordinators_().filter((c) => c.name && c.role === 'Faculty' && f.fac)
-    .map((c) => [c.club, c.role, c.name]);
+    .map((c) => [c.club, c.role, c.name, '', '']);
+  readClubs_().forEach((c) => rows.push(c.action === 'Hide' ? [c.name, 'Hide', '', '', ''] : [c.name, 'Body', '', c.type, c.aliases]));
   const sh = sheet_().getSheetByName('Public names');
-  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).clearContent();
-  if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
+  sh.getRange(1, 1, 1, 5).setValues([['Club', 'Role', 'Name', 'Type', 'Organiser names']]).setFontWeight('bold');
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(5, sh.getLastColumn())).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, 5).setValues(rows);
   return rows.length;
+}
+
+/** Add a new club/body to the dashboard (applied at the dashboard's next daily update). */
+function api_addClub(name, type, aliases) {
+  const me = guard_();
+  name = String(name || '').replace(/\s+/g, ' ').trim();
+  if (name.length < 2 || name.length > 80) throw new Error('Please enter the club name (2–80 characters).');
+  if (/[<>"]/.test(name)) throw new Error('The name cannot contain < > or ".');
+  if (TYPES.indexOf(type) < 0) throw new Error('Please choose the type of body.');
+  const list = String(aliases || '').split(/[;,\n]/).map((a) => a.replace(/\s+/g, ' ').trim()).filter((a) => a.length >= 3 && !/[<>"]/.test(a)).slice(0, 8);
+  const sh = sheet_().getSheetByName('Clubs');
+  const existing = readClubs_();
+  if (existing.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.action === 'Add')) throw new Error(name + ' is already in the list of added clubs.');
+  if (data_().clubs.some((c) => c.toLowerCase() === name.toLowerCase()) && !existing.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.action === 'Hide')) throw new Error(name + ' is already on the dashboard.');
+  sh.appendRow([name, 'Add', type, list.join('; '), me, new Date()]);
+  writePublic_();
+  return readClubs_();
+}
+/** Hide an existing club from the dashboard (its past events stay in the data but it is no longer listed). */
+function api_hideClub(name) {
+  const me = guard_();
+  if (!data_().clubs.some((c) => c === name)) throw new Error('Unknown club.');
+  sheet_().getSheetByName('Clubs').appendRow([name, 'Hide', '', '', me, new Date()]);
+  writePublic_();
+  return readClubs_();
+}
+/** Undo an added club or a hidden club. */
+function api_removeClubEntry(name, action) {
+  guard_();
+  const sh = sheet_().getSheetByName('Clubs'); const n = sh.getLastRow();
+  for (let r = n; r >= 2; r--) { const v = sh.getRange(r, 1, 1, 2).getValues()[0]; if (String(v[0]).trim() === name && (/hide/i.test(v[1]) ? 'Hide' : 'Add') === action) sh.deleteRow(r); }
+  writePublic_();
+  return readClubs_();
 }
 function api_setShow(fac) {
   guard_();

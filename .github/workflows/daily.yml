@@ -17,12 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Club list changes and coordinator names (from the Club Mailer's published names tab)
+        run: python3 names.py || true
       - name: Collect events from the RSET website
         run: python3 scrape.py   # last 45 days + upcoming only, to keep the load on the college site light
-      - name: Coordinator names (names only, from the published sheet tab)
-        run: |
-          cp data.json docs/data.json
-          python3 names.py || true
       - name: Publish new data to the website
         run: |
           cp data.json docs/data.json
@@ -30,5 +28,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data.json events.json
           if [ -f docs/coordinators.json ]; then git add docs/coordinators.json; fi
+          if [ -f extra_clubs.json ]; then git add extra_clubs.json; fi
           git diff --cached --quiet || git commit -m "Daily event refresh $(date -u +%Y-%m-%d)"
           git push

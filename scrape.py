@@ -103,6 +103,23 @@ def norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
 
 
+# Clubs added or hidden in the Club Mailer (names.py writes extra_clubs.json from the published names tab)
+_EXTRA = HERE / "extra_clubs.json"
+if _EXTRA.exists():
+    try:
+        _x = json.loads(_EXTRA.read_text())
+        for _c in _x.get("add", []):
+            _n = str(_c.get("name", "")).strip()[:80]
+            if len(_n) < 2:
+                continue
+            CLUBS[_n] = list(dict.fromkeys(CLUBS.get(_n, []) + [str(a).strip() for a in _c.get("aliases", []) if len(str(a).strip()) >= 3]))
+            if _c.get("category") in ("Clubs & Cells", "Professional Bodies", "Student Support Resources", "Branch Associations"):
+                CATEGORY[_n] = _c["category"]
+        for _h in _x.get("hide", []):
+            CLUBS.pop(_h, None)
+    except Exception as _e:
+        print("extra_clubs.json ignored:", _e)
+
 # Longest spellings first so "IEEE WIE" wins over "IEEE", "IIW India Cochin" over "IIW"
 _ALIASES = sorted(((norm(a), c) for c, al in CLUBS.items() for a in [c] + al),
                   key=lambda x: -len(x[0]))
