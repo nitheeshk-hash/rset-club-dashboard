@@ -100,24 +100,26 @@ function data_() {
   if (hit) return JSON.parse(hit);
   const txt = UrlFetchApp.fetch(DATA_URL + '?v=' + Date.now(), { muteHttpExceptions: false }).getContentText();
   const d = JSON.parse(txt);
-  const slim = { updated: d.updated, clubs: d.clubs, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs })) };
+  const slim = { updated: d.updated, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '' })) };
   try { cache.put('data', JSON.stringify(slim), 600); } catch (e) { /* too big for cache – fine */ }
   return slim;
 }
+let CATS_ = {};
 function today_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'); }
 function fd_(s) { const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return s.slice(8, 10) + ' ' + m[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
 function ayOf_(s) { const y = +s.slice(0, 4); return s.slice(5) >= '07-01' ? y : y - 1; }
 
 function stats_() {
-  const D = data_(), T = today_(), AY = ayOf_(T);
+  const D = data_(), T = today_(), AY = ayOf_(T); CATS_ = D.cats || {};
   const start = AY + '-07-01', oddEnd = AY + '-11-30', lyStart = (AY - 1) + '-07-01', lyCut = (+T.slice(0, 4) - 1) + T.slice(4);
   const per = {};
-  D.clubs.forEach((c) => { per[c] = { n: 0, odd: 0, even: 0, ly: 0, held: [], up: [] }; });
+  D.clubs.forEach((c) => { per[c] = { n: 0, odd: 0, even: 0, ly: 0, held: [], up: [], years: {} }; });
   D.events.forEach((e) => e.c.forEach((c) => {
     const r = per[c]; if (!r) return;
     if (e.d >= start && e.d <= T) { r.n++; if (e.d <= oddEnd) r.odd++; else r.even++; r.held.push(e); }
     else if (e.d > T && ayOf_(e.d) === AY) r.up.push(e);
     if (e.d >= lyStart && e.d <= lyCut) r.ly++;
+    const ay = ayOf_(e.d); r.years[ay] = (r.years[ay] || 0) + 1;
   }));
   const counts = D.clubs.map((c) => per[c].n).sort((a, b) => b - a);
   Object.keys(per).forEach((c) => {
@@ -131,7 +133,7 @@ function stats_() {
 function h_(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function escape_(s) { return h_(s); }
 
-function build_(S, club, name, logoSrc) {
+function build_(S, club, name, logoSrc, attach) {
   const r = S.per[club]; const n = r.n, p = r.ly, diff = n - p, AYL = S.ayLabel;
   let subject, hook, accent;
   if (n === 0) {
@@ -177,6 +179,7 @@ function build_(S, club, name, logoSrc) {
     + (r.held.length ? '<div style="font-size:15px;font-weight:800;margin:6px 0 8px">Events this year <span style="color:#64748b;font-weight:600">(' + n + ')</span></div><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">' + r.held.map((e) => row(e, '#4f46e5', true)).join('') + '</table>' : '')
     + (r.up.length ? '<div style="font-size:15px;font-weight:800;margin:18px 0 6px">Coming up</div><table width="100%" cellpadding="0" cellspacing="0" style="background:#ecfeff;border-radius:10px;font-size:13px">' + r.up.map((e) => row(e, '#0891b2', false)).join('') + '</table>' : '')
     + '</td></tr>'
+    + (attach ? '<tr><td style="padding:14px 26px 0;font-size:13px;color:#334155"><b>Attached:</b> the detailed ' + h_(club) + ' activity report for ' + AYL + ' (PDF).</td></tr>' : '')
     + '<tr><td style="padding:16px 26px 8px;font-size:13px;line-height:1.6;color:#334155"><p style="margin:0;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px"><b>Missing an event?</b> If any event conducted by ' + h_(club) + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.</p></td></tr>'
     + '<tr><td style="padding:12px 26px 22px;font-size:14px;line-height:1.6">' + h_(signoff).replace(/\n/g, '<br>') + '</td></tr>'
     + '<tr><td style="background:#f8fafc;padding:14px 26px;font-size:11px;color:#94a3b8;text-align:center">Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Clubs, Associations &amp; Professional Bodies</td></tr>'
@@ -186,6 +189,7 @@ function build_(S, club, name, logoSrc) {
     .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + cmp + ')', '']);
   if (r.held.length) lines.push('Events this year (' + n + ')', ...r.held.map((e) => fd_(e.d) + ': ' + e.t), '');
   if (r.up.length) lines.push('Coming up', ...r.up.map((e) => fd_(e.d) + ': ' + e.t), '');
+  if (attach) lines.push('Attached: the detailed ' + club + ' activity report for ' + AYL + ' (PDF).', '');
   lines.push('Missing an event? If any event conducted by ' + club + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.', '', signoff);
   return { subject, html, text: lines.join('\n') };
 }
@@ -195,7 +199,7 @@ function pngSize_(bytes) {
   return [(b(16) << 24) | (b(17) << 16) | (b(18) << 8) | b(19), (b(20) << 24) | (b(21) << 16) | (b(22) << 8) | b(23)];
 }
 function logoBlobs_(club) {
-  const files = LOGOS[club] || [null];
+  const files = club === '__RSET__' ? [null] : (LOGOS[club] || [null]);
   const cache = CacheService.getScriptCache();
   const maxH = files.length === 1 ? 60 : 34;
   return files.map((f, i) => {
@@ -205,7 +209,7 @@ function logoBlobs_(club) {
     if (b64) bytes = Utilities.base64Decode(b64);
     else { bytes = UrlFetchApp.fetch(url).getContent(); try { cache.put(key, Utilities.base64Encode(bytes), 21600); } catch (e) { } }
     const wh = pngSize_(bytes); const k = Math.min(92 / wh[0], maxH / wh[1]);
-    return { key: 'logo' + i, url, blob: Utilities.newBlob(bytes, 'image/png', 'logo' + i + '.png'), w: Math.max(1, Math.round(wh[0] * k)), h: Math.max(1, Math.round(wh[1] * k)) };
+    return { key: 'logo' + i, url, b64: Utilities.base64Encode(bytes), wh, blob: Utilities.newBlob(bytes, 'image/png', 'logo' + i + '.png'), w: Math.max(1, Math.round(wh[0] * k)), h: Math.max(1, Math.round(wh[1] * k)) };
   });
 }
 
@@ -219,6 +223,7 @@ function api_state() {
     coordinators: readCoordinators_(),
     skip: (p.getProperty('SKIP') ? JSON.parse(p.getProperty('SKIP')) : DEFAULT_SKIP).map(rn_),
     signoff: p.getProperty('SIGNOFF') || DEFAULT_SIGNOFF,
+    attach: attach_(),
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
     show: showFlags_(), auto: autoState_(),
@@ -300,10 +305,12 @@ function api_setShow(fac) {
   return writePublic_();
 }
 
-function api_saveSettings(skip, signoff) {
+function attach_() { return props_().getProperty('ATTACH') !== '0'; }
+function api_saveSettings(skip, signoff, attach) {
   guard_();
   if (Array.isArray(skip)) props_().setProperty('SKIP', JSON.stringify(skip));
   if (typeof signoff === 'string' && signoff.trim()) props_().setProperty('SIGNOFF', signoff.trim().slice(0, 600));
+  if (typeof attach === 'boolean') props_().setProperty('ATTACH', attach ? '1' : '0');
   return true;
 }
 
@@ -325,11 +332,63 @@ function api_preview(club, name) {
 
 function greetName_(item) { return item.role === 'Club' ? item.club + ' Team' : (item.name || 'Coordinator'); }
 function sendOne_(S, item, to, me) {
-  const L = logoBlobs_(item.club);
-  const m = build_(S, item.club, greetName_(item), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })));
+  const L = logoBlobs_(item.club), attach = attach_();
+  const m = build_(S, item.club, greetName_(item), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })), attach);
   const inline = {}; L.forEach((l) => { inline[l.key] = l.blob; });
-  MailApp.sendEmail({ to: to, subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
+  const opts = { to: to, subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline, name: props_().getProperty('SENDER_NAME') || SENDER_NAME };
+  if (attach) opts.attachments = [reportPdf_(S, item.club)];
+  MailApp.sendEmail(opts);
   return m.subject;
+}
+
+// ---------------- PDF report (Google's HTML-to-PDF; simple table layout so it converts cleanly) ----------------
+const PDF_CACHE = {};
+function reportPdf_(S, club) {
+  if (PDF_CACHE[club]) return PDF_CACHE[club];
+  const html = reportHtml_(S, club);
+  const pdf = Utilities.newBlob(html, 'text/html', 'report.html').getAs('application/pdf').setName('RSET-' + club.replace(/[^A-Za-z0-9]+/g, '-') + '-' + S.ayLabel + '-report.pdf');
+  PDF_CACHE[club] = pdf;
+  return pdf;
+}
+function api_previewPdf(club) {
+  guard_();
+  return Utilities.base64Encode(reportPdf_(stats_(), club).getBytes());
+}
+function reportHtml_(S, club) {
+  const r = S.per[club], evs = r.held.concat(r.up), AYL = S.ayLabel, mut = '#64748b', line = '#e2e8f0';
+  const img = (l, maxW, maxH) => { const k = Math.min(maxW / l.wh[0], maxH / l.wh[1]); return '<img src="data:image/png;base64,' + l.b64 + '" width="' + Math.round(l.wh[0] * k) + '" height="' + Math.round(l.wh[1] * k) + '">'; };
+  const rset = logoBlobs_('__RSET__')[0];
+  const logos = (LOGOS[club] ? logoBlobs_(club) : []).map((l, i, a) => img(l, 84, a.length > 1 ? 38 : 80)).join('<br>');
+  const fac = readCoordinators_().filter((c) => c.club === club && c.role === 'Faculty' && c.name).map((c) => c.name);
+  const diff = r.n - r.ly, cmp = diff === 0 ? 'same as last year' : diff > 0 ? diff + ' more than last year' : (-diff) + ' fewer than last year';
+  const kpi = (v, l, sub, col) => '<td width="25%" style="border:1px solid ' + line + ';background:#f8fafc;padding:8px 10px;vertical-align:top"><div style="font-size:7.5pt;color:' + mut + ';font-weight:bold;text-transform:uppercase;letter-spacing:.5px">' + l + '</div><div style="font-size:20pt;font-weight:bold;margin-top:2px">' + v + '</div><div style="font-size:7.5pt;color:' + (col || mut) + '">' + (sub || '&nbsp;') + '</div></td>';
+  const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+  const mc = months.map(() => ({ h: 0, s: 0 })); evs.forEach((e) => { mc[(+e.d.slice(5, 7) + 5) % 12][e.d <= S.T ? 'h' : 's']++; });
+  const mMax = Math.max(3, ...mc.map((m) => m.h + m.s));
+  const bar = (n, max, col) => n ? '<table cellpadding="0" cellspacing="0" width="' + Math.max(2, Math.round(n / max * 100)) + '%"><tr><td bgcolor="' + col + '" style="background:' + col + ';height:9px;font-size:1px">&nbsp;</td></tr></table>' : '';
+  const monthRows = mc.map((m, i) => '<tr><td width="34" style="font-size:8pt;color:' + mut + ';padding:2px 4px">' + months[i] + '</td><td style="padding:2px 0">' + bar(m.h + m.s, mMax, i < 5 ? '#4f46e5' : '#0ea5a4') + '</td><td width="30" style="font-size:8pt;font-weight:bold;padding:2px 4px;text-align:right">' + (m.h + m.s || '') + (m.s ? '*' : '') + '</td></tr>').join('');
+  const tally = (key) => { const t = {}; evs.forEach((e) => { const k = e[key] || 'Not stated'; t[k] = (t[k] || 0) + 1; }); return Object.keys(t).map((k) => [k, t[k]]).sort((a, b) => b[1] - a[1]); };
+  const small = (rows) => '<table width="100%" cellpadding="3" cellspacing="0" style="font-size:8.5pt">' + (rows.length ? rows.map(([k, v]) => '<tr><td style="border-bottom:1px solid ' + line + '">' + h_(k) + '</td><td style="border-bottom:1px solid ' + line + ';text-align:right;font-weight:bold">' + v + '</td></tr>').join('') : '<tr><td style="color:' + mut + '">No events</td></tr>') + '</table>';
+  const years = Object.keys(r.years).map(Number).sort();
+  const yMax = Math.max(1, ...years.map((y) => r.years[y]));
+  const yearRows = years.map((y) => '<tr><td width="48" style="font-size:8pt;color:' + mut + ';padding:2px 4px">' + y + '-' + String(y + 1).slice(2) + '</td><td style="padding:2px 0">' + bar(r.years[y], yMax, y === S.AY ? '#4f46e5' : '#c7d2fe') + '</td><td width="26" style="font-size:8pt;font-weight:bold;text-align:right;padding:2px 4px">' + r.years[y] + '</td></tr>').join('');
+  const sec = (t) => '<div style="font-size:11.5pt;font-weight:bold;margin:16px 0 6px;padding-left:7px;border-left:4px solid #4f46e5">' + t + '</div>';
+  const evRows = evs.map((e) => '<tr' + (e.d > S.T ? ' style="color:' + mut + '"' : '') + '><td style="border-bottom:1px solid ' + line + ';white-space:nowrap;color:' + (e.d > S.T ? mut : '#4f46e5') + ';font-weight:bold">' + fd_(e.d) + (e.e && e.e !== e.d ? '<br>– ' + fd_(e.e) : '') + '</td><td style="border-bottom:1px solid ' + line + '">' + h_(e.t) + (e.d > S.T ? ' <i>(scheduled)</i>' : '') + (e.c.length > 1 ? '<div style="font-size:7.5pt;color:' + mut + '">With ' + h_(e.c.filter((x) => x !== club).join(', ')) + '</div>' : '') + '</td><td style="border-bottom:1px solid ' + line + '">' + h_(e.y) + '</td><td style="border-bottom:1px solid ' + line + '">' + h_(e.l) + '</td></tr>').join('');
+  return '<html><head><meta charset="utf-8"><style>body{font-family:Arial,Helvetica,sans-serif;color:#0f172a;font-size:9.5pt;margin:0} table{border-collapse:collapse}</style></head><body>'
+    + '<table width="100%"><tr><td>' + img(rset, 150, 52) + '</td><td style="text-align:right;font-size:8pt;color:' + mut + ';line-height:1.5">Club activity report · Academic year <b>' + AYL + '</b><br>' + fd_(S.start) + ' – ' + fd_(S.T) + '<br>Source: Events @ RSET</td></tr></table>'
+    + '<div style="border-top:2px solid #7b1e24;margin:8px 0 14px;font-size:1px">&nbsp;</div>'
+    + '<table width="100%"><tr>' + (logos ? '<td width="100" style="border:1px solid ' + line + ';text-align:center;padding:6px">' + logos + '</td>' : '') + '<td style="padding-left:' + (logos ? 14 : 0) + 'px;vertical-align:middle">'
+    + '<div style="font-size:7.5pt;color:' + mut + ';letter-spacing:1px;text-transform:uppercase;font-weight:bold">' + h_(CATS_[club] || '') + '</div>'
+    + '<div style="font-size:22pt;font-weight:bold;margin:2px 0">' + h_(club) + '</div><div style="color:' + mut + '">Event activity report for the academic year ' + AYL + '</div>'
+    + (fac.length ? '<div style="margin-top:6px;font-size:8.5pt"><span style="color:' + mut + '">Faculty coordinators:</span> <b>' + h_(fac.join(', ')) + '</b></div>' : '') + '</td></tr></table>'
+    + '<table width="100%" cellspacing="6" style="border-collapse:separate;margin-top:10px"><tr>' + kpi(r.n, 'Events held so far', r.up.length ? r.up.length + ' more scheduled' : '') + kpi(r.odd, 'Odd semester', 'Jul – Nov') + kpi(r.even, 'Even semester', 'Dec – Jun') + kpi((diff > 0 ? '+' : '') + diff, 'Compared with last year', cmp + ' (to ' + fd_(S.lyCut) + ')', diff > 0 ? '#059669' : diff < 0 ? '#dc2626' : mut) + '</tr></table>'
+    + '<table width="100%"><tr><td width="50%" style="vertical-align:top;padding-right:10px">' + sec('Events by month') + '<table width="100%" cellpadding="0" cellspacing="0">' + monthRows + '</table>' + (r.up.length ? '<div style="font-size:7pt;color:' + mut + '">* includes scheduled events</div>' : '') + '</td>'
+    + '<td width="50%" style="vertical-align:top;padding-left:10px">' + sec('Year by year') + '<table width="100%" cellpadding="0" cellspacing="0">' + yearRows + '</table>' + sec('Event types') + small(tally('y')) + '</td></tr></table>'
+    + sec('Event level') + small(tally('l'))
+    + sec('Event list (' + evs.length + ')')
+    + (evs.length ? '<table width="100%" cellpadding="4" cellspacing="0" style="font-size:8.5pt"><tr style="background:#f1f5f9;color:' + mut + ';font-size:7.5pt;font-weight:bold"><td>DATE</td><td>EVENT</td><td>TYPE</td><td>LEVEL</td></tr>' + evRows + '</table>' : '<div style="color:' + mut + '">No events recorded so far this academic year.</div>')
+    + '<div style="margin-top:18px;border-top:1px solid ' + line + ';padding-top:6px;font-size:7.5pt;color:' + mut + '">Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Based on events recorded on Events @ RSET · Generated ' + fd_(S.T) + '</div>'
+    + '</body></html>';
 }
 
 function api_sendTest(club, name) {

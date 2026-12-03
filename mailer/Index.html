@@ -90,6 +90,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     <div class="row" style="margin-bottom:12px">
       <label class="chk"><input type="checkbox" id="r-fac" checked> Faculty coordinators</label>
       <label class="chk"><input type="checkbox" id="r-stu" checked> Club email IDs</label>
+      <label class="chk"><input type="checkbox" id="r-pdf" checked> Attach the club’s PDF report</label>
       <span class="muted small" id="quota"></span>
     </div>
     <div class="tw"><table><thead><tr><th style="width:36px"><input type="checkbox" id="all" checked title="Select all"></th><th>Club / body</th><th>Events so far</th><th>Will receive</th></tr></thead><tbody id="clubs"></tbody></table></div>
@@ -98,7 +99,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
       <div>
         <label class="small muted">Preview or test one club</label>
         <div class="row" style="margin-top:4px"><select id="pv-club" style="flex:1;min-width:180px"></select></div>
-        <div class="row" style="margin-top:8px"><button id="pv">Preview</button><button id="test">Send test to me</button></div>
+        <div class="row" style="margin-top:8px"><button id="pv">Preview</button><button id="pvpdf">Preview PDF</button><button id="test">Send test to me</button></div>
       </div>
     </div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
@@ -201,7 +202,7 @@ async function load() {
   $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`;
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';
   if (ST.me === ST.owner) { $('access').style.display = ''; $('allowed').value = ST.allowed.join('\n'); }
-  $('sh-fac').checked = ST.show.fac;
+  $('sh-fac').checked = ST.show.fac; $('r-pdf').checked = ST.attach !== false;
   renderAuto();
   $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
   $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
@@ -242,7 +243,7 @@ function renderClubs() {
   $('send').disabled = !R.length;
   $('send-hint').textContent = `Each coordinator gets their own email with their club’s events from ${ST.period.from} to ${ST.period.to}. Selected: ${R.length} emails to ${people} people across ${new Set(R.map((r) => r.club)).size} clubs.`;
 }
-let saveT; function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => run('api_saveSettings', ST.skip, $('signoff').value).catch((e) => toast('Could not save settings: ' + e.message)), 600); }
+let saveT; function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked).catch((e) => toast('Could not save settings: ' + e.message)), 600); }
 
 // ---------- upload ----------
 $('file').addEventListener('change', async (ev) => {
@@ -313,7 +314,7 @@ $('signoff').addEventListener('input', saveSettings);
 const nameFor = (club) => { const c = ST.coordinators.find((x) => x.club === club && x.role === 'Faculty'); return c ? c.name : club + ' Team'; };
 $('pv').addEventListener('click', async () => {
   $('pv').disabled = true;
-  try { await run('api_saveSettings', ST.skip, $('signoff').value); const p = await run('api_preview', $('pv-club').value, nameFor($('pv-club').value)); $('pv-sub').textContent = 'Subject: ' + p.subject; $('pvf').srcdoc = p.html; $('pvbox').style.display = ''; $('pvbox').scrollIntoView({ behavior: 'smooth' }); }
+  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); const p = await run('api_preview', $('pv-club').value, nameFor($('pv-club').value)); $('pv-sub').textContent = 'Subject: ' + p.subject; $('pvf').srcdoc = p.html; $('pvbox').style.display = ''; $('pvbox').scrollIntoView({ behavior: 'smooth' }); }
   catch (e) { toast('Preview failed: ' + e.message, 6000); }
   $('pv').disabled = false;
 });
@@ -321,10 +322,21 @@ $('pv').addEventListener('click', async () => {
   try { const n = await run('api_setShow', $('sh-fac').checked); toast(n + ' names will be shown on the dashboard after its next update.'); }
   catch (e) { toast('Could not save: ' + e.message, 6000); }
 }));
+$('r-pdf').addEventListener('change', saveSettings);
+$('pvpdf').addEventListener('click', async () => {
+  $('pvpdf').disabled = true; $('pvpdf').textContent = 'Making PDF…';
+  try {
+    const b64 = await run('api_previewPdf', $('pv-club').value);
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'RSET-' + $('pv-club').value.replace(/[^A-Za-z0-9]+/g, '-') + '-report.pdf'; document.body.append(a); a.click(); a.remove();
+    toast('PDF downloaded – check your Downloads folder.');
+  } catch (e) { toast('PDF failed: ' + e.message, 6000); }
+  $('pvpdf').disabled = false; $('pvpdf').textContent = 'Preview PDF';
+});
 $('pv-close').addEventListener('click', () => { $('pvbox').style.display = 'none'; });
 $('test').addEventListener('click', async () => {
   $('test').disabled = true;
-  try { await run('api_saveSettings', ST.skip, $('signoff').value); const to = await run('api_sendTest', $('pv-club').value, nameFor($('pv-club').value)); toast('Test email sent to ' + to); }
+  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); const to = await run('api_sendTest', $('pv-club').value, nameFor($('pv-club').value)); toast('Test email sent to ' + to); }
   catch (e) { toast('Test failed: ' + e.message, 6000); }
   $('test').disabled = false;
 });
@@ -333,7 +345,7 @@ $('send').addEventListener('click', async () => {
   const people = new Set(R.map((r) => r.email)).size;
   if (R.length > ST.quota) { alert(`Only ${ST.quota} emails can be sent today (Google limit). Untick some clubs or try tomorrow.`); return; }
   if (!confirm(`Send ${R.length} emails to ${people} people now?\n\nThey go out from ${ST.owner} and cannot be recalled.`)) return;
-  await run('api_saveSettings', ST.skip, $('signoff').value).catch(() => {});
+  await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked).catch(() => {});
   const runId = Date.now().toString(36); let done = 0; const fails = [];
   $('send').disabled = true; $('prog').style.display = ''; $('prog-err').textContent = ''; $('prog-t').textContent = 'Sending…';
   const step = () => { $('prog-n').textContent = `${done} of ${R.length}`; $('prog-bar').style.width = (done / R.length * 100) + '%'; };
@@ -363,7 +375,7 @@ $('au-save').addEventListener('click', async () => {
   const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Club');
   if ($('au-on').checked && !confirm(`Turn on automatic emails on the 1st of every month at ${$('au-hour').selectedOptions[0].text}?\n\nThey go to the ticked clubs and recipients, from ${ST.owner}.`)) return;
   $('au-save').disabled = true;
-  try { await run('api_saveSettings', ST.skip, $('signoff').value); ST.auto = await run('api_setAuto', $('au-on').checked, +$('au-hour').value, roles); renderAuto(); toast(ST.auto.on ? 'Automatic monthly emails are on.' : 'Automatic monthly emails are off.'); }
+  try { await run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked); ST.auto = await run('api_setAuto', $('au-on').checked, +$('au-hour').value, roles); renderAuto(); toast(ST.auto.on ? 'Automatic monthly emails are on.' : 'Automatic monthly emails are off.'); }
   catch (e) { toast(e.message, 7000); }
   $('au-save').disabled = false;
 });
