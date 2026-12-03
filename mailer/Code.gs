@@ -10,6 +10,7 @@ const DATA_URL = SITE + 'data.json';
 const DEFAULT_ALLOWED = ['nitheeshk@rajagiritech.edu.in'];
 const DEFAULT_SKIP = ['Media Club', 'RSET Choir', 'Arts Club'];
 const TYPES = ['Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations'];
+const SENDER_NAME = 'Dean Student Affairs';  // name shown as the sender in the inbox
 const DEFAULT_SIGNOFF = 'Regards,\nDean – Student Affairs\nRajagiri School of Engineering & Technology (Autonomous), Kochi';
 const LOGOS = {
   'Hack Club': ['hack-club'], 'Literary Forum': ['literary-forum'], 'Mathematics Club': ['mathematics-club'], 'NDLI Club': ['ndli-club'],
@@ -325,7 +326,7 @@ function sendOne_(S, item, to, me) {
   const L = logoBlobs_(item.club);
   const m = build_(S, item.club, greetName_(item), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })));
   const inline = {}; L.forEach((l) => { inline[l.key] = l.blob; });
-  MailApp.sendEmail({ to: to, subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline });
+  MailApp.sendEmail({ to: to, subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
   return m.subject;
 }
 
