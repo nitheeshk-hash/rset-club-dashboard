@@ -40,7 +40,8 @@
   /** Works out every number in the club report. events: [{date, end, title, type, level, venue, clubs}] */
   function clubData(o) {
     const { club, ay, today, dataStart } = o;
-    const events = o.events.map((e) => (e.ay != null ? e : Object.assign({}, e, { ay: ayOf(e.date), sem: semOf(e.date) })));
+    // reports cover events held up to today only (scheduled ones are left out so every report and email agrees)
+    const events = o.events.filter((e) => e.date <= today).map((e) => (e.ay != null ? e : Object.assign({}, e, { ay: ayOf(e.date), sem: semOf(e.date) })));
     const curAY = ayOf(today);
     const lastAY = Math.max(curAY, ...events.map((e) => e.ay));
     const AYS = []; for (let y = ayOf(dataStart); y <= lastAY; y++) AYS.push(y);
@@ -228,7 +229,7 @@
   function allData(o) {
     const today = o.today, cats = o.cats || {}, sem = o.sem || 'all', thr = o.thr == null ? 2 : o.thr, cat = o.cat || '', etype = o.etype || '';
     const targets = Object.assign({}, DEFAULT_TARGETS, o.targets || {});
-    const base = o.events.map((e) => (e.ay != null ? e : Object.assign({}, e, { ay: ayOf(e.date), sem: semOf(e.date) })));
+    const base = o.events.filter((e) => e.date <= today).map((e) => (e.ay != null ? e : Object.assign({}, e, { ay: ayOf(e.date), sem: semOf(e.date) })));
     const CLUBS = cat ? o.clubs.filter((c) => (cats[c] || 'Other') === cat) : o.clubs.slice();
     const set = new Set(CLUBS);
     const EVENTS = base.filter((e) => !etype || (e.type || 'Not stated') === etype).filter((e) => e.clubs.some((c) => set.has(c)))

@@ -198,7 +198,6 @@ function build_(S, club, name, logoSrc, attach) {
     + targetBlock_(S, r)
     + '<tr><td style="padding:12px 26px 4px">'
     + (r.held.length ? '<div style="font-size:15px;font-weight:800;margin:6px 0 8px">Events this year <span style="color:#64748b;font-weight:600">(' + n + ')</span></div><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">' + r.held.map((e) => row(e, '#4f46e5', true)).join('') + '</table>' : '')
-    + (r.up.length ? '<div style="font-size:15px;font-weight:800;margin:18px 0 6px">Coming up</div><table width="100%" cellpadding="0" cellspacing="0" style="background:#ecfeff;border-radius:10px;font-size:13px">' + r.up.map((e) => row(e, '#0891b2', false)).join('') + '</table>' : '')
     + '</td></tr>'
     + (attach ? '<tr><td style="padding:14px 26px 0;font-size:13px;color:#334155"><b>Attached:</b> the detailed ' + h_(club) + ' activity report for ' + AYL + ' (PDF).</td></tr>' : '')
     + '<tr><td style="padding:16px 26px 8px;font-size:13px;line-height:1.6;color:#334155"><p style="margin:0;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px"><b>Missing an event?</b> If any event conducted by ' + h_(club) + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.</p></td></tr>'
@@ -210,7 +209,6 @@ function build_(S, club, name, logoSrc, attach) {
     .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + cmp + ')', '',
       'Semester target – ' + S.semName + ': events ' + r.sem.n + ' / ' + S.tg.events + ', weekend events ' + r.sem.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[r.sem.st] + ')', '']);
   if (r.held.length) lines.push('Events this year (' + n + ')', ...r.held.map((e) => fd_(e.d) + ': ' + e.t), '');
-  if (r.up.length) lines.push('Coming up', ...r.up.map((e) => fd_(e.d) + ': ' + e.t), '');
   if (attach) lines.push('Attached: the detailed ' + club + ' activity report for ' + AYL + ' (PDF).', '');
   lines.push('Missing an event? If any event conducted by ' + club + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.', '', signoff);
   return { subject, html, text: lines.join('\n') };
@@ -431,7 +429,7 @@ function api_previewPdf(club) {
   return Utilities.base64Encode(reportPdf_(stats_(), club).getBytes());
 }
 function reportHtml_(S, club) {
-  const r = S.per[club], evs = r.held.concat(r.up), AYL = S.ayLabel, mut = '#64748b', line = '#e2e8f0';
+  const r = S.per[club], evs = r.held, AYL = S.ayLabel, mut = '#64748b', line = '#e2e8f0';
   const img = (l, maxW, maxH) => { const k = Math.min(maxW / l.wh[0], maxH / l.wh[1]); return '<img src="data:image/png;base64,' + l.b64 + '" width="' + Math.round(l.wh[0] * k) + '" height="' + Math.round(l.wh[1] * k) + '">'; };
   const rset = logoBlobs_('__RSET__')[0];
   const logos = (LOGOS[club] ? logoBlobs_(club) : []).map((l, i, a) => img(l, 84, a.length > 1 ? 38 : 80)).join('<br>');

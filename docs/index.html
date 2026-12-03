@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032325">
+<meta name="build" content="202612032329">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -1039,7 +1039,7 @@ footer a { color: var(--a1); }
     const abs = (u) => new URL(u, location.href).href;
     const [a, b] = rangeOf(ay, 'all');
     const ongoing = TODAY >= a && TODAY <= b;
-    const all = ALL_EVENTS.filter((e) => e.clubs.includes(club));
+    const all = ALL_EVENTS.filter((e) => e.clubs.includes(club) && e.date <= TODAY);  // reports: events held up to today
     const evs = all.filter((e) => e.ay === ay).sort((x, y) => x.date.localeCompare(y.date));
     const held = evs.filter((e) => e.date <= TODAY), sched = evs.filter((e) => e.date > TODAY);
     const odd = evs.filter((e) => e.sem === 'odd').length, even = evs.length - odd;
@@ -1048,7 +1048,7 @@ footer a { color: var(--a1); }
     const prevN = hasPrev ? all.filter((e) => e.ay === ay - 1 && (!cut || e.date <= cut)).length : null;
     const cmpN = ongoing ? held.length : evs.length;
     const diff = prevN == null ? null : cmpN - prevN;
-    const yearAll = ALL_EVENTS.filter((e) => e.ay === ay && (!ongoing || e.date <= TODAY));
+    const yearAll = ALL_EVENTS.filter((e) => e.ay === ay && e.date <= TODAY);
     const avg = ALL_CLUBS.length ? yearAll.reduce((t, e) => t + e.clubs.length, 0) / ALL_CLUBS.length : 0;
     const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
     const mIdx = (d) => (+d.slice(5, 7) + 5) % 12;
@@ -1229,6 +1229,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
   // ---------- Consolidated report ----------
   function report() {
     applyFilters();
+    EVENTS = EVENTS.filter((e) => e.date <= TODAY);  // reports: events held up to today
     const X = context(), cur = X.cur, prev = X.prev;
     const H = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const abs = (u) => new URL(u, location.href).href;
