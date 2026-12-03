@@ -6,6 +6,19 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
+<meta name="build" content="202612032119">
+<script>
+/* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
+(function () {
+  var mine = document.querySelector('meta[name="build"]').content;
+  fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/<meta name="build" content="([^"]+)">/);
+    if (!m || m[1] === mine) return;
+    try { if (sessionStorage.getItem('rset-build') === m[1]) return; sessionStorage.setItem('rset-build', m[1]); } catch (e) { return; }
+    fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); }, function () { location.reload(); });
+  }).catch(function () {});
+})();
+</script>
 <script>
 /* Theme follows the time of day: light 6:30 AM - 6:30 PM, dark otherwise (unless the viewer picked one) */
 window.RSET_THEME = {
