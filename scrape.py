@@ -2,8 +2,9 @@
 """Collect RSET events (Events @ RSET widget) from START_DATE onwards.
 
 Usage:
-  python3 scrape.py          # quick daily run: last 30 days + next 90 days
-  python3 scrape.py --full   # walk back all the way to START_DATE
+  python3 scrape.py            # daily: last 45 days + all upcoming
+  python3 scrape.py --weekly   # last 400 days + upcoming
+  python3 scrape.py --full     # everything back to START_DATE
 Writes events.json (all events, raw cache) and data.json (club events only,
 used by the dashboard).
 """
@@ -11,7 +12,7 @@ import html, json, re, sys, time, urllib.request
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
-START_DATE = date(2026, 6, 1)
+START_DATE = date(2026, 6, 1)  # extend back once RSET IT sends the 2021-26 export
 BASE = "https://www.rajagiritech.ac.in/Home/index.asp?offset={}"
 DETAIL = "https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID={}"
 HERE = Path(__file__).resolve().parent
@@ -29,11 +30,11 @@ CLUBS = {
     "Bureau of Indian Standards (BIS)": ["Bureau of Indian Standards"],
     "CSI": ["Computer Society of India"],
     "CyberBlitz": ["Cyber Blitz"],
-    "Dance Club": [],
+    "Dance Club": ["Pravaaha", "Pravaha"],
     "Debate Club": [],
     "Electronauts": [],
     "Eluxtra": [],
-    "Film Club": [],
+    "Film Club": ["Film Society"],
     "GenSys": [],
     "Hack Club": [],
     "ICI RSET Student Chapter": ["ICI Student Chapter", "Indian Concrete Institute", "ICI"],
@@ -56,7 +57,7 @@ CLUBS = {
     "Kerala Management Association": ["KMA"],
     "Literary Forum": ["Literary Club"],
     "Mathematics Club": ["Maths Club", "Math Club"],
-    "Music Club": [],
+    "Music Club": ["Malhar"],
     "Nature Club": [],
     "NCC": ["National Cadet Corps"],
     "NDLI Club": ["NDLI"],
@@ -70,7 +71,33 @@ CLUBS = {
     "SOUL": [],
     "Universal Human Values (UHV) Cell": ["UHV", "Universal Human Values"],
     "Unnat Bharat Abhiyan Club": ["Unnat Bharat Abhiyan", "UBA"],
+    # Added from Status_Club_Cells_FRSET (TinkerHub left out on request)
+    "Arts Club": [],
+    "RSET Choir": ["Choir"],
+    "Speakers Forum": ["Speakers' Forum", "Speaker's Forum", "Speakers Club"],
+    "Media Club": [],
+    "IEEE RAS": ["IEEE Robotics and Automation Society", "IEEE Robotics & Automation Society", "Robotics and Automation Society", "Robotics & Automation Society"],
+    "IEEE IAS": ["IEEE Industry Applications Society", "Industry Applications Society"],
+    "ISA": ["International Society of Automation"],
+    "ISHRAE": [],
 }
+
+# Type of each body, from Status_Club_Cells_FRSET (bodies not in that file are placed by best fit)
+CATEGORY = {}
+for _c in ["NSS", "NCC", "Arts Club", "Music Club", "RSET Choir", "Literary Forum", "Debate Club", "Speakers Forum",
+           "Media Club", "Film Club", "Mathematics Club", "Quiz Club", "Nature Club", "Physical Education & Sports Club",
+           "Astronomy Club", "Hack Club", "NDLI Club", "Dance Club", "Unnat Bharat Abhiyan Club",
+           "Jesus Youth RSET", "SOUL", "Universal Human Values (UHV) Cell"]:
+    CATEGORY[_c] = "Clubs & Cells"
+for _c in ["ASME", "CSI", "ACM Student Chapter", "ICI RSET Student Chapter", "IEEE RAS", "IEEE Computer Society", "IEEE SPS",
+           "IEEE IAS", "IEEE PES", "IEEE", "IEEE WIE", "IEI", "IETE", "IIW", "ISA", "ISTE", "SAE", "ISHRAE",
+           "Kerala Management Association", "BIS Students Chapter", "IEEE CSKS", "IIW India Cochin Branch",
+           "Bureau of Indian Standards (BIS)", "IMA"]:
+    CATEGORY[_c] = "Professional Bodies"
+for _c in ["IEDC & IIC", "Rajagiri ORBIIT"]:
+    CATEGORY[_c] = "Student Support Resources"
+for _c in ["Apptronics", "Articon", "CyberBlitz", "Electronauts", "Eluxtra", "i-Trax", "Nirmana", "Real Mechanica", "GenSys"]:
+    CATEGORY[_c] = "Branch Associations"
 
 
 def norm(s):
@@ -91,6 +118,9 @@ def match_clubs(text):
             # drop a shorter parent if a more specific one already matched
             t = t.replace(f" {alias} ", " ")
             found.append(club)
+    # A named IEEE society/affinity group takes the event; don't also count the IEEE branch
+    if "IEEE" in found and any(c.startswith("IEEE ") for c in found):
+        found.remove("IEEE")
     return found
 
 
@@ -143,34 +173,51 @@ def parse_date(s):
     return None
 
 
+def nav_offset(page, title):
+    m = re.search(r'loadEvents\((-?\d+)\)"\s*class="btn-nav"\s*title="' + title, page)
+    return int(m.group(1)) if m else None
+
+
 def main():
-    full = "--full" in sys.argv
+    mode = "full" if "--full" in sys.argv else "weekly" if "--weekly" in sys.argv else "daily"
     cache_file = HERE / "events.json"
     cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
     today = datetime.now(IST).date()
+    if mode == "full" or not cache:
+        stop_at = START_DATE
+    else:
+        stop_at = max(START_DATE, today - timedelta(days=400 if mode == "weekly" else 45))
 
-    # Walk day by day. The site jumps to the nearest earlier day that has events,
-    # so stop when we pass START_DATE (or the quick-window limit).
-    stop_at = START_DATE if full or not cache else max(START_DATE, today - timedelta(days=30))
-    offsets = list(range(1, 91)) + [0] + [-i for i in range(1, 400)]
-    seen_days = set()
-    for off in offsets:
-        page = get(BASE.format(off))
-        day, items = parse_day(page)
-        if day is None:
-            continue
-        if off < 0 and day < stop_at:
-            break
-        if day in seen_days:
-            continue
-        seen_days.add(day)
+    def take(day, items):
         for eid, title, short_org in items:
             ev = cache.get(eid, {})
             ev.update({"id": eid, "title": title, "listed_org": short_org, "listed_day": day.isoformat()})
             cache[eid] = ev
-        time.sleep(0.2)
+
+    # The site's Previous/Next buttons jump straight to the nearest day that has
+    # events, so follow them instead of stepping one calendar day at a time.
+    seen = set()
+    for title, first in (("Next Day", 1), ("Previous Day", 0)):
+        off, steps = first, 0
+        while off is not None and steps < (120 if title == "Next Day" else 3000):
+            steps += 1
+            page = get(BASE.format(off))
+            day, items = parse_day(page)
+            if day is None or day in seen and title == "Next Day":
+                break
+            if title == "Previous Day" and day < stop_at:
+                break
+            seen.add(day)
+            take(day, items)
+            nxt = nav_offset(page, title)
+            if nxt is None or nxt == off:
+                break
+            off = nxt
+            time.sleep(0.15)
+    print(f"walked {len(seen)} event days back to {stop_at}", flush=True)
 
     # Fetch detail pages we don't have yet (and refresh upcoming ones)
+    fetched = 0
     for eid, ev in cache.items():
         if "organiser" in ev and ev["listed_day"] < today.isoformat():
             continue
@@ -178,9 +225,13 @@ def main():
             ev.update(parse_detail(get(DETAIL.format(eid))))
         except Exception as e:
             print("detail failed", eid, e)
-        time.sleep(0.2)
+        fetched += 1
+        if fetched % 200 == 0:
+            cache_file.write_text(json.dumps(cache, ensure_ascii=False))
+            print(f"details: {fetched}", flush=True)
+        time.sleep(0.15)
 
-    cache_file.write_text(json.dumps(cache, indent=1, ensure_ascii=False))
+    cache_file.write_text(json.dumps(cache, indent=0, ensure_ascii=False, sort_keys=True))
 
     out = []
     for ev in cache.values():
@@ -192,15 +243,15 @@ def main():
             continue
         out.append({"id": ev["id"], "title": ev["title"], "date": d.isoformat(),
                     "clubs": clubs, "organiser": ev.get("organiser") or ev["listed_org"],
-                    "venue": ev.get("venue", ""), "level": ev.get("level", ""),
-                    "sdgs": ev.get("sdgs", []), "url": DETAIL.format(ev["id"])})
+                    "venue": ev.get("venue", ""), "level": ev.get("level", "")})
     out.sort(key=lambda e: e["date"])
     data = {"updated": datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST"),
-            "start": START_DATE.isoformat(), "clubs": list(CLUBS), "events": out}
-    (HERE / "data.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
+            "start": START_DATE.isoformat(), "clubs": list(CLUBS),
+            "categories": {c: CATEGORY.get(c, "Other") for c in CLUBS}, "events": out}
+    (HERE / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     # Dashboard files: one row per (event, club), plus the club list
     rows = [{"event_id": e["id"], "date": e["date"], "title": e["title"], "club": c,
-             "organiser": e["organiser"], "venue": e["venue"], "level": e["level"], "url": e["url"]}
+             "organiser": e["organiser"], "venue": e["venue"], "level": e["level"], "url": DETAIL.format(e["id"])}
             for e in out for c in e["clubs"]]
     meta = [{"label": "Collected", "value": data["updated"]},
             {"label": "Source", "value": "https://www.rajagiritech.ac.in/Home/index.asp (Events @ RSET)"},
