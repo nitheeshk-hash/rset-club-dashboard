@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RSET Club Events</title>
+<title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
 <script>
@@ -18,7 +18,7 @@ RSET_THEME.apply();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
 /* Layout: navy header with animated aurora; glass filter rail; KPI cards; tabbed workspace; slide-in club drawer. */
 :root {
@@ -28,7 +28,7 @@ RSET_THEME.apply();
   --odd: #4f46e5; --even: #0ea5a4;
   --good: #059669; --good-soft: #e3f7ef; --warn: #d97706; --warn-soft: #fef3e2; --bad: #dc2626; --bad-soft: #fde9e9;
   --hero-1: #070d22; --hero-2: #0f1d4a; --hero-ink: #e8edff; --hero-muted: #9aa8d6;
-  --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; --body: 'Inter', 'Segoe UI', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --title: 'Unbounded', 'Space Grotesk', system-ui, sans-serif; --head: 'Sora', 'Space Grotesk', system-ui, sans-serif; --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif; --body: 'Inter', 'Segoe UI', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   --r: 16px; --shadow: 0 1px 2px rgba(11,22,48,.04), 0 10px 30px -12px rgba(11,22,48,.12);
   --cat-1: #4f46e5; --cat-2: #06b6d4; --cat-3: #f59e0b; --cat-4: #ec4899; --cat-5: #94a3b8;
   color-scheme: light;
@@ -67,8 +67,11 @@ button, input, select { font: inherit; color: inherit; }
 .brand-text { padding-left: 16px; border-left: 1px solid rgba(148,170,255,.25); }
 @media (max-width: 560px) { .logo { height: 52px; padding: 5px 10px; } .logo img { height: 42px; } .brand-text { padding-left: 0; border-left: 0; } .brand { flex-wrap: wrap; } }
 .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--hero-muted); }
-.hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw, 38px); margin: 2px 0 0; letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #fff, #c7d2fe 55%, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 { font-family: var(--title); font-weight: 800; font-size: clamp(28px, 4.2vw, 48px); line-height: 1.04; margin: 4px 0 0; letter-spacing: -0.015em; color: #fff; text-shadow: 0 6px 30px rgba(79,70,229,.35); }
+.hero h1 .h1a { color: #fff; }
+.hero h1 .h1b { background: linear-gradient(100deg, #a5b4fc 0%, #67e8f9 30%, #ffffff 45%, #67e8f9 60%, #818cf8 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: h1sheen 7s ease-in-out infinite; }
+@keyframes h1sheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .hero h1 .h1b { animation: none; } }
 .hero-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--hero-muted); padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(148,170,255,.25); background: rgba(255,255,255,.05); }
 .live b { color: var(--hero-ink); font-weight: 600; }
@@ -154,7 +157,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 1000px) { .c-8, .c-4, .c-7, .c-5 { grid-column: span 12; } }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
 .ph { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.ph h2 { font-family: var(--display); font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.ph h2 { font-family: var(--head); font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
 .ph p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); align-items: center; }
 .legend span { display: inline-flex; gap: 6px; align-items: center; }
@@ -285,7 +288,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 78
 .dhead .aurora { opacity: .35; left: 0; width: 100%; top: -80%; }
 .dhead > *:not(.aurora) { position: relative; }
 .dtop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.dhead h3 { font-family: var(--display); font-size: 22px; margin: 6px 0 0; }
+.dhead h3 { font-family: var(--head); font-weight: 700; letter-spacing: -0.01em; font-size: 22px; margin: 6px 0 0; }
 .dstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .dstats div { background: rgba(255,255,255,.07); border: 1px solid rgba(148,170,255,.2); border-radius: 12px; padding: 10px 12px; }
 .dstats b { display: block; font-family: var(--display); font-size: 21px; }
@@ -312,7 +315,7 @@ footer a { color: var(--a1); }
         <a class="logo" href="https://www.rajagiritech.ac.in/" target="_blank" rel="noopener" title="Rajagiri School of Engineering &amp; Technology"><img src="rset-logo.png" alt="RSET – Rajagiri School of Engineering &amp; Technology (Autonomous)" width="600" height="267"></a>
         <div class="brand-text">
           <div class="eyebrow">Clubs · Associations · Professional bodies</div>
-          <h1>Club Events Analytics</h1>
+          <h1><span class="h1a">Event</span> <span class="h1b">Analytics</span></h1>
         </div>
       </div>
       <div class="hero-actions">
