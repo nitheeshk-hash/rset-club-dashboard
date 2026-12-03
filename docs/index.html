@@ -1037,11 +1037,21 @@ ${kpi('Compared with last year', diff == null ? '–' : (diff > 0 ? '+' : '') + 
 ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Level</th><th>Venue</th></tr></thead><tbody>${evs.map((e) => `<tr class="${e.date > TODAY ? 'sch' : ''}"><td class="d">${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' – ' + H(fmtDate(e.end)) : ''}</td><td>${H(e.title)}${e.date > TODAY ? '<span class="tag">Scheduled</span>' : ''}${e.clubs.length > 1 ? `<div class="note">With ${H(e.clubs.filter((x) => x !== club).join(', '))}</div>` : ''}</td><td>${H(e.type || '')}</td><td>${H(e.level || '')}</td><td>${H(e.venue || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="note">No events recorded for this academic year.</p>'}
 <footer><span>Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi</span><span>Based on events recorded on Events @ RSET</span></footer>
 </div></body></html>`;
-    const w = window.open('', '_blank');
-    if (!w) { alert('Please allow pop-ups for this site to open the report.'); return; }
-    w.document.open(); w.document.write(html); w.document.close();
-    w.document.getElementById('pdf').onclick = () => w.print();
-    w.document.title = `RSET-${club.replace(/[^A-Za-z0-9]+/g, '-')}-${label}-report`;
+    openReport(html, `RSET-${club.replace(/[^A-Za-z0-9]+/g, '-')}-${label}-report`);
+  }
+
+  // Opens a report as its own page (a blob URL) with its own Print / Excel buttons, so it works in every browser.
+  function openReport(html, title, csv, csvName) {
+    const esc = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
+    const script = `<script>(function(){document.title=${esc(title)};var p=document.getElementById('pdf');if(p)p.onclick=function(){window.print();};var x=document.getElementById('xl');if(x){var csv=${esc(csv || '')};x.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=${esc((csvName || title) + '.csv')};document.body.appendChild(a);a.click();a.remove();};}})();<\/script>`;
+    const doc = html.replace(/<title>[^<]*<\/title>/, '<title>' + title.replace(/[<&]/g, '') + '</title>').replace('</body></html>', script + '</body></html>');
+    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' }));
+    const w = window.open(url, '_blank');
+    if (!w) {
+      const a = document.createElement('a'); a.href = url; a.download = title + '.html'; document.body.append(a); a.click(); a.remove();
+      alert('Your browser blocked the report window, so it was downloaded as a file instead. Open it, then use "Save as PDF / Print". To open reports directly next time, allow pop-ups for this site.');
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
   }
 
   // ---------- Consolidated report ----------
@@ -1152,12 +1162,7 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
       .concat(evs.map((e) => [e.date, e.end || e.date, e.title, e.clubs.join('; '), e.type, e.level, e.venue, eventUrl(e.id)]))
       .map((r) => r.map(esc).join(',')).join('\n');
     const fname = `RSET-event-report_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}${S.sem === 'all' ? '' : '_' + S.sem + '-sem'}`;
-    const w = window.open('', '_blank');
-    if (!w) { alert('Please allow pop-ups for this site to open the report.'); return; }
-    w.document.open(); w.document.write(html); w.document.close();
-    w.document.getElementById('pdf').onclick = () => w.print();
-    w.document.getElementById('xl').onclick = () => { const a = w.document.createElement('a'); a.href = w.URL.createObjectURL(new w.Blob(['﻿' + csvLines], { type: 'text/csv;charset=utf-8' })); a.download = fname + '.csv'; w.document.body.append(a); a.click(); a.remove(); };
-    w.document.title = fname;
+    openReport(html, fname, csvLines, fname);
   }
 
   // ---------- Drawer ----------
