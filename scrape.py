@@ -275,6 +275,11 @@ def main():
         clubs = match_clubs(ev.pop("match"))
         if clubs:
             ev["clubs"] = clubs
+            # lead organiser(s): bodies named before "in association with"; the rest took part in association
+            lead_part = re.split(r"in association with|in collaboration with", ev.get("organiser") or "", flags=re.I)[0]
+            lead = [c for c in match_clubs(lead_part) if c in clubs]
+            if lead:
+                ev["lead"] = lead
             out.append(ev)
     out.sort(key=lambda e: e["date"])
     data = {"updated": datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST"),

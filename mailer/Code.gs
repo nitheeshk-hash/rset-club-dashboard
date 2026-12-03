@@ -100,7 +100,7 @@ function data_() {
   if (hit) return JSON.parse(hit);
   const txt = UrlFetchApp.fetch(DATA_URL + '?v=' + Date.now(), { muteHttpExceptions: false }).getContentText();
   const d = JSON.parse(txt);
-  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '' })) };
+  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '', ld: e.lead || [] })) };
   try { cache.put('data', JSON.stringify(slim), 600); } catch (e) { /* too big for cache – fine */ }
   return slim;
 }
@@ -394,7 +394,7 @@ function reportPdf_(S, club) {
     const K = pdfKit_(), D0 = data_();
     const files = [].concat(PDF_LOGOS[club] || []), logos = {};
     files.forEach((f) => { logos[f] = pngData_(SITE + 'logos/' + f + '.png'); });
-    const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e }));
+    const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e, lead: e.ld }));
     const fac = readCoordinators_().filter((c) => c.club === club && c.role === 'Faculty' && c.name).map((c) => c.name);
     const D = globalThis.RSETClubPdf.clubData({ events, club, ay: S.AY, today: S.T, dataStart: D0.start || '2023-07-01', nClubs: D0.clubs.length, category: (D0.cats || {})[club] || 'Other', coord: { faculty: fac, student: [] }, targets: targets_() });
     const doc = globalThis.RSETClubPdf.build({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos, rset: pngData_(SITE + 'rset-logo.png'), clubLogos: files, darkLogos: ['ieee'] });
@@ -607,7 +607,7 @@ function api_sendMgmtTest() { const me = guard_(); sendManagement_([me]); return
 function sendManagement_(to) {
   if (!to || !to.length) return 0;
   const S = stats_(), K = pdfKit_(), D0 = data_();
-  const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e }));
+  const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e, lead: e.ld }));
   const coord = {}; readCoordinators_().filter((c) => c.role === 'Faculty' && c.name).forEach((c) => { (coord[c.club] = coord[c.club] || { faculty: [], student: [] }).faculty.push(c.name); });
   const files = [...new Set(Object.keys(PDF_LOGOS).flatMap((c) => PDF_LOGOS[c]))];
   const resp = UrlFetchApp.fetchAll(files.map((f) => SITE + 'logos/' + f + '.png').concat([SITE + 'rset-logo.png']));

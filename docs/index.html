@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032336">
+<meta name="build" content="202612032342">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -427,7 +427,7 @@ footer a { color: var(--a1); }
         </button>
       </div>
     </div>
-    <p class="lede" id="lede">Loading event data…</p>
+    <p class="lede" id="lede" hidden></p>
   </div>
 </header>
 
@@ -1305,7 +1305,6 @@ footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line);
 <div class="page">
 <header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>Consolidated Event Report</h1><div class="sub">Clubs, associations &amp; professional bodies · ${H(period)}</div></div>
 <div class="meta">Period: <b>${H(fmtDate(X.a))} – ${H(fmtDate(X.b))}</b>${X.ongoing ? ' (in progress)' : ''}<br>${H(filters)}<br>Data updated: ${H(DATA_UPDATED)}<br>Report generated: ${H(today)}</div></header>
-<p class="lede">${H(ledeText)}</p>
 <div class="ks4">
 ${kpi('Club events', fmtN(cur.events), prev ? `${chg(cur.events, prev.events)} vs ${fmtN(prev.events)} last year` : 'events in the period')}
 ${kpi('Active bodies', `${cur.active}/${CLUBS.length}`, 'held at least one event')}
@@ -1329,10 +1328,6 @@ ${low.slice().sort((a, b) => a.n - b.n || a.club.localeCompare(b.club)).map((r) 
 <h2 class="pb">All bodies</h2>
 <div class="tw"><table><thead><tr><th>#</th><th>Body</th><th>Type</th>${S.sem === 'all' ? '<th class="n">Odd</th><th class="n">Even</th>' : ''}<th class="n">Events</th>${prev ? '<th class="n">Last year</th><th class="n">Change</th>' : ''}<th>Status</th></tr></thead><tbody>
 ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<span>${H(r.club)}${coordLine(r.club)}</span></span></td><td>${H(CATS[r.club] || 'Other')}</td>${S.sem === 'all' ? `<td class="n">${r.odd}</td><td class="n">${r.even}</td>` : ''}<td class="n b">${r.n}</td>${prev ? `<td class="n">${pv(r.club)}</td><td class="n">${chg(r.n, pv(r.club))}</td>` : ''}<td>${status(r.n)}</td></tr>`).join('')}
-</tbody></table></div>
-<h2 class="pb">Event list (${evs.length})</h2>
-<div class="tw"><table class="ev"><thead><tr><th>Date</th><th>Event</th><th>Organised by</th><th>Type</th><th>Level</th></tr></thead><tbody>
-${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' – ' + H(fmtDate(e.end)) : ''}</td><td>${H(e.title)}</td><td>${H(e.clubs.join(', '))}</td><td>${H(e.type || '')}</td><td>${H(e.level || '')}</td></tr>`).join('')}
 </tbody></table></div>
 <footer><span>Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Event Analytics</span><span>Sources: RSMS export &amp; Events @ RSET · ${H(location.href.split('#')[0])}</span></footer>
 </div></body></html>`;
@@ -1608,7 +1603,7 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
   fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then((d) => coordP.then(() => init(d)))
-    .catch((err) => { console.error(err); $('lede').textContent = 'The event data could not be loaded. Refresh the page to try again.'; });
+    .catch((err) => { console.error(err); $('lede').hidden = false; $('lede').textContent = 'The event data could not be loaded. Refresh the page to try again.'; });
 })();
 </script>
 </body>

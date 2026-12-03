@@ -275,7 +275,25 @@
       const count = (k) => Object.values(per).filter((p) => p.st === k).length;
       tgt = { events: tE, weekend: tW, per, met: count('met'), ontrack: count('ontrack'), behind: count('behind') + count('missed'), wkMet: Object.values(per).filter((p) => p.wk >= tW).length, perSem: targets };
     }
-    return { kind: 'all', ay, sem, a, b, ongoing, cut, cur, prev, rows, low, catRows, odd, even, evs: cur.evs.slice().sort((x, y2) => x.date.localeCompare(y2.date)),
+    // chart data (events held in the period)
+    const pe = cur.evs;
+    const dayOf = (d) => new Date(toUTC(d)).getUTCDay();
+    const spanDays = (e) => { const out = [], s0 = toUTC(e.date), t = e.end && e.end > e.date ? Math.min(toUTC(e.end), s0 + 13 * dayMs) : s0; for (let x = s0; x <= t; x += dayMs) out.push(new Date(x).getUTCDay()); return out; };
+    const dow = [0, 0, 0, 0, 0, 0, 0]; pe.forEach((e) => { dow[dayOf(e.date)]++; });
+    const months = []; if (ay !== 'all') { AY_MONTHS.forEach((m, i) => { const mm = ((i + 6) % 12) + 1, yy = mm >= 7 ? ay : ay + 1; const sm = mm >= 7 && mm <= 11 ? 'odd' : 'even'; if (sem === 'all' || sem === sm) months.push({ label: m, sem: sm, n: pe.filter((e) => +e.date.slice(5, 7) === mm && +e.date.slice(0, 4) === yy).length }); }); }
+    const typeMap = {}; pe.forEach((e) => { const k = e.type || 'Not stated'; typeMap[k] = (typeMap[k] || 0) + 1; });
+    const types = Object.keys(typeMap).map((k) => [k, typeMap[k]]).sort((x, y2) => y2[1] - x[1]);
+    const la = {}; CLUBS.forEach((c) => { la[c] = { club: c, lead: 0, assoc: 0, sat: 0, sun: 0, wk: 0 }; });
+    let wkTotal = 0, satT = 0, sunT = 0;
+    pe.forEach((e) => {
+      const days = spanDays(e), hasSat = days.includes(6), hasSun = days.includes(0);
+      if (hasSat || hasSun) { wkTotal++; if (hasSat) satT++; if (hasSun) sunT++; }
+      e.clubs.forEach((c) => { const r = la[c]; if (!r) return; if ((e.lead || []).includes(c)) r.lead++; else r.assoc++; if (hasSat || hasSun) { r.wk++; if (hasSat) r.sat++; if (hasSun) r.sun++; } });
+    });
+    const laRows = Object.values(la).filter((r) => r.lead + r.assoc).sort((x, y2) => (y2.lead + y2.assoc) - (x.lead + x.assoc) || x.club.localeCompare(y2.club));
+    const wkRows = Object.values(la).filter((r) => r.wk).sort((x, y2) => y2.wk - x.wk || x.club.localeCompare(y2.club));
+    const charts = { dow, months, types, laRows, wkRows, wk: { total: wkTotal, sat: satT, sun: sunT, bodies: wkRows.length }, fri: dow[5] };
+    return { kind: 'all', charts, ay, sem, a, b, ongoing, cut, cur, prev, rows, low, catRows, odd, even, evs: cur.evs.slice().sort((x, y2) => x.date.localeCompare(y2.date)),
       ledeText, cmpNote, period, filters: [cat ? 'Body type: ' + cat : 'All body types', etype ? 'Event type: ' + etype : 'All event types'].join(' · '),
       pv: (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null), thr, nClubs: CLUBS.length, cats, lastOf, today, dataStart: o.dataStart, updated: o.updated || '—', tgt };
   }
@@ -283,7 +301,7 @@
   /** Consolidated report. o: { jsPDF, fonts, D (from allData), logos: {file: img}, logoMap: {club: [file]}, rset, darkLogos, coord: {club: {faculty, student}} } */
   function buildAll(o) {
     const D = o.D, today = D.today;
-    const K = kit(o, today), { doc, PW, M, CW, C, font, drawLogo, P, section, kpis, tableBase } = K;
+    const K = kit(o, today), { doc, PW, M, CW, C, font, drawLogo, P, space, section, kpis, tableBase } = K;
     const coord = o.coord || {};
     const logoCol = (idx, sub) => ({
       didParseCell: (h) => { if (h.section === 'body' && h.column.index === idx) { h.cell.styles.cellPadding = { top: 1.7, bottom: 1.7, left: 8.5, right: 2 }; if (sub && sub(h.row.raw)) h.cell.text = [h.cell.text.join(' '), ' ']; } },
@@ -301,7 +319,7 @@
     K.header(['Period: ' + fmtDate(D.a) + ' – ' + fmtDate(D.b) + (D.ongoing ? ' (in progress)' : ''), D.filters, 'Data updated: ' + D.updated, 'Report generated: ' + fmtDate(today)]);
     let y = P.y;
     font('b', 19); doc.text('Consolidated Event Report', M, y + 2); font('n', 9, C.mut); doc.text('Clubs, associations & professional bodies · ' + D.period, M, y + 8); y += 15;
-    font('n', 9.2, C.ink); const ll = doc.splitTextToSize(D.ledeText, CW); doc.text(ll, M, y); P.y = y + ll.length * 4.4 + 3;
+    P.y = y + 1;
     const d = prev ? cur.events - prev.events : null;
     kpis([
       ['Club events', fmtN(cur.events), prev ? `${d === 0 ? '±0' : (d > 0 ? '+' : '') + d} vs ${fmtN(prev.events)} last year` : 'events in the period', d > 0 ? C.up : d < 0 ? C.dn : C.mut],
@@ -311,7 +329,7 @@
       ['Need attention', D.low.length, `bodies with ${D.thr} or fewer events`],
     ], 23);
     y = P.y; font('n', 7.4, C.mut);
-    const semNote = (D.sem === 'all' && D.ay !== 'all' ? `Odd semester (Jul – Nov): ${D.odd} events · Even semester (Dec – Jun): ${D.even} events. ` : '') + D.cmpNote;
+    const semNote = (D.sem === 'all' && D.ay !== 'all' ? `Odd semester (Jul – Nov): ${D.odd} event${D.odd === 1 ? '' : 's'} · Even semester (Dec – Jun): ${D.even} event${D.even === 1 ? '' : 's'}. ` : '') + D.cmpNote;
     if (semNote.trim()) { const sl = doc.splitTextToSize(semNote, CW); doc.text(sl, M, y); y += sl.length * 3.6 + 5; }
     P.y = y;
     // targets summary
@@ -320,38 +338,93 @@
       section(`Targets: ${T.events} events and ${T.weekend} weekend events per body ${D.sem === 'all' ? 'this year (' + T.perSem.events + ' and ' + T.perSem.weekend + ' per semester)' : 'this semester'}`, 20);
       kpis([['Events target met', T.met, `of ${D.nClubs} bodies`, C.up], ['On track', T.ontrack, 'for the time elapsed', '#0e7490'], ['Behind target', T.behind, 'need more events', '#b45309'], ['Weekend target met', T.wkMet, `${T.weekend} or more weekend events`, C.up]], 21);
     }
-    // body type + top 10 side by side
-    section('By body type and most active', 50);
-    const lw = 98, top = P.y;
-    doc.autoTable(tableBase({ startY: top, margin: { left: M, right: PW - M - lw, top: 16, bottom: 18 }, tableWidth: lw, head: [['Body type', 'Bodies', 'Active', 'Events', 'Share']],
-      body: D.catRows.map((r) => [r.k, r.bodies, r.active, r.ev, r.share + '%']), columnStyles: { 0: { font: 'InterSB' }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } } }));
-    const f1 = doc.lastAutoTable.finalY;
-    font('n', 6.6, C.mut); doc.text(doc.splitTextToSize('An event run jointly by bodies of different types counts once in each.', lw), M, f1 + 4);
-    const top10 = D.rows.filter((r) => r.n).slice(0, 10);
-    doc.autoTable(tableBase(Object.assign({ startY: top, margin: { left: M + lw + 6, right: M, top: 16, bottom: 18 }, head: [['#', 'Top 10 most active', 'Events']],
-      body: top10.map((r, i) => Object.assign([i + 1, r.club, r.n], { __club: r.club })),
-      columnStyles: { 0: { cellWidth: 8.5, textColor: C.mut }, 2: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 14 } } }, logoCol(1))));
-    P.y = Math.max(f1 + 8, doc.lastAutoTable.finalY) + 9;
-    // attention
+    const CH = D.charts;
+    // ---- chart helpers ----
+    const legend = (items, x, y) => { items.forEach(([c, t]) => { doc.setFillColor(c); doc.roundedRect(x, y - 2.3, 2.6, 2.6, 0.5, 0.5, 'F'); font('n', 7, C.mut); doc.text(t, x + 3.6, y); x += 4.5 + doc.getTextWidth(t) + 5; }); };
+    /** horizontal (optionally stacked) bars: rows [{label, segs: [[value, colour]], total}] */
+    function hbars(rows, opts) {
+      const labelW = opts.labelW || 52, rowH = opts.rowH || 5.6, x0 = M + labelW, w = CW - labelW - 14;
+      const max = Math.max(1, ...rows.map((r) => r.total));
+      if (rows.length * rowH < 200) space(rows.length * rowH + 4);  // keep a chart on one page
+      rows.forEach((r) => {
+        P.y += 0; const y = P.y; if (y + rowH > K.BOTTOM) { doc.addPage(); P.y = 20; }
+        const yy = P.y;
+        font('n', 7.4, C.ink); doc.text(doc.splitTextToSize(r.label, labelW - 3)[0], x0 - 2.5, yy + rowH / 2 + 1, { align: 'right' });
+        let x = x0;
+        r.segs.forEach(([v, c]) => { if (!v) return; const bw = v / max * w; doc.setFillColor(c); doc.rect(x, yy + 0.9, bw, rowH - 1.8, 'F'); if (bw > 6 && r.segs.length > 1) { font('b', 6.4, '#ffffff'); doc.text(String(v), x + bw / 2, yy + rowH / 2 + 1, { align: 'center' }); } x += bw; });
+        font('b', 7.2, C.ink); doc.text(String(r.total) + (opts.suffix ? opts.suffix(r) : ''), x + 1.8, yy + rowH / 2 + 1);
+        P.y = yy + rowH;
+      });
+      P.y += 3;
+    }
+    /** vertical bars: items [{label, n, color}] */
+    function vbars(items, h) {
+      space(h + 8); const y0 = P.y, base = y0 + h - 6, n = items.length, bw = CW / n, max = Math.max(1, ...items.map((i) => i.n));
+      doc.setDrawColor(C.line); doc.setLineWidth(0.2); doc.line(M, base, M + CW, base);
+      items.forEach((it, i) => {
+        const x = M + i * bw + bw * 0.22, w = bw * 0.56, hh = (it.n / max) * (h - 14);
+        if (hh > 0) { doc.setFillColor(it.color); doc.roundedRect(x, base - hh, w, hh, 0.8, 0.8, 'F'); }
+        font('s', 7.2, C.ink); doc.text(String(it.n), x + w / 2, base - hh - 1.4, { align: 'center' });
+        font('n', 7, C.mut); doc.text(it.label, x + w / 2, base + 3.8, { align: 'center' });
+      });
+      P.y = base + 8;
+    }
+    // ---- 1. events by month ----
+    if (CH.months.length) {
+      section('Events by month', 46);
+      vbars(CH.months.map((m) => ({ label: m.label, n: m.n, color: m.sem === 'odd' ? C.odd : C.even })), 40);
+      legend([[C.odd, 'Odd semester'], [C.even, 'Even semester']], M, P.y); P.y += 8;
+    }
+    // ---- 2. top 10 bodies: lead vs association ----
+    const LEAD = '#4f46e5', ASSOC = '#06b6d4';
+    section('Top 10 bodies by number of events (as lead and in association)', 64);
+    space(10 * 5.8 + 8); legend([[LEAD, 'As lead organiser'], [ASSOC, 'In association']], M, P.y); P.y += 3;
+    hbars(CH.laRows.slice(0, 10).map((r) => ({ label: r.club, segs: [[r.lead, LEAD], [r.assoc, ASSOC]], total: r.lead + r.assoc })), { labelW: 52, rowH: 5.8 });
+    P.y += 4;
+    // ---- 3. events by type ----
+    const tTot = CH.types.reduce((t, r) => t + r[1], 0) || 1;
+    section('Events by event type', Math.min(CH.types.length, 16) * 5.2 + 8);
+    hbars(CH.types.slice(0, 16).map(([k, v]) => ({ label: k, segs: [[v, '#6366f1']], total: v })), { labelW: 62, rowH: 5.2, suffix: (r) => `  (${(r.total / tTot * 100).toFixed(1)}%)` });
+    P.y += 4;
+    // ---- 4. day of week ----
+    section(`Events by day of the week · ${CH.fri} on Fridays`, 50);
+    const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], DI = [1, 2, 3, 4, 5, 6, 0];
+    vbars(DN.map((l, i) => ({ label: l, n: CH.dow[DI[i]], color: DI[i] === 5 ? C.maroon : DI[i] === 0 || DI[i] === 6 ? C.even : '#a5b4fc' })), 42);
+    legend([[C.maroon, 'Friday'], [C.even, 'Weekend'], ['#a5b4fc', 'Other weekdays']], M, P.y); font('n', 6.6, C.mut); doc.text('Counted by the day an event starts.', M + CW, P.y, { align: 'right' }); P.y += 9;
+    // ---- 5. weekend events ----
+    space(Math.min(15, CH.wkRows.length) * 5.4 + 48);  // keep the weekend section on one page
+    section('Events on Saturdays and Sundays', 40);
+    kpis([['Weekend events', CH.wk.total, 'held on a Saturday or Sunday'], ['On Saturdays', CH.wk.sat, ''], ['On Sundays', CH.wk.sun, ''], ['Bodies', CH.wk.bodies, 'with weekend events']], 21);
+    if (CH.wkRows.length) {
+      space(Math.min(15, CH.wkRows.length) * 5.4 + 8); legend([[C.odd, 'Saturday'], [C.even, 'Sunday']], M, P.y); P.y += 3;
+      hbars(CH.wkRows.slice(0, 15).map((r) => ({ label: r.club, segs: [[r.sat, C.odd], [r.sun, C.even]], total: r.wk })), { labelW: 52, rowH: 5.4 });
+      font('n', 6.6, C.mut); doc.text('An event held over a Saturday and Sunday counts under both days but once in the total.', M, P.y); P.y += 8;
+    }
+    // ---- body types table ----
+    section('By body type', 30);
+    doc.autoTable(tableBase({ startY: P.y, head: [['Body type', 'Bodies', 'Active', 'Events', 'Share']],
+      body: D.catRows.map((r) => [r.k, r.bodies, r.active, r.ev, r.share + '%']), columnStyles: { 0: { font: 'InterSB' }, 1: { halign: 'right', cellWidth: 22 }, 2: { halign: 'right', cellWidth: 22 }, 3: { halign: 'right', cellWidth: 22 }, 4: { halign: 'right', cellWidth: 22 } } }));
+    P.y = doc.lastAutoTable.finalY + 4; font('n', 6.6, C.mut); doc.text('An event run jointly by bodies of different types counts once in each.', M, P.y); P.y += 9;
+    // ---- attention ----
     section(`Bodies needing attention (${D.thr} or fewer events)`, 20);
     if (!D.low.length) { font('n', 8.5, C.mut); doc.text('Every body is above the threshold.', M, P.y); P.y += 8; }
     else {
       const lowRows = D.low.slice().sort((x, y2) => x.n - y2.n || x.club.localeCompare(y2.club)).map((r) => { const l = D.lastOf[r.club]; return Object.assign([r.club, D.cats[r.club] || 'Other', r.n, l ? fmtDate(l) : 'None since ' + fmtDate(D.dataStart)], { __club: r.club }); });
       doc.autoTable(tableBase(Object.assign({ startY: P.y, head: [['Body', 'Type', 'Events', 'Last event on record']], body: lowRows, columnStyles: { 2: { halign: 'right', font: 'Inter', fontStyle: 'bold', cellWidth: 16 }, 3: { cellWidth: 40 }, 1: { cellWidth: 46 } } }, logoCol(0))));
     }
-    // all bodies
+    // ---- all bodies (with lead / association split) ----
     doc.addPage(); P.y = 20; section('All bodies', 10);
-    const T = D.tgt;
-    const head = ['#', 'Body', 'Type'].concat(D.sem === 'all' ? ['Odd', 'Even'] : []).concat(['Events']).concat(T ? ['Wknd'] : []).concat(prev ? ['Last yr', 'Change'] : []).concat([T ? 'Target' : 'Status']);
+    const T = D.tgt, LA = {}; CH.laRows.forEach((r) => { LA[r.club] = r; });
+    const head = ['#', 'Body', 'Type', 'Lead', 'Assoc.', 'Events'].concat(T ? ['Wknd'] : []).concat(prev ? ['Last yr', 'Change'] : []).concat([T ? 'Target' : 'Status']);
     const allRows = D.rows.map((r, i) => {
-      const pvN = D.pv(r.club), tp = T ? T.per[r.club] : null;
+      const pvN = D.pv(r.club), tp = T ? T.per[r.club] : null, la = LA[r.club] || { lead: 0, assoc: 0 };
       const status = T ? ({ met: 'Met', ontrack: 'On track', behind: 'Behind', missed: 'Not met', upcoming: 'Not started' })[tp.st] : (r.n === 0 ? 'No events' : r.n <= D.thr ? 'Low activity' : 'Active');
-      const row = [i + 1, r.club, D.cats[r.club] || 'Other'].concat(D.sem === 'all' ? [r.odd, r.even] : []).concat([r.n]).concat(T ? [tp.wk] : []).concat(prev ? [pvN, r.n - pvN === 0 ? '±0' : (r.n - pvN > 0 ? '+' : '') + (r.n - pvN)] : []).concat([status]);
+      const row = [i + 1, r.club, D.cats[r.club] || 'Other', la.lead, la.assoc, r.n].concat(T ? [tp.wk] : []).concat(prev ? [pvN, r.n - pvN === 0 ? '±0' : (r.n - pvN > 0 ? '+' : '') + (r.n - pvN)] : []).concat([status]);
       return Object.assign(row, { __club: r.club, __n: r.n, __d: prev ? r.n - pvN : 0, __st: tp ? tp.st : null, __wst: tp ? tp.wst : null });
     });
     const nCols = head.length, chIdx = prev ? nCols - 2 : -1, stIdx = nCols - 1, evIdx = head.indexOf('Events'), wkIdx = head.indexOf('Wknd');
     const cs = { 0: { cellWidth: 8.5, textColor: C.mut }, 2: { cellWidth: 27 } };
-    head.forEach((h2, i) => { if (i > 2) cs[i] = { halign: 'right', cellWidth: h2 === 'Change' || h2 === 'Last yr' ? 13 : 11.5 }; });
+    head.forEach((h2, i) => { if (i > 2) cs[i] = { halign: 'right', cellWidth: h2 === 'Change' || h2 === 'Last yr' || h2 === 'Assoc.' ? 13 : 11.5 }; });
     cs[evIdx] = { halign: 'right', cellWidth: 13, font: 'Inter', fontStyle: 'bold' }; cs[stIdx] = { cellWidth: 20, font: 'InterSB' };
     const lc = logoCol(1, coordSub);
     doc.autoTable(tableBase({ startY: P.y, head: [head], body: allRows, columnStyles: cs,
@@ -360,13 +433,7 @@
         if (h.column.index === wkIdx) h.cell.styles.textColor = raw.__wst === 'met' ? C.up : C.ink;
         if (h.column.index === stIdx) h.cell.styles.textColor = raw.__st ? STATUS_COLOR[raw.__st] : raw.__n === 0 ? C.dn : raw.__n <= D.thr ? '#b45309' : C.up; },
       didDrawCell: lc.didDrawCell }));
-    if (T) { const fy = doc.lastAutoTable.finalY + 5; font('n', 6.6, C.mut); doc.text(doc.splitTextToSize(`Wknd = events on a Saturday or Sunday. Target: ${T.events} events (${T.weekend} on weekends) per body for the period; "On track" compares with the share of the target expected by ${fmtDate(today)}.`, CW), M, fy); }
-    // events
-    doc.addPage(); P.y = 20; section('Event list (' + D.evs.length + ')', 10);
-    doc.autoTable(tableBase({ startY: P.y, head: [['Date', 'Event', 'Organised by', 'Type', 'Level']],
-      body: D.evs.map((e) => [fmtDate(e.date) + (e.end && e.end !== e.date ? '\n– ' + fmtDate(e.end) : ''), e.title, e.clubs.join(', '), e.type || '', e.level || '']),
-      styles: { font: 'Inter', fontSize: 7.4, textColor: C.ink, cellPadding: { top: 1.4, bottom: 1.4, left: 1.8, right: 1.8 }, overflow: 'linebreak', valign: 'top' },
-      columnStyles: { 0: { cellWidth: 22, textColor: C.acc, font: 'InterSB' }, 2: { cellWidth: 40 }, 3: { cellWidth: 26 }, 4: { cellWidth: 20 } } }));
+    { const fy = doc.lastAutoTable.finalY + 5; font('n', 6.6, C.mut); doc.text(doc.splitTextToSize(`Lead = the body named first as organiser; Assoc. = took part "in association with" another organiser. An event is counted under every body named on it.` + (T ? ` Wknd = events on a Saturday or Sunday. Target: ${T.events} events (${T.weekend} on weekends) per body for the period; "On track" compares with the share of the target expected by ${fmtDate(today)}.` : ''), CW), M, fy); }
     K.footer();
     doc.setProperties({ title: 'RSET Consolidated Event Report – ' + D.period, subject: 'Consolidated event report – ' + D.period, creator: 'RSET Event Analytics' });
     return doc;
