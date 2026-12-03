@@ -12,7 +12,7 @@ import html, json, re, sys, time, urllib.request
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 
-START_DATE = date(2026, 6, 1)  # extend back once RSET IT sends the 2021-26 export
+START_DATE = date(2023, 7, 1)  # RSET IT export (RSMS) starts in academic year 2023-24
 BASE = "https://www.rajagiritech.ac.in/Home/index.asp?offset={}"
 DETAIL = "https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID={}"
 HERE = Path(__file__).resolve().parent
@@ -26,7 +26,7 @@ CLUBS = {
     "Articon": [],
     "ASME": [],
     "Astronomy Club": [],
-    "BIS Students Chapter": ["BIS Student Chapter", "BIS Standards Club"],
+    "BIS Students Chapter": ["BIS Student Chapter", "BIS Standards Club", "BIS Circuit branches", "BIS Circuit branch"],
     "Bureau of Indian Standards (BIS)": ["Bureau of Indian Standards"],
     "CSI": ["Computer Society of India"],
     "CyberBlitz": ["Cyber Blitz"],
@@ -197,7 +197,8 @@ def main():
     # The site's Previous/Next buttons jump straight to the nearest day that has
     # events, so follow them instead of stepping one calendar day at a time.
     seen = set()
-    for title, first in (("Next Day", 1), ("Previous Day", 0)):
+    offline = "--offline" in sys.argv  # rebuild outputs from saved data only; no website requests
+    for title, first in (() if offline else (("Next Day", 1), ("Previous Day", 0))):
         off, steps = first, 0
         while off is not None and steps < (120 if title == "Next Day" else 3000):
             steps += 1
@@ -219,7 +220,7 @@ def main():
     # Fetch detail pages we don't have yet (and refresh upcoming ones)
     fetched = 0
     for eid, ev in cache.items():
-        if "organiser" in ev and ev["listed_day"] < today.isoformat():
+        if offline or "organiser" in ev and ev["listed_day"] < today.isoformat():
             continue
         try:
             ev.update(parse_detail(get(DETAIL.format(eid))))
@@ -233,17 +234,32 @@ def main():
 
     cache_file.write_text(json.dumps(cache, indent=0, ensure_ascii=False, sort_keys=True))
 
-    out = []
-    for ev in cache.values():
+    # Merge: the RSET IT export (export_events.json) is the main record; the website
+    # cache adds venues and fills in events newer than the export.
+    export_file = HERE / "export_events.json"
+    export = json.loads(export_file.read_text()) if export_file.exists() else {}
+    merged = {}
+    for eid, x in export.items():
+        c = cache.get(eid, {})
+        merged[eid] = {"id": eid, "title": x["title"] or c.get("title", ""), "date": x["date"], "end": x.get("end", x["date"]),
+                       "type": x.get("type", ""), "level": x.get("level") or c.get("level", ""), "venue": c.get("venue", ""),
+                       "organiser": x["organiser"], "match": x["organiser"] + " | " + c.get("organiser", "") + " | " + c.get("listed_org", "")}
+    for eid, ev in cache.items():
+        if eid in merged:
+            continue
         d = parse_date(ev.get("date_text", "")) or date.fromisoformat(ev["listed_day"])
-        if d < START_DATE:
+        merged[eid] = {"id": eid, "title": ev["title"], "date": d.isoformat(), "end": d.isoformat(), "type": "",
+                       "level": ev.get("level", ""), "venue": ev.get("venue", ""),
+                       "organiser": ev.get("organiser") or ev["listed_org"],
+                       "match": ev.get("organiser", "") + " | " + ev["listed_org"]}
+    out = []
+    for ev in merged.values():
+        if ev["date"] < START_DATE.isoformat():
             continue
-        clubs = match_clubs(ev.get("organiser", "") + " | " + ev["listed_org"])
-        if not clubs:
-            continue
-        out.append({"id": ev["id"], "title": ev["title"], "date": d.isoformat(),
-                    "clubs": clubs, "organiser": ev.get("organiser") or ev["listed_org"],
-                    "venue": ev.get("venue", ""), "level": ev.get("level", "")})
+        clubs = match_clubs(ev.pop("match"))
+        if clubs:
+            ev["clubs"] = clubs
+            out.append(ev)
     out.sort(key=lambda e: e["date"])
     data = {"updated": datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST"),
             "start": START_DATE.isoformat(), "clubs": list(CLUBS),
@@ -259,8 +275,7 @@ def main():
             {"label": "Collector", "value": "scrape.py in ~/rset-club-dashboard"}]
     (HERE / "dash_events.json").write_text(json.dumps({"rows": rows, "meta": meta}, ensure_ascii=False))
     (HERE / "clubs.json").write_text(json.dumps([{"club": c} for c in CLUBS], ensure_ascii=False))
-    unmatched = sorted({ev.get("organiser") or ev["listed_org"] for ev in cache.values()
-                        if not match_clubs(ev.get("organiser", "") + " | " + ev["listed_org"])})
+    unmatched = sorted({ev["organiser"] for ev in merged.values() if "clubs" not in ev})
     (HERE / "unmatched_organisers.txt").write_text("\n".join(unmatched))
     print(f"{len(cache)} events total, {len(out)} club events since {START_DATE}")
 

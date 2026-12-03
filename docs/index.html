@@ -188,6 +188,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
   <div class="wrap">
     <label class="field"><span>Academic year</span><select id="f-ay"></select></label>
     <label class="field"><span>Type</span><select id="f-cat"></select></label>
+    <label class="field"><span>Event type</span><select id="f-etype"></select></label>
     <div class="field"><span>Semester</span>
       <div class="seg" id="f-sem" role="group" aria-label="Semester">
         <button type="button" data-v="all" aria-pressed="true">Full year</button>
@@ -233,7 +234,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
           </div>
         </div>
       </div>
-      <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--odd)"></i>Odd semester</span><span><i style="background:var(--even)"></i>Even semester</span><span id="prev-legend">Grey figure: same period last year</span></div>
+      <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--odd)"></i>Odd semester</span><span><i style="background:var(--even)"></i>Even semester</span><span id="prev-legend">Grey figure: same period last year (to this date, if the period is still running)</span></div>
       <div class="bars" id="bars" role="list"></div>
       <div class="more"><button type="button" class="btn" id="bars-more">Show all clubs</button></div>
     </section>
@@ -277,11 +278,11 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
     </div>
     <div class="tablewrap">
       <table class="log">
-        <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club</th><th>Venue</th><th>Level</th></tr></thead>
+        <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club</th><th>Type</th><th>Level</th></tr></thead>
         <tbody id="rows"><tr><td colspan="6" class="empty">Loading events…</td></tr></tbody>
       </table>
     </div>
-    <p class="note">Academic year runs 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. An event run jointly by two clubs counts for each club, and once in the totals. Events come from the "Events @ RSET" listing on rajagiritech.ac.in and are matched to clubs by the organiser named on each event page.</p>
+    <p class="note">Multi-day events are counted once, in the semester they start. Academic year runs 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. An event run jointly by two clubs counts for each club, and once in the totals. Events come from the "Events @ RSET" listing on rajagiritech.ac.in and are matched to clubs by the organiser named on each event page.</p>
   </section>
 </main>
 
@@ -299,13 +300,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
   const ayLabel = (y) => `${y}-${String(y + 1).slice(2)}`;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
-  const S = { cat: '', ay: null, sem: 'all', cmp: true, sort: 'most', all: false, club: '', level: '', q: '', thr: 2 };
+  const S = { etype: '', cat: '', ay: null, sem: 'all', cmp: true, sort: 'most', all: false, club: '', level: '', q: '', thr: 2 };
   let DATA_START = '2021-07-01', CLUBS = [], EVENTS = [], AYS = [], CUR_AY, ALL_CLUBS = [], ALL_EVENTS = [], CATS = {};
 
   function applyCat() {
     CLUBS = S.cat ? ALL_CLUBS.filter((c) => CATS[c] === S.cat) : ALL_CLUBS.slice();
     const set = new Set(CLUBS);
-    EVENTS = ALL_EVENTS.filter((e) => e.clubs.some((c) => set.has(c))).map((e) => (S.cat ? { ...e, clubs: e.clubs.filter((c) => set.has(c)) } : e));
+    EVENTS = ALL_EVENTS.filter((e) => !S.etype || (e.type || 'Not stated') === S.etype).filter((e) => e.clubs.some((c) => set.has(c))).map((e) => (S.cat ? { ...e, clubs: e.clubs.filter((c) => set.has(c)) } : e));
     if (S.club && !set.has(S.club)) S.club = '';
     const fc = $('f-club');
     fc.replaceChildren(new Option(S.cat ? 'All ' + S.cat.toLowerCase() : 'All clubs', ''), ...CLUBS.slice().sort((a, b) => a.localeCompare(b)).map((c) => new Option(c, c)));
@@ -319,12 +320,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
     return [`${ay}-07-01`, `${ay + 1}-06-30`];
   }
   const inPeriod = (e, ay, sem) => (ay === 'all' || e.ay === ay) && (sem === 'all' || e.sem === sem);
-  const periodName = (ay, sem) => (S.cat ? S.cat + ', ' : '') + periodName0(ay, sem);
+  const periodName = (ay, sem) => (S.cat ? S.cat + ', ' : '') + (S.etype ? S.etype + ' events, ' : '') + periodName0(ay, sem);
   const periodName0 = (ay, sem) => (ay === 'all' ? `${ayLabel(AYS[0])} to ${ayLabel(AYS[AYS.length - 1])}` : ayLabel(ay)) +
     (sem === 'odd' ? ', odd semester' : sem === 'even' ? ', even semester' : '');
 
-  function stats(ay, sem) {
-    const evs = EVENTS.filter((e) => inPeriod(e, ay, sem));
+  function stats(ay, sem, cutoff) {
+    const evs = EVENTS.filter((e) => inPeriod(e, ay, sem) && (!cutoff || e.date <= cutoff));
     const per = new Map(CLUBS.map((c) => [c, { club: c, n: 0, odd: 0, even: 0 }]));
     evs.forEach((e) => e.clubs.forEach((c) => { const r = per.get(c); if (r) { r.n++; r[e.sem]++; } }));
     const rows = [...per.values()];
@@ -346,10 +347,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
     applyCat();
     const cur = stats(S.ay, S.sem);
     const canCmp = S.cmp && S.ay !== 'all' && AYS.includes(S.ay - 1) && rangeOf(S.ay - 1, S.sem)[0] >= DATA_START;
-    const prev = canCmp ? stats(S.ay - 1, S.sem) : null;
-    const prevName = canCmp ? periodName(S.ay - 1, S.sem) : '';
     const [a, b] = rangeOf(S.ay, S.sem);
     const ongoing = TODAY >= a && TODAY <= b;
+    // For a period still running, compare with the same point in the previous year
+    const cut = ongoing ? (+TODAY.slice(0, 4) - 1) + TODAY.slice(4) : null;
+    const prev = canCmp ? stats(S.ay - 1, S.sem, cut) : null;
+    const prevName = canCmp ? periodName(S.ay - 1, S.sem) + (cut ? ` up to ${fmtDate(cut)}` : '') : '';
     $('range').innerHTML = '';
     $('range').append('Showing ', Object.assign(el('b'), { textContent: `${fmtDate(a)} – ${fmtDate(b)}` }), ongoing ? ' (in progress)' : '');
 
@@ -363,14 +366,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
     if (prev) {
       const d = cur.events - prev.events;
       lede.append(`, and total activity is ${d === 0 ? 'level with' : d > 0 ? 'up ' + d + ' on' : 'down ' + -d + ' on'} ${prevName}`);
-      if (ongoing) lede.append(' (this period is still running)');
     }
     lede.append('.');
 
     // KPIs
     const foot = (id, ...parts) => { const f = $(id); f.replaceChildren(...parts.filter(Boolean)); };
     $('k-events').textContent = fmtN(cur.events);
-    foot('k-events-f', prev && delta(cur.events, prev.events), prev ? `vs ${prev.events} in ${ayLabel(S.ay - 1)}` : 'Unique events in period');
+    foot('k-events-f', prev && delta(cur.events, prev.events), prev ? `vs ${prev.events} in ${ayLabel(S.ay - 1)}${cut ? ' by this date' : ''}` : 'Unique events in period');
     $('k-active').textContent = cur.active;
     foot('k-active-f', prev && delta(cur.active, prev.active), `of ${CLUBS.length} clubs held an event`);
     $('k-avg').textContent = cur.avg.toFixed(1);
@@ -590,7 +592,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
       t.append(a); if (e.date >= TODAY) t.append(el('span', 'up', 'UPCOMING'));
       const c = el('td'); e.clubs.forEach((k) => c.append(el('span', 'tag', k)));
       const s = el('td'); s.append(el('span', 'sem ' + (e.sem === 'odd' ? 'o' : 'e'), `${ayLabel(e.ay)} ${e.sem === 'odd' ? 'Odd' : 'Even'}`));
-      tr.append(el('td', 'd', fmtDate(e.date)), s, t, c, el('td', null, e.venue || '—'), el('td', null, e.level || '—'));
+      const dt = el('td', 'd', fmtDate(e.date)); if (e.end && e.end !== e.date) dt.append(el('div', 'count', 'to ' + fmtDate(e.end)));
+      if (e.venue) t.append(el('div', 'count', e.venue));
+      tr.append(dt, s, t, c, el('td', null, e.type || '—'), el('td', null, e.level || '—'));
       return tr;
     }));
   }
@@ -603,8 +607,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
   function csv() {
     const rows = filteredRows();
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = [['Date', 'Academic year', 'Semester', 'Event', 'Clubs', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
-      .concat(rows.map((e) => [e.date, ayLabel(e.ay), e.sem, e.title, e.clubs.join('; '), e.organiser, e.venue, e.level, `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${e.id}`].map(esc).join(',')));
+    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
+      .concat(rows.map((e) => [e.date, e.end || e.date, ayLabel(e.ay), e.sem, e.title, e.type, e.clubs.join('; '), e.organiser, e.venue, e.level, `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${e.id}`].map(esc).join(',')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `rset-club-events_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}_${S.sem}${S.club ? '_' + S.club.replace(/\W+/g, '-') : ''}.csv`;
@@ -631,7 +635,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
     $('synced').textContent = data.updated || '—';
     if ((data.start || '') > '2021-07-01') {
       const c = $('coverage'); c.hidden = false;
-      c.textContent = `Data currently starts on ${fmtDate(data.start)}. Earlier academic years (from 2021-22) will be added once the export from RSET IT arrives, so figures for ${ayLabel(ayOf(data.start))} are incomplete.`;
+      c.textContent = `Data covers events from ${fmtDate(data.start)} (academic year ${ayLabel(ayOf(data.start))}) onwards: the RSMS export from RSET IT, plus the RSET website for newer events. Earlier years are not included.`;
     }
     const ay = $('f-ay');
     ay.replaceChildren(...AYS.slice().reverse().map((y) => new Option(ayLabel(y) + (y === CUR_AY ? ' (current)' : ''), String(y))), new Option('All years', 'all'));
@@ -647,6 +651,10 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding-botto
     const fcat = $('f-cat');
     fcat.replaceChildren(new Option(`All types (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
     fcat.addEventListener('change', () => { S.cat = fcat.value; render(); });
+    const et = d3.rollups(ALL_EVENTS, (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
+    const fet = $('f-etype');
+    fet.replaceChildren(new Option('All event types', ''), ...et.map(([t, n]) => new Option(`${t} (${n})`, t)));
+    fet.addEventListener('change', () => { S.etype = fet.value; render(); });
     const fc = $('f-club');
     fc.addEventListener('change', () => setClub(fc.value));
     const levels = [...new Set(EVENTS.map((e) => e.level || 'Not stated'))].sort();
