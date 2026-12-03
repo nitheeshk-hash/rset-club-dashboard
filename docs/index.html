@@ -216,7 +216,9 @@ input:focus, .sel:focus, button:focus-visible, a:focus-visible { outline: 2px so
   transition: transform .22s, box-shadow .22s, border-color .22s; box-shadow: var(--shadow); }
 .cc:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--a1) 35%, var(--line)); box-shadow: 0 20px 40px -20px rgba(79,70,229,.45); }
 @media (prefers-reduced-motion: no-preference) { .cc.pop { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; } }
-.cc-top { display: flex; gap: 10px; align-items: center; }
+.cc-top { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.cc-top > div { flex: 1; min-width: 0; }
+.cards > .cc { min-width: 0; }
 .av { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 12px; flex: none; }
 .av.has-logo { width: 46px; height: 46px; background: #fff; padding: 4px; box-shadow: inset 0 0 0 1px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.06); }
 .av.has-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
@@ -232,6 +234,13 @@ input:focus, .sel:focus, button:focus-visible, a:focus-visible { outline: 2px so
 .dlogo.has-logo { width: 72px; height: 72px; padding: 7px; }
 .cc-name { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
 .cc-cat { font-size: 11px; color: var(--muted); }
+.cc-coord { font-size: 11.5px; color: var(--muted); margin-top: 3px; display: flex; gap: 5px; align-items: center; min-width: 0; }
+.cc-coord span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-coord b { flex: none; font-weight: 600; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.dcoord { display: grid; gap: 6px; margin: 12px 0 2px; font-size: 13px; }
+.dcoord div { display: flex; gap: 8px; align-items: baseline; }
+.dcoord b { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--hero-muted); min-width: 64px; font-weight: 600; }
+.dcoord span { color: var(--hero-ink); }
 .cc-mid { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .cc-n { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .cc-n small { font-family: var(--body); font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; }
@@ -419,7 +428,7 @@ footer a { color: var(--a1); }
 
   <section class="pane" id="p-clubs" role="tabpanel" hidden>
     <div class="toolbar">
-      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="c-q" placeholder="Find a club or body" aria-label="Find a club"></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="c-q" placeholder="Find a club, body or coordinator" aria-label="Find a club or coordinator"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <div class="seg" id="c-sort" role="group" aria-label="Sort"><span class="thumb"></span>
           <button type="button" data-v="most" aria-pressed="true">Most</button><button type="button" data-v="least" aria-pressed="false">Fewest</button><button type="button" data-v="rise" aria-pressed="false">Biggest change</button><button type="button" data-v="az" aria-pressed="false">A–Z</button></div>
@@ -469,6 +478,7 @@ footer a { color: var(--a1); }
   <div class="dhead"><div class="aurora"></div>
     <div class="dtop"><div><span id="d-logo"></span><div class="eyebrow" id="d-cat">—</div><h3 id="d-name">—</h3></div>
       <button class="icon-btn" id="d-close" type="button" aria-label="Close club details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="dcoord" id="d-coord"></div>
     <div class="dstats" id="d-stats"></div>
   </div>
   <div class="dbody">
@@ -496,6 +506,7 @@ footer a { color: var(--a1); }
   const eventUrl = (id) => `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(id)}`;
 
   const S = { ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
+  let COORD = {};
   let DATA_START = '2023-07-01', ALL_CLUBS = [], ALL_EVENTS = [], CATS = {}, CLUBS = [], EVENTS = [], AYS = [], CUR_AY;
   let animateCards = true;
 
@@ -787,7 +798,8 @@ footer a { color: var(--a1); }
     $('cards').hidden = S.view !== 'cards'; $('matrix-panel').hidden = S.view !== 'matrix';
     const q = S.cq.toLowerCase();
     const pv = (c) => (X.prev ? (X.prev.per.get(c) || { n: 0 }).n : 0);
-    let rows = X.cur.rows.filter((r) => !q || r.club.toLowerCase().includes(q));
+    const coordTxt = (c) => { const co = COORD[c]; return co ? (co.faculty.concat(co.student)).join(' ').toLowerCase() : ''; };
+    let rows = X.cur.rows.filter((r) => !q || r.club.toLowerCase().includes(q) || coordTxt(r.club).includes(q));
     if (S.sort === 'most') rows.sort((a, b) => b.n - a.n || a.club.localeCompare(b.club));
     else if (S.sort === 'least') rows.sort((a, b) => a.n - b.n || a.club.localeCompare(b.club));
     else if (S.sort === 'rise') rows.sort((a, b) => (b.n - pv(b.club)) - (a.n - pv(a.club)) || b.n - a.n);
@@ -802,7 +814,9 @@ footer a { color: var(--a1); }
       if (animateCards && !RM) c.style.animationDelay = Math.min(i * 22, 500) + 'ms';
       const cat = CATS[r.club] || 'Other', col = catColor(cat);
       const top = el('div', 'cc-top'); const av = avatar(r.club);
-      const nm = el('div'); nm.append(el('div', 'cc-name', r.club), el('div', 'cc-cat', cat)); top.append(av, nm);
+      const nm = el('div'); nm.style.minWidth = '0'; nm.append(el('div', 'cc-name', r.club), el('div', 'cc-cat', cat));
+      const co = COORD[r.club]; if (co && co.faculty.length) { const d = el('div', 'cc-coord'); d.append(el('b', null, 'Faculty')); const sp = el('span', null, co.faculty.join(', ')); sp.title = 'Faculty coordinator' + (co.faculty.length > 1 ? 's' : '') + ': ' + co.faculty.join(', ') + (co.student.length ? '\nStudent coordinator' + (co.student.length > 1 ? 's' : '') + ': ' + co.student.join(', ') : ''); d.append(sp); nm.append(d); }
+      top.append(av, nm);
       const mid = el('div', 'cc-mid'); const n = el('div', 'cc-n', String(r.n)); n.append(el('small', null, r.n === 1 ? 'event' : 'events'));
       const right = el('div', 'cc-r');
       right.append(el('span', 'chip ' + (r.n === 0 ? 'bad' : r.n <= S.thr ? 'warn' : 'ok'), r.n === 0 ? 'No events' : r.n <= S.thr ? 'Low activity' : 'Active'));
@@ -931,6 +945,7 @@ footer a { color: var(--a1); }
     const chg = (a, b) => (b == null ? '' : a - b === 0 ? '<span class="z">±0</span>' : a > b ? `<span class="up">▲ ${a - b}</span>` : `<span class="dn">▼ ${b - a}</span>`);
     const status = (n) => (n === 0 ? '<span class="st bad">No events</span>' : n <= S.thr ? '<span class="st warn">Low activity</span>' : '<span class="st ok">Active</span>');
     const logo = (c) => (LOGOS[c] ? [].concat(LOGOS[c]).map((x) => `<img class="cl${DARK_LOGOS.has(x) ? ' dk' : ''}" src="${abs('logos/' + x + '.png')}" alt="">`).join('').replace(/^(.*<img.*<img.*)$/, '<span class="stk">$1</span>') : `<span class="cl ini">${H(initials(c))}</span>`);
+    const coordLine = (c) => { const co = COORD[c]; if (!co) return ''; const p = []; if (co.faculty.length) p.push('Faculty: ' + co.faculty.join(', ')); if (co.student.length) p.push('Students: ' + co.student.join(', ')); return p.length ? `<div class="co">${H(p.join(' · '))}</div>` : ''; };
     const rows = cur.rows.slice().sort((a, b) => b.n - a.n || a.club.localeCompare(b.club));
     const low = rows.filter((r) => r.n <= S.thr);
     const cats = [...new Set(CLUBS.map((c) => CATS[c] || 'Other'))].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b));
@@ -968,6 +983,7 @@ td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: mid
 td.n, th.n { text-align: right; } td.b { font-weight: 600; }
 .cw { display: flex; align-items: center; gap: 8px; }
 .cl { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.co { font-size: 10.5px; color: var(--mut); margin-top: 1px; }
 .cl.dk { background: #0b2a4a; border-radius: 5px; padding: 2px; }
 .stk { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 34px; flex: none; } .stk .cl { height: 16px; width: auto; max-width: 34px; }
 .ini { display: inline-grid; place-items: center; border-radius: 5px; background: #e0e7ff; color: #3730a3; font-size: 8px; font-weight: 700; }
@@ -1009,7 +1025,7 @@ ${low.slice().sort((a, b) => a.n - b.n || a.club.localeCompare(b.club)).map((r) 
 </tbody></table></div>` : '<p class="note">Every body is above the threshold.</p>'}
 <h2 class="pb">All bodies</h2>
 <div class="tw"><table><thead><tr><th>#</th><th>Body</th><th>Type</th>${S.sem === 'all' ? '<th class="n">Odd</th><th class="n">Even</th>' : ''}<th class="n">Events</th>${prev ? '<th class="n">Last year</th><th class="n">Change</th>' : ''}<th>Status</th></tr></thead><tbody>
-${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}${H(r.club)}</span></td><td>${H(CATS[r.club] || 'Other')}</td>${S.sem === 'all' ? `<td class="n">${r.odd}</td><td class="n">${r.even}</td>` : ''}<td class="n b">${r.n}</td>${prev ? `<td class="n">${pv(r.club)}</td><td class="n">${chg(r.n, pv(r.club))}</td>` : ''}<td>${status(r.n)}</td></tr>`).join('')}
+${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<span>${H(r.club)}${coordLine(r.club)}</span></span></td><td>${H(CATS[r.club] || 'Other')}</td>${S.sem === 'all' ? `<td class="n">${r.odd}</td><td class="n">${r.even}</td>` : ''}<td class="n b">${r.n}</td>${prev ? `<td class="n">${pv(r.club)}</td><td class="n">${chg(r.n, pv(r.club))}</td>` : ''}<td>${status(r.n)}</td></tr>`).join('')}
 </tbody></table></div>
 <h2 class="pb">Event list (${evs.length})</h2>
 <div class="tw"><table class="ev"><thead><tr><th>Date</th><th>Event</th><th>Organised by</th><th>Type</th><th>Level</th></tr></thead><tbody>
@@ -1019,8 +1035,8 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
 </div></body></html>`;
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const csvLines = [['RSET Event Analytics – consolidated report'], ['Period', period, `${X.a} to ${X.b}`], ['Filters', filters], ['Generated', TODAY], [],
-      ['Body', 'Body type', 'Odd semester', 'Even semester', 'Events'].concat(prev ? ['Last year', 'Change'] : []).concat(['Status', 'Last event'])]
-      .concat(rows.map((r) => [r.club, CATS[r.club] || 'Other', r.odd, r.even, r.n].concat(prev ? [pv(r.club), r.n - pv(r.club)] : []).concat([r.n === 0 ? 'No events' : r.n <= S.thr ? 'Low activity' : 'Active', lastOf(r.club) || ''])))
+      ['Body', 'Body type', 'Faculty coordinators', 'Student coordinators', 'Odd semester', 'Even semester', 'Events'].concat(prev ? ['Last year', 'Change'] : []).concat(['Status', 'Last event'])]
+      .concat(rows.map((r) => [r.club, CATS[r.club] || 'Other', ((COORD[r.club] || {}).faculty || []).join('; '), ((COORD[r.club] || {}).student || []).join('; '), r.odd, r.even, r.n].concat(prev ? [pv(r.club), r.n - pv(r.club)] : []).concat([r.n === 0 ? 'No events' : r.n <= S.thr ? 'Low activity' : 'Active', lastOf(r.club) || ''])))
       .concat([[], ['Events'], ['Date', 'End date', 'Event', 'Organised by', 'Event type', 'Level', 'Venue', 'Link']])
       .concat(evs.map((e) => [e.date, e.end || e.date, e.title, e.clubs.join('; '), e.type, e.level, e.venue, eventUrl(e.id)]))
       .map((r) => r.map(esc).join(',')).join('\n');
@@ -1052,6 +1068,7 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     const last = lastOf(c, mine);
     $('d-cat').textContent = CATS[c] || 'Other';
     $('d-name').textContent = c;
+    { const co = COORD[c], box = $('d-coord'); box.replaceChildren(); if (co) { [['Faculty', co.faculty], ['Students', co.student]].forEach(([k, v]) => { if (v.length) { const d = el('div'); d.append(el('b', null, k), el('span', null, v.join(', '))); box.append(d); } }); } box.hidden = !box.children.length; }
     { const a = avatar(c, 'dlogo'); a.id = 'd-logo'; $('d-logo').replaceWith(a); }
     const st = (v, l) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); return d; };
     $('d-stats').replaceChildren(st(String(inPer.length), S.ay === 'all' ? 'all years' : ayLabel(S.ay) + (S.sem !== 'all' ? ' · ' + S.sem : '')), st(String(mine.length), 'since ' + ayLabel(AYS[0])), st(last ? d3.utcFormat('%d %b %y')(new Date(last + 'T00:00:00Z')) : '—', 'last event'));
@@ -1164,9 +1181,10 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     if (['clubs', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
   }
 
+  const coordP = fetch('coordinators.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { COORD = (j && j.clubs) || {}; }).catch(() => {});
   fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(init)
+    .then((d) => coordP.then(() => init(d)))
     .catch((err) => { console.error(err); $('lede').textContent = 'The event data could not be loaded. Refresh the page to try again.'; });
 })();
 </script>

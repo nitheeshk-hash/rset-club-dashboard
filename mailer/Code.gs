@@ -61,6 +61,11 @@ function sheet_() {
     c.getRange(1, 1, 1, 5).setValues([['Club', 'Role', 'Name', 'Email', 'Updated']]).setFontWeight('bold');
     c.setFrozenRows(1);
   }
+  if (!ss.getSheetByName('Public names')) {
+    const pn = ss.insertSheet('Public names');
+    pn.getRange(1, 1, 1, 3).setValues([['Club', 'Role', 'Name']]).setFontWeight('bold');
+    pn.setFrozenRows(1);
+  }
   let l = ss.getSheetByName('Send log');
   if (!l) {
     l = ss.insertSheet('Send log');
@@ -206,6 +211,7 @@ function api_state() {
     signoff: p.getProperty('SIGNOFF') || DEFAULT_SIGNOFF,
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
+    show: showFlags_(),
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
   };
@@ -219,7 +225,29 @@ function api_saveCoordinators(rows) {
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 5).clearContent();
   if (clean.length) sh.getRange(2, 1, clean.length, 5).setValues(clean);
   log_([[new Date(), me, '—', '—', '—', '—', 'Coordinator list replaced (' + clean.length + ' rows)', 'UPLOAD']]);
+  writePublic_();
   return readCoordinators_();
+}
+
+/** Names only (never emails) for the public dashboard – this tab is the one published to the web. */
+function showFlags_() {
+  const p = props_();
+  return { fac: p.getProperty('SHOW_FAC') !== '0', stu: p.getProperty('SHOW_STU') !== '0' };
+}
+function writePublic_() {
+  const f = showFlags_();
+  const rows = readCoordinators_().filter((c) => c.name && ((c.role === 'Faculty' && f.fac) || (c.role === 'Student' && f.stu)))
+    .map((c) => [c.club, c.role, c.name]);
+  const sh = sheet_().getSheetByName('Public names');
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, 3).setValues(rows);
+  return rows.length;
+}
+function api_setShow(fac, stu) {
+  guard_();
+  props_().setProperty('SHOW_FAC', fac ? '1' : '0');
+  props_().setProperty('SHOW_STU', stu ? '1' : '0');
+  return writePublic_();
 }
 
 function api_saveSettings(skip, signoff) {
@@ -296,6 +324,7 @@ function log_(rows) {
 /** Run once from the editor to grant permissions and create the private Sheet. */
 function setup() {
   const ss = sheet_();
+  writePublic_();
   Logger.log('Sheet: ' + ss.getUrl());
   Logger.log('Clubs in dashboard: ' + data_().clubs.length);
   Logger.log('Mail quota left today: ' + MailApp.getRemainingDailyQuota());

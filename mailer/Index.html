@@ -71,6 +71,12 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     </div>
     <p class="small muted" style="margin:10px 0 0">The sheet needs a <b>Club</b> column and one or more <b>email</b> columns. Columns whose heading says “student” are treated as student coordinators, otherwise faculty. Several rows per club are fine.</p>
     <div id="missing" class="small muted" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:12px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px">
+      <b class="small">Show names on the public dashboard:</b>
+      <label class="chk small"><input type="checkbox" id="sh-fac"> Faculty coordinators</label>
+      <label class="chk small"><input type="checkbox" id="sh-stu"> Student coordinators</label>
+      <span class="small muted">Names only – email IDs are never shown. The dashboard picks up changes at its next daily update.</span>
+    </div>
     <div id="upload" style="display:none;margin-top:16px">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <b id="up-sum"></b>
@@ -163,6 +169,7 @@ async function load() {
   $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`;
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';
   if (ST.me === ST.owner) { $('access').style.display = ''; $('allowed').value = ST.allowed.join('\n'); }
+  $('sh-fac').checked = ST.show.fac; $('sh-stu').checked = ST.show.stu;
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
   renderCoord(); renderClubs();
 }
@@ -274,6 +281,10 @@ $('pv').addEventListener('click', async () => {
   catch (e) { toast('Preview failed: ' + e.message, 6000); }
   $('pv').disabled = false;
 });
+['sh-fac', 'sh-stu'].forEach((id) => $(id).addEventListener('change', async () => {
+  try { const n = await run('api_setShow', $('sh-fac').checked, $('sh-stu').checked); toast(n + ' names will be shown on the dashboard after its next update.'); }
+  catch (e) { toast('Could not save: ' + e.message, 6000); }
+}));
 $('pv-close').addEventListener('click', () => { $('pvbox').style.display = 'none'; });
 $('test').addEventListener('click', async () => {
   $('test').disabled = true;
