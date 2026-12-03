@@ -216,6 +216,14 @@ input:focus, .sel:focus, button:focus-visible, a:focus-visible { outline: 2px so
 @media (prefers-reduced-motion: no-preference) { .cc.pop { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; } }
 .cc-top { display: flex; gap: 10px; align-items: center; }
 .av { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 12px; flex: none; }
+.av.has-logo { width: 46px; height: 46px; background: #fff; padding: 4px; box-shadow: inset 0 0 0 1px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.06); }
+.av.has-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.av.dark-logo { background: #0b2a4a; }
+.av.sm { width: 26px; height: 26px; border-radius: 7px; font-size: 9px; }
+.av.sm.has-logo { width: 26px; height: 26px; padding: 2px; }
+.lname-w { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dlogo { width: 64px; height: 64px; border-radius: 14px; margin-bottom: 10px; }
+.dlogo.has-logo { width: 72px; height: 72px; padding: 7px; }
 .cc-name { font-weight: 600; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
 .cc-cat { font-size: 11px; color: var(--muted); }
 .cc-mid { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
@@ -451,7 +459,7 @@ footer a { color: var(--a1); }
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="d-name">
   <div class="dhead"><div class="aurora"></div>
-    <div class="dtop"><div><div class="eyebrow" id="d-cat">—</div><h3 id="d-name">—</h3></div>
+    <div class="dtop"><div><span id="d-logo"></span><div class="eyebrow" id="d-cat">—</div><h3 id="d-name">—</h3></div>
       <button class="icon-btn" id="d-close" type="button" aria-label="Close club details"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
     <div class="dstats" id="d-stats"></div>
   </div>
@@ -511,6 +519,17 @@ footer a { color: var(--a1); }
     t.style.top = Math.max(-10, y - t.offsetHeight - 12) + 'px';
   }
   const hideTip = (t) => t.classList.remove('on');
+  const LOGOS = { 'Hack Club': 'hack-club', 'Literary Forum': 'literary-forum', 'Mathematics Club': 'mathematics-club', 'NDLI Club': 'ndli-club', 'NSS': 'nss', 'Nature Club': 'nature-club', 'Dance Club': 'dance-club', 'Speakers Forum': 'speakers-forum', 'ACM Student Chapter': 'acm', 'BIS Students Chapter': 'bis', 'Bureau of Indian Standards (BIS)': 'bis', 'CSI': 'csi', 'IEEE': 'ieee', 'IEEE IAS': 'ieee-ias', 'IEEE SPS': 'ieee-sps', 'IEEE RAS': 'ieee-ras', 'IEEE WIE': 'ieee-wie', 'IETE': 'iete', 'IIW': 'iiw', 'IIW India Cochin Branch': 'iiw', 'Apptronics': 'apptronics', 'Articon': 'articon', 'CyberBlitz': 'cyberblitz', 'Electronauts': 'electronauts', 'Eluxtra': 'eluxtra', 'i-Trax': 'i-trax', 'IEDC & IIC': 'iic' };
+  const DARK_LOGOS = new Set(['ieee']);
+  function avatar(club, extra) {
+    const col = catColor(CATS[club] || 'Other'), f = LOGOS[club];
+    const av = el('span', 'av' + (extra ? ' ' + extra : ''));
+    const fallback = () => { av.className = 'av' + (extra ? ' ' + extra : ''); av.replaceChildren(initials(club)); av.style.background = `linear-gradient(135deg, ${col}, ${d3.color(col).darker(0.9)})`; };
+    if (!f) { fallback(); return av; }
+    av.classList.add('has-logo'); if (DARK_LOGOS.has(f)) av.classList.add('dark-logo');
+    const img = new Image(); img.src = 'logos/' + f + '.png'; img.alt = club + ' logo'; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = fallback;
+    av.append(img); return av;
+  }
   const initials = (n) => { const w = n.replace(/\(.*?\)/g, '').split(/[\s&\-]+/).filter((x) => /[A-Za-z0-9]/.test(x)); if (w.length === 1 || /^[A-Z0-9-]{2,5}$/.test(w[0])) return w[0].replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(); return (w[0][0] + w[1][0]).toUpperCase(); };
   const semKeys = () => AYS.flatMap((y) => [[y, 'odd'], [y, 'even']]);
   const fadeIn = (sel, delay = 0) => { if (!RM) sel.attr('opacity', 0).transition().delay(delay).duration(500).attr('opacity', 1); };
@@ -706,7 +725,7 @@ footer a { color: var(--a1); }
     $('board').replaceChildren(...rows.map((r, i) => {
       const b = el('button', 'lrow'); b.type = 'button';
       const mid = el('span', 'lmain'); const tr = el('span', 'ltrack'); const f = el('i'); f.dataset.w = (r.n / max * 100) + '%'; tr.append(f);
-      mid.append(el('span', 'lname', r.club), tr);
+      const nw = el('span', 'lname-w'); nw.append(avatar(r.club, 'sm'), el('span', 'lname', r.club)); mid.append(nw, tr);
       const v = el('span', 'lval'); v.append(el('b', null, String(r.n)));
       if (X.prev) { const p = X.prev.per.get(r.club); const dd = delta(r.n, p ? p.n : 0); if (dd) v.append(dd); }
       b.append(el('span', 'rank' + (i < 3 ? ' r' + (i + 1) : ''), String(i + 1)), mid, v);
@@ -773,7 +792,7 @@ footer a { color: var(--a1); }
       const c = el('button', 'cc' + (animateCards ? ' pop' : '')); c.type = 'button';
       if (animateCards && !RM) c.style.animationDelay = Math.min(i * 22, 500) + 'ms';
       const cat = CATS[r.club] || 'Other', col = catColor(cat);
-      const top = el('div', 'cc-top'); const av = el('span', 'av', initials(r.club)); av.style.background = `linear-gradient(135deg, ${col}, ${d3.color(col).darker(0.9)})`;
+      const top = el('div', 'cc-top'); const av = avatar(r.club);
       const nm = el('div'); nm.append(el('div', 'cc-name', r.club), el('div', 'cc-cat', cat)); top.append(av, nm);
       const mid = el('div', 'cc-mid'); const n = el('div', 'cc-n', String(r.n)); n.append(el('small', null, r.n === 1 ? 'event' : 'events'));
       const right = el('div', 'cc-r');
@@ -909,6 +928,7 @@ footer a { color: var(--a1); }
     const last = lastOf(c, mine);
     $('d-cat').textContent = CATS[c] || 'Other';
     $('d-name').textContent = c;
+    { const a = avatar(c, 'dlogo'); a.id = 'd-logo'; $('d-logo').replaceWith(a); }
     const st = (v, l) => { const d = el('div'); d.append(el('b', null, v), el('span', null, l)); return d; };
     $('d-stats').replaceChildren(st(String(inPer.length), S.ay === 'all' ? 'all years' : ayLabel(S.ay) + (S.sem !== 'all' ? ' · ' + S.sem : '')), st(String(mine.length), 'since ' + ayLabel(AYS[0])), st(last ? d3.utcFormat('%d %b %y')(new Date(last + 'T00:00:00Z')) : '—', 'last event'));
     const host = $('d-chart'); d3.select(host).selectAll('svg').remove();
