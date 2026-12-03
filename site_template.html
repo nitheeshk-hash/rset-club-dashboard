@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RSET Club Events</title>
+<meta name="description" content="Event statistics of RSET clubs, associations and professional bodies since 1 June 2026, updated daily.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!--STYLE-->
+<style>
+html, body { margin: 0; background: #070b14; min-height: 100%; }
+body { font-size: 14px; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+.rx-footer { max-width: 1280px; margin: 0 auto; color: var(--rx-muted); font-size: 12px; text-align: center; padding-top: 8px; }
+.rx-footer a { color: var(--rx-cyan); }
+</style>
+</head>
+<body>
+<div class="rx">
+<div class="rx-wrap">
+
+  <header class="rx-head" id="overview">
+    <div>
+      <div class="rx-eyebrow"><span class="rx-pulse"></span>RSET · Clubs, associations &amp; professional bodies</div>
+      <h1 class="rx-title">Club Events Command Centre</h1>
+      <p class="rx-lede">Since 1 June 2026, clubs have run <b id="lede-events">—</b> events. <b id="lede-leader">—</b> leads with <b id="lede-leader-n">—</b>, and <b id="lede-silent">—</b> clubs have not posted an event yet.</p>
+    </div>
+    <div class="rx-meta">
+      <span class="rx-chip">Window <b>1 Jun 2026 → today</b></span>
+      <span class="rx-chip">Source <b>Events @ RSET</b></span>
+      <span class="rx-chip">Synced <b id="synced">—</b></span>
+    </div>
+  </header>
+
+  <section class="rx-kpis" id="tiles">
+    <div class="rx-panel">
+      <div class="rx-label">Club events</div><div class="rx-kpi-accent">Σ</div>
+      <div class="rx-big" id="kpi-events">—</div>
+      <div class="rx-sub">Unique events since 1 Jun 2026</div>
+    </div>
+    <div class="rx-panel">
+      <div class="rx-label">Active clubs</div><div class="rx-kpi-accent">◎</div>
+      <div class="rx-big" id="kpi-active">—</div>
+      <div class="rx-sub">of <b id="kpi-clubs">—</b> clubs held at least one event</div>
+    </div>
+    <div class="rx-panel">
+      <div class="rx-label">Upcoming</div><div class="rx-kpi-accent">↗</div>
+      <div class="rx-big" id="kpi-upcoming">—</div>
+      <div class="rx-sub">Club events scheduled from today</div>
+    </div>
+    <div class="rx-panel">
+      <div class="rx-label">Most active</div><div class="rx-kpi-accent">★</div>
+      <div class="rx-big rx-name" id="kpi-leader">—</div>
+      <div class="rx-sub"><b id="kpi-leader-n">—</b> events in the window</div>
+    </div>
+  </section>
+
+  <div class="rx-grid">
+    <section class="rx-panel" id="by-club">
+      <div class="rx-ph">
+        <h2 class="rx-h">Activity by club</h2>
+        <span class="rx-hint">Click a club to filter the event log</span>
+      </div>
+      <div class="rx-bars" id="club-bars" role="list" aria-label="Number of events per club"></div>
+      <div class="rx-foot">
+        <button type="button" class="rx-btn" id="rx-toggle-bars"><span class="rx-show-all">Show all clubs</span><span class="rx-show-top" hidden>Show top 15</span></button>
+      </div>
+    </section>
+
+    <div class="rx-col">
+      <section class="rx-panel" id="by-month">
+        <div class="rx-ph"><h2 class="rx-h">Events per month</h2><span class="rx-hint">Unique club events</span></div>
+        <div class="rx-chart" id="month-chart"></div>
+      </section>
+      <section class="rx-panel" id="by-level">
+        <div class="rx-ph"><h2 class="rx-h">Event level</h2><span class="rx-hint">As tagged on the RSET site</span></div>
+        <div class="rx-ring" id="level-ring"></div>
+      </section>
+      <section class="rx-panel" id="silent">
+        <div class="rx-ph"><h2 class="rx-h">No events yet</h2><span class="rx-hint">Clubs with nothing listed since 1 Jun</span></div>
+        <div class="rx-silent" id="silent-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="rx-panel" id="log">
+    <div class="rx-ph">
+      <h2 class="rx-h">Event log</h2>
+      <span class="rx-count" id="log-count">—</span>
+    </div>
+    <div class="rx-tools">
+      <input class="rx-input" id="rx-search" type="search" placeholder="Search title, venue or organiser" aria-label="Search events">
+      <select class="rx-select" id="rx-club" aria-label="Filter by club"></select>
+    </div>
+    <div class="rx-tablewrap">
+      <table class="rx-table">
+        <thead><tr><th>Date</th><th>Event</th><th>Club</th><th>Venue</th><th>Level</th></tr></thead>
+        <tbody id="event-rows"><tr><td colspan="5" class="rx-empty">Loading events…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="rx-note">An event run jointly by two clubs is listed once under each club, and counted once in the totals. Events come from the "Events @ RSET" listing on rajagiritech.ac.in and are matched to clubs by the organiser named on each event page. Data refreshes every morning.</p>
+  </section>
+
+  <footer class="rx-footer">Data source: <a href="https://www.rajagiritech.ac.in/Home/index.asp" target="_blank" rel="noopener">rajagiritech.ac.in · Events @ RSET</a></footer>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function () {
+  const UI = { club: '', q: '', showAll: false };
+  const NOW = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // today in IST
+  const $ = (id) => document.getElementById(id);
+  const fmtDate = (s) => d3.utcFormat('%d %b %Y')(new Date(s + 'T00:00:00Z'));
+  let D = null; // {clubs, rows, events, byClub, totals, byMonth, byLevel}
+
+  function build(data) {
+    const clubs = data.clubs;
+    const events = data.events; // unique events, each with clubs[]
+    const rows = events.flatMap((e) => e.clubs.map((c) => ({ ...e, club: c })));
+    const per = new Map(clubs.map((c) => [c, 0]));
+    rows.forEach((r) => per.has(r.club) && per.set(r.club, per.get(r.club) + 1));
+    const byClub = [...per].map(([club, n]) => ({ club, events: n })).sort((a, b) => b.events - a.events || a.club.localeCompare(b.club));
+    const active = byClub.filter((r) => r.events > 0).length;
+    const totals = {
+      events: events.length, active, clubs: clubs.length, silent: clubs.length - active,
+      upcoming: events.filter((e) => e.date >= NOW).length,
+      leader: byClub[0] && byClub[0].events ? byClub[0].club : 'None yet', leader_events: byClub[0] ? byClub[0].events : 0,
+    };
+    const months = new Map();
+    let last = NOW.slice(0, 7);
+    events.forEach((e) => { if (e.date.slice(0, 7) > last) last = e.date.slice(0, 7); });
+    for (let y = 2026, m = 6; ; ) {
+      const k = `${y}-${String(m).padStart(2, '0')}`;
+      months.set(k, 0);
+      if (k >= last) break;
+      m += 1; if (m > 12) { m = 1; y += 1; }
+    }
+    events.forEach((e) => { const k = e.date.slice(0, 7); if (months.has(k)) months.set(k, months.get(k) + 1); });
+    const byMonth = [...months].map(([month, n]) => ({ month, events: n, future: month > NOW.slice(0, 7) }));
+    const lv = new Map();
+    events.forEach((e) => { const k = e.level || 'Not stated'; lv.set(k, (lv.get(k) || 0) + 1); });
+    const byLevel = [...lv].map(([level, n]) => ({ level, events: n })).sort((a, b) => b.events - a.events);
+    return { clubs, rows, events, byClub, totals, byMonth, byLevel, updated: data.updated };
+  }
+
+  function drawHeadline() {
+    const t = D.totals;
+    [['lede-events', t.events], ['lede-leader', t.leader], ['lede-leader-n', t.leader_events], ['lede-silent', t.silent],
+     ['kpi-events', t.events], ['kpi-active', t.active], ['kpi-clubs', t.clubs], ['kpi-upcoming', t.upcoming],
+     ['kpi-leader', t.leader], ['kpi-leader-n', t.leader_events]].forEach(([id, v]) => { $(id).textContent = v; });
+    $('synced').textContent = D.updated || '—';
+  }
+
+  function drawBars() {
+    const el = $('club-bars');
+    const rows = UI.showAll ? D.byClub : D.byClub.slice(0, 15);
+    const max = d3.max(D.byClub, (r) => r.events) || 1;
+    el.replaceChildren(...rows.map((r) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'rx-bar' + (UI.club === r.club ? ' is-on' : '');
+      b.setAttribute('role', 'listitem'); b.setAttribute('aria-label', `${r.club}: ${r.events} events`);
+      const n = document.createElement('span'); n.className = 'rx-bar-name'; n.textContent = r.club; n.title = r.club;
+      const tr = document.createElement('span'); tr.className = 'rx-bar-track';
+      const f = document.createElement('span'); f.className = 'rx-bar-fill' + (r.events ? '' : ' is-zero');
+      f.style.display = 'block'; f.style.width = (r.events / max * 100) + '%'; tr.append(f);
+      const v = document.createElement('span'); v.className = 'rx-bar-val' + (r.events ? '' : ' is-zero'); v.textContent = r.events;
+      b.append(n, tr, v);
+      b.addEventListener('click', () => {
+        UI.club = UI.club === r.club ? '' : r.club;
+        $('rx-club').value = UI.club;
+        drawBars(); drawLog();
+        $('log').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      return b;
+    }));
+  }
+
+  function drawMonths() {
+    const el = $('month-chart'); el.replaceChildren();
+    const data = D.byMonth;
+    const W = el.clientWidth || 400, H = 220, m = { t: 22, r: 6, b: 26, l: 6 };
+    const x = d3.scaleBand().domain(data.map((r) => r.month)).range([m.l, W - m.r]).padding(0.28);
+    const y = d3.scaleLinear().domain([0, d3.max(data, (r) => r.events) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Unique club events per month since June 2026');
+    const defs = svg.append('defs');
+    const g = defs.append('linearGradient').attr('id', 'rxcol').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    g.append('stop').attr('offset', '0%').attr('stop-color', '#3ee6ff');
+    g.append('stop').attr('offset', '100%').attr('stop-color', '#8b7bff').attr('stop-opacity', 0.35);
+    const f = defs.append('filter').attr('id', 'rxglow').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+    f.append('feGaussianBlur').attr('stdDeviation', 4).attr('result', 'b');
+    const fm = f.append('feMerge'); fm.append('feMergeNode').attr('in', 'b'); fm.append('feMergeNode').attr('in', 'SourceGraphic');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t))
+      .attr('stroke', 'rgba(120,160,255,.10)').attr('stroke-dasharray', '2 4');
+    const tip = document.createElement('div'); tip.className = 'rx-tip'; tip.hidden = true; el.append(tip);
+    svg.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', (r) => x(r.month)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(r.events)).attr('height', (r) => Math.max(0, y(0) - y(r.events)))
+      .attr('rx', 4).attr('fill', 'url(#rxcol)').attr('filter', 'url(#rxglow)').attr('opacity', (r) => (r.future ? 0.45 : 1))
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.hidden = false; tip.replaceChildren();
+        const s = document.createElement('div'); s.textContent = d3.utcFormat('%B %Y')(new Date(r.month + '-01T00:00:00Z')) + (r.future ? ' (scheduled)' : '');
+        const v = document.createElement('div'); const bb = document.createElement('b'); bb.textContent = r.events; v.append(bb, ' events');
+        tip.append(s, v);
+        const [px, py] = d3.pointer(ev, el);
+        tip.style.left = Math.max(0, Math.min(px + 12, W - 150)) + 'px'; tip.style.top = Math.max(0, py - 50) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    svg.append('g').selectAll('text').data(data).join('text').attr('class', 'rx-vlabel')
+      .attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', (r) => y(r.events) - 6).attr('text-anchor', 'middle').text((r) => r.events);
+    svg.append('g').selectAll('text').data(data).join('text')
+      .attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle')
+      .text((r) => d3.utcFormat('%b')(new Date(r.month + '-01T00:00:00Z')));
+  }
+
+  function drawLevels() {
+    const el = $('level-ring'); el.replaceChildren();
+    const pal = ['#3ee6ff', '#8b7bff', '#7dffb2', '#ffc46b', '#ff7ab8', '#9fb3d9'];
+    const total = d3.sum(D.byLevel, (r) => r.events);
+    const svg = d3.select(el).append('svg').attr('viewBox', '-70 -70 140 140').attr('role', 'img').attr('aria-label', 'Share of club events by level');
+    const arc = d3.arc().innerRadius(44).outerRadius(60).cornerRadius(3).padAngle(0.03);
+    svg.selectAll('path').data(d3.pie().sort(null).value((r) => r.events)(D.byLevel)).join('path')
+      .attr('d', arc).attr('fill', (p, i) => pal[i % pal.length]).style('filter', 'drop-shadow(0 0 4px rgba(62,230,255,.35))');
+    svg.append('text').attr('text-anchor', 'middle').attr('y', 2).attr('fill', '#fff').style('font-family', 'var(--rx-mono)').style('font-size', '20px').text(total);
+    svg.append('text').attr('text-anchor', 'middle').attr('y', 20).attr('fill', '#8592b3').style('font-family', 'var(--rx-mono)').style('font-size', '9px').text('EVENTS');
+    const leg = document.createElement('div'); leg.className = 'rx-legend';
+    D.byLevel.forEach((r, i) => {
+      const row = document.createElement('div');
+      const sw = document.createElement('i'); sw.style.background = pal[i % pal.length];
+      const t = document.createElement('em'); t.style.fontStyle = 'normal'; t.textContent = r.level;
+      const v = document.createElement('span'); v.textContent = r.events;
+      row.append(sw, t, v); leg.append(row);
+    });
+    el.append(leg);
+  }
+
+  function drawSilent() {
+    const el = $('silent-list');
+    const z = D.byClub.filter((r) => r.events === 0);
+    if (!z.length) { const p = document.createElement('p'); p.className = 'rx-note'; p.textContent = 'Every club has held at least one event.'; el.replaceChildren(p); return; }
+    el.replaceChildren(...z.map((r) => { const s = document.createElement('span'); s.textContent = r.club; return s; }));
+  }
+
+  function drawLog() {
+    const rows = D.rows
+      .filter((e) => !UI.club || e.club === UI.club)
+      .filter((e) => !UI.q || [e.title, e.venue, e.organiser, e.club].join(' ').toLowerCase().includes(UI.q))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    $('log-count').textContent = `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}${UI.club ? ' · ' + UI.club : ''}`;
+    const tb = $('event-rows');
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="5" class="rx-empty">No events match this filter.</td></tr>'; return; }
+    tb.replaceChildren(...rows.map((e) => {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); td1.className = 'rx-date'; td1.textContent = fmtDate(e.date);
+      const td2 = document.createElement('td');
+      if (/^https?:\/\//.test(e.url || '')) { const a = document.createElement('a'); a.href = e.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = e.title; td2.append(a); }
+      else td2.textContent = e.title;
+      if (e.date >= NOW) { const u = document.createElement('span'); u.className = 'rx-up'; u.textContent = 'UPCOMING'; td2.append(u); }
+      const td3 = document.createElement('td'); const tg = document.createElement('span'); tg.className = 'rx-tag'; tg.textContent = e.club; td3.append(tg);
+      const td4 = document.createElement('td'); td4.textContent = e.venue || '—';
+      const td5 = document.createElement('td'); td5.textContent = e.level || '—';
+      tr.append(td1, td2, td3, td4, td5);
+      return tr;
+    }));
+  }
+
+  $('rx-toggle-bars').addEventListener('click', (ev) => {
+    UI.showAll = !UI.showAll;
+    ev.currentTarget.querySelector('.rx-show-all').hidden = UI.showAll;
+    ev.currentTarget.querySelector('.rx-show-top').hidden = !UI.showAll;
+    drawBars();
+  });
+  $('rx-search').addEventListener('input', (ev) => { UI.q = ev.target.value.trim().toLowerCase(); drawLog(); });
+  $('rx-club').addEventListener('change', (ev) => { UI.club = ev.target.value; drawBars(); drawLog(); });
+
+  let lastW = 0;
+  window.addEventListener('resize', () => { const w = $('month-chart').clientWidth; if (D && w !== lastW) { lastW = w; drawMonths(); } });
+
+  fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((data) => {
+      D = build(data);
+      const sel = $('rx-club');
+      sel.replaceChildren(new Option('All clubs', ''), ...D.clubs.map((c) => new Option(c, c)));
+      drawHeadline(); drawBars(); drawMonths(); drawLevels(); drawSilent(); drawLog();
+      lastW = $('month-chart').clientWidth;
+    })
+    .catch((err) => {
+      $('event-rows').innerHTML = '<tr><td colspan="5" class="rx-err">The event data could not be loaded. Refresh the page to try again.</td></tr>';
+      console.error(err);
+    });
+})();
+</script>
+</body>
+</html>

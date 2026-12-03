@@ -5,3 +5,4 @@ data.json
 dash_events.json
 unmatched_organisers.txt
 run_daily.sh
+!docs/data.json
