@@ -29,10 +29,10 @@ function doGet() {
   if (!isAllowed_(me)) {
     return HtmlService.createHtmlOutput('<div style="font-family:Arial;padding:40px;max-width:520px">'
       + '<h2>Not authorised</h2><p>This page is only for the Office of Student Affairs. You are signed in as <b>'
-      + escape_(me || 'unknown') + '</b>.</p><p>Ask the Dean – Student Affairs office to add your account.</p></div>').setTitle("RSET Admin's Corner");
+      + escape_(me || 'unknown') + '</b>.</p><p>Ask the Dean – Student Affairs office to add your account.</p></div>').setTitle('RSET Admin’s Corner');
   }
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle("RSET Admin's Corner")
+    .setTitle('RSET Admin’s Corner')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
 }
