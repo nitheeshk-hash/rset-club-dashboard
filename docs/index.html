@@ -220,6 +220,9 @@ input:focus, .sel:focus, button:focus-visible, a:focus-visible { outline: 2px so
 .av { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 12px; flex: none; }
 .av.has-logo { width: 46px; height: 46px; background: #fff; padding: 4px; box-shadow: inset 0 0 0 1px rgba(15,23,42,.08), 0 2px 6px rgba(15,23,42,.06); }
 .av.has-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.av.has-logo.multi { width: auto; display: inline-flex; gap: 5px; padding: 5px 7px; }
+.av.has-logo.multi img { height: 100%; width: auto; max-width: none; }
+.av.sm.has-logo.multi { padding: 2px 4px; gap: 3px; }
 .av.dark-logo { background: #0b2a4a; }
 .av.sm { width: 26px; height: 26px; border-radius: 7px; font-size: 9px; }
 .av.sm.has-logo { width: 26px; height: 26px; padding: 2px; }
@@ -522,16 +525,17 @@ footer a { color: var(--a1); }
     t.style.top = Math.max(-10, y - t.offsetHeight - 12) + 'px';
   }
   const hideTip = (t) => t.classList.remove('on');
-  const LOGOS = { 'Hack Club': 'hack-club', 'Literary Forum': 'literary-forum', 'Mathematics Club': 'mathematics-club', 'NDLI Club': 'ndli-club', 'NSS': 'nss', 'Nature Club': 'nature-club', 'Dance Club': 'dance-club', 'Speakers Forum': 'speakers-forum', 'ACM Student Chapter': 'acm', 'BIS Students Chapter': 'bis', 'Bureau of Indian Standards (BIS)': 'bis', 'CSI': 'csi', 'IEEE': 'ieee', 'IEEE IAS': 'ieee-ias', 'IEEE SPS': 'ieee-sps', 'IEEE RAS': 'ieee-ras', 'IEEE WIE': 'ieee-wie', 'IETE': 'iete', 'IIW': 'iiw', 'IIW India Cochin Branch': 'iiw', 'Apptronics': 'apptronics', 'Articon': 'articon', 'CyberBlitz': 'cyberblitz', 'Electronauts': 'electronauts', 'Eluxtra': 'eluxtra', 'i-Trax': 'i-trax', 'IEDC & IIC': 'iic' };
+  const LOGOS = { 'Hack Club': 'hack-club', 'Literary Forum': 'literary-forum', 'Mathematics Club': 'mathematics-club', 'NDLI Club': 'ndli-club', 'NSS': 'nss', 'Nature Club': 'nature-club', 'Dance Club': 'dance-club', 'Speakers Forum': 'speakers-forum', 'ACM Student Chapter': 'acm', 'BIS Students Chapter': 'bis', 'Bureau of Indian Standards (BIS)': 'bis', 'CSI': 'csi', 'IEEE': 'ieee', 'IEEE IAS': 'ieee-ias', 'IEEE SPS': 'ieee-sps', 'IEEE RAS': 'ieee-ras', 'IEEE WIE': 'ieee-wie', 'IETE': 'iete', 'IIW': 'iiw', 'IIW India Cochin Branch': 'iiw', 'Apptronics': 'apptronics', 'Articon': 'articon', 'CyberBlitz': 'cyberblitz', 'Electronauts': 'electronauts', 'Eluxtra': 'eluxtra', 'i-Trax': 'i-trax', 'IEDC & IIC': ['iic', 'iedc'] };
   const DARK_LOGOS = new Set(['ieee']);
   function avatar(club, extra) {
     const col = catColor(CATS[club] || 'Other'), f = LOGOS[club];
     const av = el('span', 'av' + (extra ? ' ' + extra : ''));
     const fallback = () => { av.className = 'av' + (extra ? ' ' + extra : ''); av.replaceChildren(initials(club)); av.style.background = `linear-gradient(135deg, ${col}, ${d3.color(col).darker(0.9)})`; };
     if (!f) { fallback(); return av; }
-    av.classList.add('has-logo'); if (DARK_LOGOS.has(f)) av.classList.add('dark-logo');
-    const img = new Image(); img.src = 'logos/' + f + '.png'; img.alt = club + ' logo'; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = fallback;
-    av.append(img); return av;
+    const fs = [].concat(f);
+    av.classList.add('has-logo'); if (fs.length > 1) av.classList.add('multi'); if (DARK_LOGOS.has(fs[0])) av.classList.add('dark-logo');
+    fs.forEach((x) => { const img = new Image(); img.src = 'logos/' + x + '.png'; img.alt = club + ' logo'; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = fallback; av.append(img); });
+    return av;
   }
   const initials = (n) => { const w = n.replace(/\(.*?\)/g, '').split(/[\s&\-]+/).filter((x) => /[A-Za-z0-9]/.test(x)); if (w.length === 1 || /^[A-Z0-9-]{2,5}$/.test(w[0])) return w[0].replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(); return (w[0][0] + w[1][0]).toUpperCase(); };
   const semKeys = () => AYS.flatMap((y) => [[y, 'odd'], [y, 'even']]);
@@ -924,7 +928,7 @@ footer a { color: var(--a1); }
     const pv = (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null);
     const chg = (a, b) => (b == null ? '' : a - b === 0 ? '<span class="z">±0</span>' : a > b ? `<span class="up">▲ ${a - b}</span>` : `<span class="dn">▼ ${b - a}</span>`);
     const status = (n) => (n === 0 ? '<span class="st bad">No events</span>' : n <= S.thr ? '<span class="st warn">Low activity</span>' : '<span class="st ok">Active</span>');
-    const logo = (c) => (LOGOS[c] ? `<img class="cl${DARK_LOGOS.has(LOGOS[c]) ? ' dk' : ''}" src="${abs('logos/' + LOGOS[c] + '.png')}" alt="">` : `<span class="cl ini">${H(initials(c))}</span>`);
+    const logo = (c) => (LOGOS[c] ? [].concat(LOGOS[c]).map((x) => `<img class="cl${DARK_LOGOS.has(x) ? ' dk' : ''}${[].concat(LOGOS[c]).length > 1 ? ' w' : ''}" src="${abs('logos/' + x + '.png')}" alt="">`).join('') : `<span class="cl ini">${H(initials(c))}</span>`);
     const rows = cur.rows.slice().sort((a, b) => b.n - a.n || a.club.localeCompare(b.club));
     const low = rows.filter((r) => r.n <= S.thr);
     const cats = [...new Set(CLUBS.map((c) => CATS[c] || 'Other'))].sort((a, b) => CAT_ORDER.indexOf(a) - CAT_ORDER.indexOf(b));
@@ -963,6 +967,7 @@ td.n, th.n { text-align: right; } td.b { font-weight: 600; }
 .cw { display: flex; align-items: center; gap: 8px; }
 .cl { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .cl.dk { background: #0b2a4a; border-radius: 5px; padding: 2px; }
+.cl.w { width: auto; max-width: 70px; }
 .ini { display: inline-grid; place-items: center; border-radius: 5px; background: #e0e7ff; color: #3730a3; font-size: 8px; font-weight: 700; }
 .up { color: #059669; font-weight: 600; } .dn { color: #dc2626; font-weight: 600; } .z { color: var(--mut); }
 .st { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
