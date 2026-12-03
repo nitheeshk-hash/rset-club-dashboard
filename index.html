@@ -1,0 +1,480 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Layout: mission-control console. Header band, 4 telemetry tiles, club activity board + trend/level column, event log. */
+#dash-root { --dash-gutter: 0; }
+.rx {
+  --rx-bg: #070b14; --rx-panel: rgba(16, 24, 42, 0.72); --rx-line: rgba(120, 160, 255, 0.14);
+  --rx-fg: #e6ecff; --rx-muted: #8592b3; --rx-cyan: #3ee6ff; --rx-violet: #8b7bff; --rx-lime: #7dffb2; --rx-amber: #ffc46b;
+  --rx-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --rx-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  color-scheme: dark;
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(139, 123, 255, 0.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(62, 230, 255, 0.12), transparent 60%),
+    linear-gradient(var(--rx-line) 1px, transparent 1px) 0 0 / 100% 48px,
+    var(--rx-bg);
+  color: var(--rx-fg); font-family: var(--rx-display);
+  padding-block: 28px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%; position: relative;
+}
+.rx-wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 18px; }
+.rx-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.rx-eyebrow { font-family: var(--rx-mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--rx-cyan); display: flex; align-items: center; gap: 8px; }
+.rx-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--rx-lime); box-shadow: 0 0 0 0 rgba(125,255,178,.6); }
+@media (prefers-reduced-motion: no-preference) { .rx-pulse { animation: rxpulse 2.2s infinite; } }
+@keyframes rxpulse { 0% { box-shadow: 0 0 0 0 rgba(125,255,178,.55) } 70% { box-shadow: 0 0 0 10px rgba(125,255,178,0) } 100% { box-shadow: 0 0 0 0 rgba(125,255,178,0) } }
+.rx-title { font-size: clamp(26px, 4vw, 40px); font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 4px; text-wrap: balance;
+  background: linear-gradient(90deg, #fff 0%, #bfe9ff 45%, var(--rx-violet) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rx-lede { color: var(--rx-muted); font-size: 15px; max-width: 70ch; margin: 0; line-height: 1.55; }
+.rx-lede b { color: var(--rx-fg); font-weight: 600; }
+.rx-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.rx-chip { font-family: var(--rx-mono); font-size: 11px; color: var(--rx-muted); border: 1px solid var(--rx-line); background: rgba(10,16,30,.6);
+  padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.rx-chip b { color: var(--rx-fg); font-weight: 500; }
+
+.rx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.rx-panel { background: var(--rx-panel); border: 1px solid var(--rx-line); border-radius: 14px; padding: 18px; position: relative;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); min-width: 0; }
+.rx-panel::before { content: ""; position: absolute; inset: -1px; border-radius: 14px; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(62,230,255,.45), transparent 35%, transparent 70%, rgba(139,123,255,.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.rx-label { font-family: var(--rx-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rx-muted); }
+.rx-big { font-family: var(--rx-mono); font-size: 40px; font-weight: 500; line-height: 1.1; margin-top: 10px; font-variant-numeric: tabular-nums; color: #fff;
+  text-shadow: 0 0 24px rgba(62,230,255,.35); }
+.rx-big.rx-name { font-family: var(--rx-display); font-size: 24px; font-weight: 600; line-height: 1.2; min-height: 1.2em; overflow-wrap: anywhere; }
+.rx-sub { color: var(--rx-muted); font-size: 13px; margin-top: 6px; }
+.rx-sub b { color: var(--rx-cyan); font-family: var(--rx-mono); font-weight: 500; }
+.rx-kpi-accent { position: absolute; right: 16px; top: 16px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(62,230,255,.08); border: 1px solid rgba(62,230,255,.25); color: var(--rx-cyan); font-family: var(--rx-mono); font-size: 13px; }
+
+.rx-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 860px) { .rx-grid { grid-template-columns: minmax(0, 1fr); } }
+.rx-col { display: grid; gap: 14px; min-width: 0; }
+.rx-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.rx-h { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.rx-hint { color: var(--rx-muted); font-size: 12px; }
+
+.rx-bars { display: grid; gap: 6px; min-height: 200px; }
+.rx-bar { display: grid; grid-template-columns: minmax(110px, 34%) minmax(0, 1fr) 3.2em; align-items: center; gap: 10px; width: 100%;
+  background: transparent; border: 0; border-radius: 8px; padding: 5px 6px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rx-bar:hover, .rx-bar:focus-visible { background: rgba(62,230,255,.07); outline: none; }
+.rx-bar:focus-visible { box-shadow: 0 0 0 1px var(--rx-cyan); }
+.rx-bar.is-on { background: rgba(139,123,255,.16); }
+.rx-bar-name { font-size: 13px; color: var(--rx-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rx-bar-track { height: 10px; border-radius: 6px; background: rgba(120,160,255,.08); overflow: hidden; }
+.rx-bar-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--rx-violet), var(--rx-cyan)); box-shadow: 0 0 12px rgba(62,230,255,.45); }
+.rx-bar-fill.is-zero { background: transparent; box-shadow: none; }
+.rx-bar-val { font-family: var(--rx-mono); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.rx-bar-val.is-zero { color: var(--rx-muted); }
+@media (max-width: 520px) { .rx-bar { grid-template-columns: minmax(0, 1fr) 2.6em; } .rx-bar-track { grid-column: 1 / -1; grid-row: 2; } }
+.rx-btn { font-family: var(--rx-mono); font-size: 12px; color: var(--rx-cyan); background: rgba(62,230,255,.06); border: 1px solid rgba(62,230,255,.3);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.rx-btn:hover { background: rgba(62,230,255,.14); }
+.rx-btn:focus-visible { outline: 2px solid var(--rx-cyan); outline-offset: 2px; }
+.rx-foot { margin-top: 12px; display: flex; justify-content: center; }
+
+.rx-chart { position: relative; min-height: 220px; }
+.rx-chart svg { display: block; width: 100%; overflow: visible; }
+.rx-chart text { fill: var(--rx-muted); font-family: var(--rx-mono); font-size: 11px; }
+.rx-chart .rx-vlabel { fill: var(--rx-fg); font-size: 12px; }
+.rx-tip { position: absolute; pointer-events: none; background: rgba(8,12,24,.95); border: 1px solid rgba(62,230,255,.4); border-radius: 8px;
+  padding: 7px 10px; font-size: 12px; color: var(--rx-fg); white-space: nowrap; box-shadow: 0 8px 30px rgba(0,0,0,.5); z-index: 5; }
+.rx-tip b { font-family: var(--rx-mono); color: var(--rx-cyan); }
+.rx-ring { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; min-height: 150px; }
+.rx-ring svg { width: 140px; height: 140px; flex: none; }
+.rx-legend { display: grid; gap: 8px; flex: 1; min-width: 140px; }
+.rx-legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.rx-legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.rx-legend span { margin-left: auto; font-family: var(--rx-mono); }
+
+.rx-silent { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; }
+.rx-silent span { font-size: 12px; padding: 5px 9px; border-radius: 6px; border: 1px dashed rgba(255,196,107,.4); color: var(--rx-amber); background: rgba(255,196,107,.05); }
+
+.rx-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.rx-input, .rx-select { font-family: var(--rx-display); font-size: 13px; color: var(--rx-fg); background-color: rgba(6,10,20,.8); border: 1px solid var(--rx-line);
+  border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.rx-input { flex: 1 1 200px; }
+.rx-select { flex: 0 1 240px; }
+.rx-input:focus, .rx-select:focus { outline: none; border-color: var(--rx-cyan); box-shadow: 0 0 0 3px rgba(62,230,255,.15); }
+.rx-tablewrap { overflow-x: auto; margin-top: 14px; border-radius: 10px; border: 1px solid var(--rx-line); max-height: 560px; overflow-y: auto; }
+.rx-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+.rx-table th { position: sticky; top: 0; background: #0c1324; text-align: left; font-family: var(--rx-mono); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--rx-muted); font-weight: 500; padding: 10px 12px; border-bottom: 1px solid var(--rx-line); z-index: 1; }
+.rx-table td { padding: 10px 12px; border-bottom: 1px solid rgba(120,160,255,.07); vertical-align: top; }
+.rx-table tr:hover td { background: rgba(62,230,255,.04); }
+.rx-table td.rx-date { font-family: var(--rx-mono); white-space: nowrap; color: #cfe3ff; font-variant-numeric: tabular-nums; }
+.rx-table a { color: var(--rx-fg); text-decoration: none; border-bottom: 1px solid rgba(62,230,255,.35); }
+.rx-table a:hover { color: var(--rx-cyan); }
+.rx-tag { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(139,123,255,.14); color: #cbc4ff; border: 1px solid rgba(139,123,255,.3); white-space: nowrap; }
+.rx-up { display: inline-block; margin-left: 6px; font-family: var(--rx-mono); font-size: 10px; color: var(--rx-lime); border: 1px solid rgba(125,255,178,.35); border-radius: 4px; padding: 1px 5px; vertical-align: middle; }
+.rx-empty { color: var(--rx-muted); padding: 18px 12px; text-align: center; }
+.rx-count { font-family: var(--rx-mono); font-size: 12px; color: var(--rx-muted); }
+.rx-err { color: #ff8a8a; font-size: 13px; }
+.rx-note { color: var(--rx-muted); font-size: 12px; line-height: 1.5; }
+</style>
+
+<div class="rx">
+<div class="rx-wrap">
+
+  <header class="rx-head" id="overview">
+    <div>
+      <div class="rx-eyebrow"><span class="rx-pulse"></span>RSET · Clubs, associations &amp; professional bodies</div>
+      <h1 class="rx-title">Club Events Command Centre</h1>
+      <p class="rx-lede" data-read lang="en">Since 1 June 2026, clubs have run <b data-draw="lede-events" class="dash-skeleton" data-source="totals" data-field="events" data-row="0">—</b> events. <b data-draw="lede-leader" class="dash-skeleton" data-source="totals" data-field="leader" data-row="0">—</b> leads with <b data-draw="lede-leader-n" class="dash-skeleton" data-source="totals" data-field="leader_events" data-row="0">—</b>, and <b data-draw="lede-silent" class="dash-skeleton" data-source="totals" data-field="silent" data-row="0">—</b> clubs have not posted an event yet.</p>
+    </div>
+    <div class="rx-meta">
+      <span class="rx-chip">Window <b>1 Jun 2026 → today</b></span>
+      <span class="rx-chip">Source <b>Events @ RSET</b></span>
+      <span class="rx-chip">Synced <b data-draw="synced">—</b></span>
+    </div>
+  </header>
+
+  <section class="rx-kpis" id="tiles">
+    <div class="rx-panel" id="tile-events">
+      <div class="rx-label">Club events</div><div class="rx-kpi-accent">Σ</div>
+      <div class="rx-big dash-skeleton" data-draw="kpi-events" data-source="totals" data-field="events" data-row="0">—</div>
+      <div class="rx-sub">Unique events since 1 Jun 2026</div>
+    </div>
+    <div class="rx-panel" id="tile-active">
+      <div class="rx-label">Active clubs</div><div class="rx-kpi-accent">◎</div>
+      <div class="rx-big dash-skeleton" data-draw="kpi-active" data-source="totals" data-field="active" data-row="0">—</div>
+      <div class="rx-sub">of <b data-draw="kpi-clubs" data-source="totals" data-field="clubs" data-row="0">—</b> clubs held at least one event</div>
+    </div>
+    <div class="rx-panel" id="tile-upcoming">
+      <div class="rx-label">Upcoming</div><div class="rx-kpi-accent">↗</div>
+      <div class="rx-big dash-skeleton" data-draw="kpi-upcoming" data-source="totals" data-field="upcoming" data-row="0">—</div>
+      <div class="rx-sub">Club events scheduled from today</div>
+    </div>
+    <div class="rx-panel" id="tile-leader">
+      <div class="rx-label">Most active</div><div class="rx-kpi-accent">★</div>
+      <div class="rx-big rx-name dash-skeleton" data-draw="kpi-leader" data-source="totals" data-field="leader" data-row="0">—</div>
+      <div class="rx-sub"><b data-draw="kpi-leader-n" data-source="totals" data-field="leader_events" data-row="0">—</b> events in the window</div>
+    </div>
+  </section>
+
+  <div class="rx-grid">
+    <section class="rx-panel" id="by-club">
+      <div class="rx-ph">
+        <h2 class="rx-h">Activity by club</h2>
+        <span class="rx-hint">Click a club to filter the event log</span>
+      </div>
+      <div class="rx-bars" data-draw="club-bars" data-source="by_club" role="list" aria-label="Number of events per club"></div>
+      <div class="rx-foot">
+        <button type="button" class="rx-btn" id="rx-toggle-bars"><span class="rx-show-all">Show all clubs</span><span class="rx-show-top" hidden>Show top 15</span></button>
+      </div>
+    </section>
+
+    <div class="rx-col">
+      <section class="rx-panel" id="by-month">
+        <div class="rx-ph"><h2 class="rx-h">Events per month</h2><span class="rx-hint">Unique club events</span></div>
+        <div class="rx-chart" data-draw="month-chart" data-source="by_month"></div>
+      </section>
+
+      <section class="rx-panel" id="by-level">
+        <div class="rx-ph"><h2 class="rx-h">Event level</h2><span class="rx-hint">As tagged on the RSET site</span></div>
+        <div class="rx-ring" data-draw="level-ring" data-source="by_level"></div>
+      </section>
+
+      <section class="rx-panel" id="silent">
+        <div class="rx-ph"><h2 class="rx-h">No events yet</h2><span class="rx-hint">Clubs with nothing listed since 1 Jun</span></div>
+        <div class="rx-silent" data-draw="silent-list" data-source="by_club"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="rx-panel" id="log">
+    <div class="rx-ph">
+      <h2 class="rx-h">Event log</h2>
+      <span class="rx-count" data-draw="log-count">—</span>
+    </div>
+    <div class="rx-tools">
+      <input class="rx-input" id="rx-search" type="search" placeholder="Search title, venue or organiser" aria-label="Search events">
+      <select class="rx-select dash-select" id="rx-club" data-draw="club-select" aria-label="Filter by club" data-source="clubs"></select>
+    </div>
+    <div class="rx-tablewrap">
+      <table class="rx-table" data-source="events" data-row-key="event_id,club">
+        <thead><tr>
+          <th data-field="date">Date</th><th data-field="title">Event</th><th data-field="club">Club</th><th data-field="venue">Venue</th><th data-field="level">Level</th>
+        </tr></thead>
+        <tbody data-draw="event-rows"></tbody>
+      </table>
+    </div>
+    <p class="rx-note">An event run jointly by two clubs is listed once under each club, and counted once in the totals. Events come from the "Events @ RSET" listing on rajagiritech.ac.in and are matched to clubs by the organiser named on each event page.</p>
+  </section>
+
+</div>
+</div>
+
+<script>
+window.rxUI = window.rxUI || { club: '', q: '', showAll: false };
+const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+dash.calc('by_club', {
+  title: 'Events per club',
+  description: 'Counts each club\'s events since 1 Jun 2026, including clubs with none.',
+  inputs: ['events', 'clubs'],
+  fn: (events, clubs) => {
+    const now = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    const m = new Map(clubs.map((c) => [c.club, { club: c.club, events: 0, upcoming: 0 }]));
+    for (const e of events) {
+      const r = m.get(e.club);
+      if (!r) continue;
+      r.events += 1;
+      if (e.date >= now) r.upcoming += 1;
+    }
+    return [...m.values()].sort((a, b) => b.events - a.events || a.club.localeCompare(b.club));
+  },
+});
+
+dash.calc('totals', {
+  title: 'Headline totals',
+  description: 'Unique events, active clubs, upcoming events and the most active club.',
+  inputs: ['events', 'clubs'],
+  fn: (events, clubs) => {
+    const now = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    const ids = new Set(events.map((e) => e.event_id));
+    const up = new Set(events.filter((e) => e.date >= now).map((e) => e.event_id));
+    const per = new Map();
+    for (const e of events) per.set(e.club, (per.get(e.club) || 0) + 1);
+    const known = clubs.map((c) => c.club);
+    let leader = '', best = 0;
+    for (const c of known) { const n = per.get(c) || 0; if (n > best) { best = n; leader = c; } }
+    const active = known.filter((c) => per.get(c)).length;
+    return [{ events: ids.size, active, clubs: known.length, silent: known.length - active, upcoming: up.size, leader: leader || 'None yet', leader_events: best }];
+  },
+});
+
+dash.calc('by_month', {
+  title: 'Events per month',
+  description: 'Unique club events per calendar month, June 2026 onwards.',
+  inputs: ['events'],
+  fn: (events) => {
+    const months = new Map();
+    const now = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 7);
+    let last = now;
+    for (const e of events) if (e.date.slice(0, 7) > last) last = e.date.slice(0, 7);
+    let [y, mo] = [2026, 6];
+    while (true) {
+      const k = `${y}-${String(mo).padStart(2, '0')}`;
+      months.set(k, new Set());
+      if (k >= last) break;
+      mo += 1; if (mo > 12) { mo = 1; y += 1; }
+    }
+    for (const e of events) { const s = months.get(e.date.slice(0, 7)); if (s) s.add(e.event_id); }
+    return [...months].map(([month, s]) => ({ month, events: s.size, future: month > now }));
+  },
+});
+
+dash.calc('by_level', {
+  title: 'Events by level',
+  description: 'Unique club events grouped by the level tagged on the RSET site.',
+  inputs: ['events'],
+  fn: (events) => {
+    const seen = new Set(), m = new Map();
+    for (const e of events) {
+      if (seen.has(e.event_id)) continue;
+      seen.add(e.event_id);
+      const k = e.level || 'Not stated';
+      m.set(k, (m.get(k) || 0) + 1);
+    }
+    return [...m].map(([level, events]) => ({ level, events })).sort((a, b) => b.events - a.events);
+  },
+});
+
+const rxFmtDate = (s) => d3.utcFormat('%d %b %Y')(new Date(s + 'T00:00:00Z'));
+const rxFmtMonth = (s) => d3.utcFormat('%b')(new Date(s + '-01T00:00:00Z'));
+const rxUnskel = (el, st) => { if (st !== 'loading') el.classList.remove('dash-skeleton'); };
+
+// Headline numbers and words
+[['lede-events', 'events'], ['lede-leader', 'leader'], ['lede-leader-n', 'leader_events'], ['lede-silent', 'silent'],
+ ['kpi-events', 'events'], ['kpi-active', 'active'], ['kpi-clubs', 'clubs'], ['kpi-upcoming', 'upcoming'],
+ ['kpi-leader', 'leader'], ['kpi-leader-n', 'leader_events']].forEach(([name, field]) => {
+  dash.draw(name, (el) => {
+    const t = dash.data('totals');
+    rxUnskel(el, t.status);
+    el.textContent = t.status === 'ok' && t.data[0] ? String(t.data[0][field]) : '—';
+  });
+});
+
+dash.draw('synced', (el) => {
+  const d = dash.data('events');
+  const m = (d.meta || []).find((x) => x.label === 'Collected');
+  el.textContent = m ? m.value : '—';
+});
+
+// Club activity board
+document.querySelectorAll('#rx-toggle-bars').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    rxUI.showAll = !rxUI.showAll;
+    btn.querySelectorAll('.rx-show-all').forEach((s) => (s.hidden = rxUI.showAll));
+    btn.querySelectorAll('.rx-show-top').forEach((s) => (s.hidden = !rxUI.showAll));
+    dash.draw('club-bars');
+  });
+});
+
+dash.draw('club-bars', (el) => {
+  const d = dash.data('by_club');
+  if (d.status !== 'ok') {
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'rx-err'; p.textContent = 'Club counts did not load.'; el.append(p); }
+    return;
+  }
+  const rows = rxUI.showAll ? d.data : d.data.slice(0, 15);
+  const max = d3.max(d.data, (r) => r.events) || 1;
+  el.replaceChildren(...rows.map((r) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rx-bar' + (rxUI.club === r.club ? ' is-on' : '');
+    b.setAttribute('role', 'listitem');
+    b.setAttribute('aria-label', `${r.club}: ${r.events} events`);
+    const n = document.createElement('span'); n.className = 'rx-bar-name'; n.textContent = r.club;
+    const tr = document.createElement('span'); tr.className = 'rx-bar-track';
+    const f = document.createElement('span'); f.className = 'rx-bar-fill' + (r.events ? '' : ' is-zero');
+    f.style.display = 'block'; f.style.width = (r.events / max * 100) + '%';
+    tr.append(f);
+    const v = document.createElement('span'); v.className = 'rx-bar-val' + (r.events ? '' : ' is-zero'); v.textContent = r.events;
+    v.dataset.source = 'by_club'; v.dataset.field = 'events'; v.dataset.where = 'club=' + encodeURIComponent(r.club);
+    b.append(n, tr, v);
+    b.addEventListener('click', () => {
+      rxUI.club = rxUI.club === r.club ? '' : r.club;
+      dash.draw('club-bars'); dash.draw('club-select'); dash.draw('event-rows'); dash.draw('log-count');
+      document.getElementById('log')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return b;
+  }));
+});
+
+// Monthly trend
+dash.draw('month-chart', (el) => {
+  const d = dash.data('by_month');
+  el.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'rx-err'; p.textContent = 'Monthly counts did not load.'; el.append(p); }
+    return;
+  }
+  const W = el.clientWidth || 400, H = 220, m = { t: 22, r: 6, b: 26, l: 6 };
+  const x = d3.scaleBand().domain(d.data.map((r) => r.month)).range([m.l, W - m.r]).padding(0.28);
+  const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => r.events) || 1]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Unique club events per month since June 2026');
+  const defs = svg.append('defs');
+  const g = defs.append('linearGradient').attr('id', 'rxcol').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  g.append('stop').attr('offset', '0%').attr('stop-color', '#3ee6ff');
+  g.append('stop').attr('offset', '100%').attr('stop-color', '#8b7bff').attr('stop-opacity', 0.35);
+  const f = defs.append('filter').attr('id', 'rxglow').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+  f.append('feGaussianBlur').attr('stdDeviation', 4).attr('result', 'b');
+  const fm = f.append('feMerge'); fm.append('feMergeNode').attr('in', 'b'); fm.append('feMergeNode').attr('in', 'SourceGraphic');
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (t) => y(t)).attr('y2', (t) => y(t))
+    .attr('stroke', 'rgba(120,160,255,.10)').attr('stroke-dasharray', '2 4');
+  const tip = document.createElement('div'); tip.className = 'rx-tip'; tip.hidden = true; el.append(tip);
+  svg.append('g').selectAll('rect').data(d.data).join('rect')
+    .attr('x', (r) => x(r.month)).attr('width', x.bandwidth())
+    .attr('y', (r) => y(r.events)).attr('height', (r) => Math.max(0, y(0) - y(r.events)))
+    .attr('rx', 4).attr('fill', 'url(#rxcol)').attr('filter', 'url(#rxglow)')
+    .attr('opacity', (r) => (r.future ? 0.45 : 1))
+    .on('pointerenter pointermove', (ev, r) => {
+      tip.hidden = false;
+      tip.replaceChildren();
+      const s = document.createElement('div'); s.textContent = d3.utcFormat('%B %Y')(new Date(r.month + '-01T00:00:00Z')) + (r.future ? ' (scheduled)' : '');
+      const v = document.createElement('div'); const bb = document.createElement('b'); bb.textContent = r.events; v.append(bb, ' events');
+      tip.append(s, v);
+      const [px, py] = d3.pointer(ev, el);
+      tip.style.left = Math.min(px + 12, W - 150) + 'px'; tip.style.top = Math.max(0, py - 50) + 'px';
+    })
+    .on('pointerleave', () => { tip.hidden = true; });
+  svg.append('g').selectAll('text').data(d.data).join('text').attr('class', 'rx-vlabel')
+    .attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', (r) => y(r.events) - 6).attr('text-anchor', 'middle').text((r) => r.events);
+  svg.append('g').selectAll('text').data(d.data).join('text')
+    .attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => rxFmtMonth(r.month));
+});
+
+// Level ring
+dash.draw('level-ring', (el) => {
+  const d = dash.data('by_level');
+  el.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'rx-err'; p.textContent = 'Level counts did not load.'; el.append(p); }
+    return;
+  }
+  const pal = ['#3ee6ff', '#8b7bff', '#7dffb2', '#ffc46b', '#ff7ab8', '#9fb3d9'];
+  const total = d3.sum(d.data, (r) => r.events);
+  const svg = d3.select(el).append('svg').attr('viewBox', '-70 -70 140 140')
+    .attr('role', 'img').attr('aria-label', 'Share of club events by level');
+  const arc = d3.arc().innerRadius(44).outerRadius(60).cornerRadius(3).padAngle(0.03);
+  svg.selectAll('path').data(d3.pie().sort(null).value((r) => r.events)(d.data)).join('path')
+    .attr('d', arc).attr('fill', (p, i) => pal[i % pal.length]).style('filter', 'drop-shadow(0 0 4px rgba(62,230,255,.35))');
+  svg.append('text').attr('text-anchor', 'middle').attr('y', 2).attr('fill', '#fff').style('font-family', 'var(--rx-mono)').style('font-size', '20px').text(total);
+  svg.append('text').attr('text-anchor', 'middle').attr('y', 20).attr('fill', '#8592b3').style('font-family', 'var(--rx-mono)').style('font-size', '9px').text('EVENTS');
+  const leg = document.createElement('div'); leg.className = 'rx-legend';
+  d.data.forEach((r, i) => {
+    const row = document.createElement('div');
+    const sw = document.createElement('i'); sw.style.background = pal[i % pal.length];
+    const t = document.createElement('em'); t.style.fontStyle = 'normal'; t.textContent = r.level;
+    const v = document.createElement('span'); v.textContent = r.events;
+    v.dataset.source = 'by_level'; v.dataset.field = 'events'; v.dataset.where = 'level=' + encodeURIComponent(r.level);
+    row.append(sw, t, v); leg.append(row);
+  });
+  el.append(leg);
+});
+
+// Clubs with no events
+dash.draw('silent-list', (el) => {
+  const d = dash.data('by_club');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const z = d.data.filter((r) => r.events === 0);
+  if (!z.length) { const s = document.createElement('p'); s.className = 'rx-note'; s.textContent = 'Every club has held at least one event.'; el.replaceChildren(s); return; }
+  el.replaceChildren(...z.map((r) => { const s = document.createElement('span'); s.textContent = r.club; return s; }));
+});
+
+// Event log
+dash.draw('club-select', (sel) => {
+  const c = dash.data('clubs');
+  sel.replaceChildren(new Option('All clubs', ''), ...(c.status === 'ok' ? c.data : []).map((r) => new Option(r.club, r.club)));
+  sel.value = rxUI.club;
+  sel.onchange = () => { rxUI.club = sel.value; dash.draw('club-bars'); dash.draw('event-rows'); dash.draw('log-count'); };
+});
+
+document.querySelectorAll('#rx-search').forEach((inp) => {
+  inp.addEventListener('input', () => { rxUI.q = inp.value.trim().toLowerCase(); dash.draw('event-rows'); dash.draw('log-count'); });
+});
+
+const rxFiltered = () => {
+  const d = dash.data('events');
+  if (d.status !== 'ok') return null;
+  return d.data
+    .filter((e) => !rxUI.club || e.club === rxUI.club)
+    .filter((e) => !rxUI.q || [e.title, e.venue, e.organiser, e.club].join(' ').toLowerCase().includes(rxUI.q))
+    .slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+};
+
+dash.draw('log-count', (el) => {
+  const rows = rxFiltered();
+  el.textContent = rows ? `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}${rxUI.club ? ' · ' + rxUI.club : ''}` : '—';
+});
+
+dash.draw('event-rows', (tb) => {
+  const d = dash.data('events');
+  const rows = rxFiltered();
+  const msg = (t, cls) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = cls; td.textContent = t; tr.append(td); return tr; };
+  if (!rows) { tb.replaceChildren(msg(d.status === 'error' ? 'The event list did not load.' : 'Loading events…', d.status === 'error' ? 'rx-err' : 'rx-empty')); return; }
+  if (!rows.length) { tb.replaceChildren(msg('No events match this filter.', 'rx-empty')); return; }
+  const now = today();
+  tb.replaceChildren(...rows.map((e) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = encodeURIComponent(e.event_id) + ',' + encodeURIComponent(e.club);
+    const td1 = document.createElement('td'); td1.className = 'rx-date'; td1.textContent = rxFmtDate(e.date);
+    const td2 = document.createElement('td');
+    if (/^https?:\/\//.test(e.url || '')) { const a = document.createElement('a'); a.href = e.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = e.title; td2.append(a); }
+    else td2.textContent = e.title;
+    if (e.date >= now) { const u = document.createElement('span'); u.className = 'rx-up'; u.textContent = 'UPCOMING'; td2.append(u); }
+    const td3 = document.createElement('td'); const tg = document.createElement('span'); tg.className = 'rx-tag'; tg.textContent = e.club; td3.append(tg);
+    const td4 = document.createElement('td'); td4.textContent = e.venue || '—';
+    const td5 = document.createElement('td'); td5.textContent = e.level || '—';
+    tr.append(td1, td2, td3, td4, td5);
+    return tr;
+  }));
+});
+</script>
