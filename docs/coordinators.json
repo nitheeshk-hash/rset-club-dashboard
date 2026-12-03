@@ -1,0 +1,338 @@
+{
+ "updated": "03 Dec 2026",
+ "clubs": {
+  "ACM Student Chapter": {
+   "faculty": [
+    "Dr. Saritha S",
+    "Mr. Binu A"
+   ],
+   "student": []
+  },
+  "ASME": {
+   "faculty": [
+    "Dr. Manoj Tharian",
+    "Dr. Geo Sebastian"
+   ],
+   "student": []
+  },
+  "Apptronics": {
+   "faculty": [
+    "Ms. Aparna George",
+    "Ms. Mary Hexy"
+   ],
+   "student": []
+  },
+  "Articon": {
+   "faculty": [
+    "Mr. Binu A",
+    "Dr. Jithin Mathews"
+   ],
+   "student": []
+  },
+  "Arts Club": {
+   "faculty": [
+    "Ms. Neethu Radha Gopan",
+    "Mr. John Paul C.D."
+   ],
+   "student": []
+  },
+  "Astronomy Club": {
+   "faculty": [
+    "Dr. Rinku Jacob",
+    "Ms. Anila Kuriakose"
+   ],
+   "student": []
+  },
+  "BIS Students Chapter": {
+   "faculty": [
+    "Dr. Jerin Joseph",
+    "Dr. Athul Sathyanath",
+    "Dr. Rinu Alice Koshy",
+    "Ms. Anjana Mohandas",
+    "Mr. Jaison Jacob"
+   ],
+   "student": []
+  },
+  "CSI": {
+   "faculty": [
+    "Dr Tripti C.",
+    "Ms. Bency Wilson"
+   ],
+   "student": []
+  },
+  "CyberBlitz": {
+   "faculty": [
+    "Ms. Jisha Mary Jose",
+    "Ms. Aysha Amilah"
+   ],
+   "student": []
+  },
+  "Dance Club": {
+   "faculty": [
+    "Ms. Prathibha P.K.",
+    "Ms. Harsha A.",
+    "Mr. Nivin Vincent"
+   ],
+   "student": []
+  },
+  "Debate Club": {
+   "faculty": [
+    "Mr. Senjo Manuel"
+   ],
+   "student": []
+  },
+  "Electronauts": {
+   "faculty": [
+    "Ms. Shyama Sreekumar",
+    "Ms. Mariya Vincent"
+   ],
+   "student": []
+  },
+  "Eluxtra": {
+   "faculty": [
+    "Dr. Hans John Dcruz",
+    "Ms. Tintu Pious."
+   ],
+   "student": []
+  },
+  "Film Club": {
+   "faculty": [
+    "Ms. Archana C P"
+   ],
+   "student": []
+  },
+  "GenSys": {
+   "faculty": [
+    "Mr. Ajith Jacob",
+    "Ms Athira Vijay"
+   ],
+   "student": []
+  },
+  "Hack Club": {
+   "faculty": [
+    "Dr. Elizabeth Rita Samuel",
+    "Mr. Thomas K. P."
+   ],
+   "student": []
+  },
+  "ICI RSET Student Chapter": {
+   "faculty": [
+    "Dr. Aysha Zeneeb Majeed",
+    "Ms. Archana C P"
+   ],
+   "student": []
+  },
+  "IEDC & IIC": {
+   "faculty": [
+    "Mr. Nitheesh Kurian",
+    "Ms. Anu Maria Joykutty"
+   ],
+   "student": []
+  },
+  "IEEE": {
+   "faculty": [
+    "Dr. Elizabeth Rita Samuel"
+   ],
+   "student": []
+  },
+  "IEEE Computer Society": {
+   "faculty": [
+    "Ms. Anu Maria Joykutty"
+   ],
+   "student": []
+  },
+  "IEEE IAS": {
+   "faculty": [
+    "Mr. Nitheesh Kurian"
+   ],
+   "student": []
+  },
+  "IEEE PES": {
+   "faculty": [
+    "Mr. Ginnes K John"
+   ],
+   "student": []
+  },
+  "IEEE RAS": {
+   "faculty": [
+    "Dr. Elizabeth Rita Samuel"
+   ],
+   "student": []
+  },
+  "IEEE SPS": {
+   "faculty": [
+    "Dr. Hari C V"
+   ],
+   "student": []
+  },
+  "IEEE WIE": {
+   "faculty": [
+    "Dr. Elizabeth Rita Samuel"
+   ],
+   "student": []
+  },
+  "IEI": {
+   "faculty": [
+    "Mr. Sidheek P A",
+    "Mr. Harikrishnan M"
+   ],
+   "student": []
+  },
+  "IETE": {
+   "faculty": [
+    "Dr. Tressa Michel",
+    "Ms. Santhi Jabarani"
+   ],
+   "student": []
+  },
+  "IIW": {
+   "faculty": [
+    "Dr. Thankachan T. Pullan",
+    "Dr. Jibin Noble"
+   ],
+   "student": []
+  },
+  "ISA": {
+   "faculty": [
+    "Ms. Mary Hexy"
+   ],
+   "student": []
+  },
+  "ISHRAE": {
+   "faculty": [
+    "Mr. P.P.KRISHNARAJ"
+   ],
+   "student": []
+  },
+  "ISTE": {
+   "faculty": [
+    "Dr. Deepthy G. S.",
+    "Dr. Mehbooba P. S.",
+    "Dr. Dhanya P. M."
+   ],
+   "student": []
+  },
+  "Kerala Management Association": {
+   "faculty": [
+    "Dr. Dhanya P.M",
+    "Mr. Anand Anto"
+   ],
+   "student": []
+  },
+  "Literary Forum": {
+   "faculty": [
+    "Prof. Kuttyamma A.J."
+   ],
+   "student": []
+  },
+  "Mathematics Club": {
+   "faculty": [
+    "Ms. Nella Jeena Jacob",
+    "Dr. Neethu P R"
+   ],
+   "student": []
+  },
+  "Media Club": {
+   "faculty": [
+    "Mr. Vinay Menon",
+    "Mr. Sujith S"
+   ],
+   "student": []
+  },
+  "Music Club": {
+   "faculty": [
+    "Ms. Meenu Mathew",
+    "Ms. Jasmine Sebastian"
+   ],
+   "student": []
+  },
+  "NCC": {
+   "faculty": [
+    "Dr. Vishnu Sankar"
+   ],
+   "student": []
+  },
+  "NDLI Club": {
+   "faculty": [
+    "Ms. Anila Kuriakose",
+    "Mr. Rajeesh Rajkumar"
+   ],
+   "student": []
+  },
+  "NSS": {
+   "faculty": [
+    "Dr. Jeffin Johnson",
+    "Mr. Ajith Jacob"
+   ],
+   "student": []
+  },
+  "Nature Club": {
+   "faculty": [
+    "Ms. Nimisha Mathew",
+    "Dr. Wilson Joseph C"
+   ],
+   "student": []
+  },
+  "Nirmana": {
+   "faculty": [
+    "Ms. Hema",
+    "Ms. Nimisha mathew"
+   ],
+   "student": []
+  },
+  "Physical Education & Sports Club": {
+   "faculty": [
+    "Dr. Shibu P. P.",
+    "Ms. Jinsha T. K."
+   ],
+   "student": []
+  },
+  "Quiz Club": {
+   "faculty": [
+    "Ms. Preethi Bhaskaran",
+    "Ms. Sherine Sebastian"
+   ],
+   "student": []
+  },
+  "RSET Choir": {
+   "faculty": [
+    "Ms. Ancy C.A.",
+    "Mr. Ajith Jacob"
+   ],
+   "student": []
+  },
+  "Real Mechanica": {
+   "faculty": [
+    "Mr. Nivin Vincent"
+   ],
+   "student": []
+  },
+  "SAE": {
+   "faculty": [
+    "Mr. John Paul C. D.",
+    "Mr. Vineeth Krishna P."
+   ],
+   "student": []
+  },
+  "Speakers Forum": {
+   "faculty": [
+    "Ms. Neethu George",
+    "Ms. Ramitha Rajesh"
+   ],
+   "student": []
+  },
+  "Unnat Bharat Abhiyan Club": {
+   "faculty": [
+    "Mr. Anoop Thomas",
+    "Ms Anisha A"
+   ],
+   "student": []
+  },
+  "i-Trax": {
+   "faculty": [
+    "Ms. Bency Wilson"
+   ],
+   "student": []
+  }
+ }
+}
