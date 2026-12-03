@@ -273,7 +273,7 @@ function api_preview(club, name) {
   return { subject: m.subject, html: m.html };
 }
 
-function greetName_(item) { return item.role === 'Club' ? item.club + ' team' : (item.name || 'Coordinator'); }
+function greetName_(item) { return item.role === 'Club' ? item.club + ' Team' : (item.name || 'Coordinator'); }
 function sendOne_(S, item, to, me) {
   const L = logoBlobs_(item.club);
   const m = build_(S, item.club, greetName_(item), L.map((l) => ({ src: 'cid:' + l.key, w: l.w, h: l.h })));

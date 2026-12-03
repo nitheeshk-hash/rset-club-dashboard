@@ -272,7 +272,7 @@ $('up-save').addEventListener('click', async () => {
 ['r-fac', 'r-stu'].forEach((id) => $(id).addEventListener('change', renderClubs));
 $('all').addEventListener('change', () => { ST.skip = $('all').checked ? [] : ST.clubs.map((c) => c.club); saveSettings(); renderClubs(); });
 $('signoff').addEventListener('input', saveSettings);
-const nameFor = (club) => { const c = ST.coordinators.find((x) => x.club === club && x.role === 'Faculty'); return c ? c.name : club + ' team'; };
+const nameFor = (club) => { const c = ST.coordinators.find((x) => x.club === club && x.role === 'Faculty'); return c ? c.name : club + ' Team'; };
 $('pv').addEventListener('click', async () => {
   $('pv').disabled = true;
   try { await run('api_saveSettings', ST.skip, $('signoff').value); const p = await run('api_preview', $('pv-club').value, nameFor($('pv-club').value)); $('pv-sub').textContent = 'Subject: ' + p.subject; $('pvf').srcdoc = p.html; $('pvbox').style.display = ''; $('pvbox').scrollIntoView({ behavior: 'smooth' }); }
