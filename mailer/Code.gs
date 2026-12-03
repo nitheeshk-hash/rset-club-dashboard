@@ -10,6 +10,8 @@ const DATA_URL = SITE + 'data.json';
 const DEFAULT_ALLOWED = ['nitheeshk@rajagiritech.edu.in'];
 const DEFAULT_SKIP = ['Media Club', 'RSET Choir', 'Arts Club'];
 const TYPES = ['Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations'];
+const RENAMED = { 'Film Club': 'Film Society' };  // old name -> current dashboard name
+const rn_ = (c) => RENAMED[c] || c;
 const SENDER_NAME = 'Dean Student Affairs';  // name shown as the sender in the inbox
 const DEFAULT_SIGNOFF = 'Regards,\nDean – Student Affairs\nRajagiri School of Engineering & Technology (Autonomous), Kochi';
 const LOGOS = {
@@ -88,7 +90,7 @@ function readCoordinators_() {
   if (n < 2) return [];
   return sh.getRange(2, 1, n - 1, 4).getValues()
     .filter((r) => r[0] && r[3])
-    .map((r) => ({ club: String(r[0]).trim(), role: role_(r[1]), name: String(r[2] || '').trim(), email: String(r[3]).trim().toLowerCase() }));
+    .map((r) => ({ club: rn_(String(r[0]).trim()), role: role_(r[1]), name: String(r[2] || '').trim(), email: String(r[3]).trim().toLowerCase() }));
 }
 
 // ---------------- data ----------------
@@ -215,7 +217,7 @@ function api_state() {
   return {
     me, owner: owner_(), allowed: allowed_(), sheetUrl: sheet_().getUrl(),
     coordinators: readCoordinators_(),
-    skip: p.getProperty('SKIP') ? JSON.parse(p.getProperty('SKIP')) : DEFAULT_SKIP,
+    skip: (p.getProperty('SKIP') ? JSON.parse(p.getProperty('SKIP')) : DEFAULT_SKIP).map(rn_),
     signoff: p.getProperty('SIGNOFF') || DEFAULT_SIGNOFF,
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
@@ -246,7 +248,7 @@ function showFlags_() {
 function readClubs_() {
   const sh = sheet_().getSheetByName('Clubs'); const n = sh.getLastRow();
   if (n < 2) return [];
-  return sh.getRange(2, 1, n - 1, 6).getValues().filter((r) => r[0]).map((r) => ({ name: String(r[0]).trim(), action: /hide/i.test(r[1]) ? 'Hide' : 'Add', type: String(r[2] || ''), aliases: String(r[3] || ''), by: String(r[4] || ''), date: r[5] ? Utilities.formatDate(new Date(r[5]), 'Asia/Kolkata', 'dd MMM yyyy') : '' }));
+  return sh.getRange(2, 1, n - 1, 6).getValues().filter((r) => r[0]).map((r) => ({ name: rn_(String(r[0]).trim()), action: /hide/i.test(r[1]) ? 'Hide' : 'Add', type: String(r[2] || ''), aliases: String(r[3] || ''), by: String(r[4] || ''), date: r[5] ? Utilities.formatDate(new Date(r[5]), 'Asia/Kolkata', 'dd MMM yyyy') : '' }));
 }
 function writePublic_() {
   const f = showFlags_();

@@ -7,3 +7,4 @@ run_daily.sh
 !docs/data.json
 full_run.log
 .clasp.json
+.DS_Store

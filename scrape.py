@@ -34,7 +34,7 @@ CLUBS = {
     "Debate Club": [],
     "Electronauts": [],
     "Eluxtra": [],
-    "Film Club": ["Film Society"],
+    "Film Society": ["Film Club"],
     "GenSys": [],
     "Hack Club": [],
     "ICI RSET Student Chapter": ["ICI Student Chapter", "Indian Concrete Institute", "ICI"],
@@ -84,7 +84,7 @@ CLUBS = {
 # Type of each body, from Status_Club_Cells_FRSET (bodies not in that file are placed by best fit)
 CATEGORY = {}
 for _c in ["NSS", "NCC", "Arts Club", "Music Club", "RSET Choir", "Literary Forum", "Debate Club", "Speakers Forum",
-           "Media Club", "Film Club", "Mathematics Club", "Quiz Club", "Nature Club", "Physical Education & Sports Club",
+           "Media Club", "Film Society", "Mathematics Club", "Quiz Club", "Nature Club", "Physical Education & Sports Club",
            "Astronomy Club", "Hack Club", "NDLI Club", "Dance Club", "Unnat Bharat Abhiyan Club",
            "Jesus Youth RSET", "SOUL"]:
     CATEGORY[_c] = "Clubs & Cells"

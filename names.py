@@ -10,6 +10,7 @@ SRC = os.path.join(HERE, 'names_source.txt')
 OUT = os.path.join(HERE, 'docs', 'coordinators.json')
 EXTRA = os.path.join(HERE, 'extra_clubs.json')
 TYPES = {'Clubs & Cells', 'Professional Bodies', 'Student Support Resources', 'Branch Associations'}
+RENAMED = {'Film Club': 'Film Society'}  # old name -> current dashboard name
 TOO_GENERIC = {'club', 'clubs', 'rset', 'forum', 'society', 'association', 'cell', 'chapter', 'ieee', 'student', 'students', 'team', 'department', 'dept', 'the', 'and'}
 
 def main():
@@ -25,6 +26,7 @@ def main():
     add, hide = [], []
     for row in rows:
         role, club = (row.get('Role') or '').strip(), (row.get('Club') or '').strip()[:80]
+        club = RENAMED.get(club, club)
         if not club or any(ch in club for ch in '<>"'):
             continue
         if role == 'Hide':
@@ -42,6 +44,7 @@ def main():
     out = {}
     for row in rows:
         club, role, name = (row.get('Club') or '').strip(), (row.get('Role') or '').strip(), (row.get('Name') or '').strip()
+        club = RENAMED.get(club, club)
         if club not in clubs or not name or '@' in name:
             continue
         key = 'student' if role.lower().startswith('student') else 'faculty'
