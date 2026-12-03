@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032311">
+<meta name="build" content="202612032325">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -178,6 +178,9 @@ button, input, select { font: inherit; color: inherit; }
 .bg-met { background: #10b981; } .bg-ontrack { background: #06b6d4; } .bg-behind { background: #f59e0b; } .bg-missed { background: #ef4444; } .bg-upcoming { background: #94a3b8; }
 .cc-tg { border-top: 1px dashed var(--line); padding-top: 8px; }
 .tsum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+#tgsum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+#tgsum .tsum { margin-bottom: 0; }
+@media (max-width: 900px) { #tgsum { grid-template-columns: 1fr; } }
 .tsum div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
 .tsum b { display: block; font: 700 22px var(--display); }
 .tsum span { font-size: 11px; color: var(--muted); }
@@ -470,11 +473,7 @@ footer a { color: var(--a1); }
 
   <section class="pane" id="p-overview" role="tabpanel">
     <div class="grid">
-      <div class="panel c-7">
-        <div class="ph"><div><h2>Coming up this week</h2><p id="wk-sub">—</p></div><button type="button" class="chipbtn" id="wk-cal" style="border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer;font:600 12px var(--body)">Open calendar</button></div>
-        <div class="wk" id="week"></div>
-      </div>
-      <div class="panel c-5">
+      <div class="panel c-12">
         <div class="ph"><div><h2>Semester targets</h2><p id="tg-sub">—</p></div></div>
         <div id="tgsum"></div>
       </div>
@@ -714,7 +713,7 @@ footer a { color: var(--a1); }
     $('b-ev').textContent = fmtN(X.cur.events);
 
     if (S.tab === 'overview') { drawTrend(X); drawDonut(); drawBoard(X); drawYears(); drawTypes(X); }
-    if (S.tab === 'overview') { drawWeek(); drawTargets(X); }
+    if (S.tab === 'overview') drawTargets(X);
     if (S.tab === 'calendar') drawCalendar();
     if (S.tab === 'clubs') drawClubs(X);
     if (S.tab === 'attention') drawAttention(X);
@@ -1553,7 +1552,6 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     $('e-club').addEventListener('change', (e) => { S.eclub = e.target.value; drawLog(); });
     let tq; $('e-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { S.eq = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
     $('csv').addEventListener('click', csv);
-    $('wk-cal').addEventListener('click', () => setTab('calendar'));
     $('cal-prev').addEventListener('click', () => { CAL.m -= 1; if (CAL.m < 0) { CAL.m = 11; CAL.y -= 1; } drawCalendar(); });
     $('cal-next').addEventListener('click', () => { CAL.m += 1; if (CAL.m > 11) { CAL.m = 0; CAL.y += 1; } drawCalendar(); });
     $('cal-today').addEventListener('click', () => { CAL.y = +TODAY.slice(0, 4); CAL.m = +TODAY.slice(5, 7) - 1; CAL.sel = TODAY; drawCalendar(); });
