@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612032342">
+<meta name="build" content="202612032352">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -181,6 +181,17 @@ button, input, select { font: inherit; color: inherit; }
 #tgsum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
 #tgsum .tsum { margin-bottom: 0; }
 .tg-sems { display: grid; gap: 12px; }
+.tsum .tbox { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; font: inherit; color: inherit; transition: border-color .15s, transform .15s; }
+.tsum .tbox:hover:not(:disabled) { border-color: var(--a1); transform: translateY(-1px); }
+.tsum .tbox:disabled { cursor: default; opacity: .7; }
+.tsum .tbox.on { border-color: var(--a1); box-shadow: 0 0 0 2px color-mix(in srgb, var(--a1) 35%, transparent); }
+.tsum .tbox b { display: block; font: 700 22px var(--display); } .tsum .tbox span { font-size: 11px; color: var(--muted); }
+.tg-detail { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--panel); }
+.tg-dh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.tg-x { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; line-height: 1; }
+.tg-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; max-height: 260px; overflow: auto; }
+.tg-name { display: grid; text-align: left; gap: 1px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; font: inherit; color: inherit; }
+.tg-name:hover { border-color: var(--a1); } .tg-name span { font-size: 12.5px; font-weight: 600; } .tg-name small { font-size: 11px; color: var(--muted); }
 .tg-semrow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: center; }
 .tg-lab b { display: block; font-size: 14px; } .tg-lab span { font-size: 11.5px; color: var(--muted); }
 @media (max-width: 600px) { .tg-semrow { grid-template-columns: 1fr; } }
@@ -412,13 +423,13 @@ footer a { color: var(--a1); }
       <div class="brand">
         <a class="logo" href="https://www.rajagiritech.ac.in/" target="_blank" rel="noopener" title="Rajagiri School of Engineering &amp; Technology"><img src="rset-logo.png" alt="RSET – Rajagiri School of Engineering &amp; Technology (Autonomous)" width="600" height="267"></a>
         <div class="brand-text">
-          <div class="eyebrow">Clubs · Associations · Professional bodies</div>
+          <div class="eyebrow">Clubs · Associations · Professional Bodies</div>
           <h1><span class="h1a">Event</span> <span class="h1b">Analytics</span></h1>
         </div>
       </div>
       <div class="hero-actions">
         <span class="live"><span class="pulse"></span>Updated <b id="synced">—</b></span>
-        <a class="icon-btn theme-btn" id="mailer" href="https://script.google.com/a/macros/rajagiritech.edu.in/s/AKfycbxfm8hPrsA-vjgOXYVghxIZTsh34vTGnKqdrqiDMguaFg6JcJcsvet7VdLmzM4S3KKC4Q/exec" target="_blank" rel="noopener" title="Email club coordinators (Student Affairs only – RSET sign-in required)" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Mail coordinators</span></a>
+        <a class="icon-btn theme-btn" id="mailer" href="https://script.google.com/a/macros/rajagiritech.edu.in/s/AKfycbxfm8hPrsA-vjgOXYVghxIZTsh34vTGnKqdrqiDMguaFg6JcJcsvet7VdLmzM4S3KKC4Q/exec" target="_blank" rel="noopener" title="Admin's Corner – coordinators, emails, targets and clubs (RSET sign-in required)" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Admin's Corner</span></a>
         <button class="icon-btn theme-btn" id="theme" type="button" aria-label="Theme">
           <svg class="ti ti-auto" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           <svg class="ti ti-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -443,7 +454,7 @@ footer a { color: var(--a1); }
           <button type="button" data-v="even" aria-pressed="false">Even</button>
         </div>
       </div>
-      <div class="ctl"><label for="f-cat">Body</label><select class="sel" id="f-cat"></select></div>
+      <div class="ctl"><label for="f-cat">Organisation</label><select class="sel" id="f-cat"></select></div>
       <div class="ctl"><label for="f-etype">Event</label><select class="sel" id="f-etype"></select></div>
       <label class="switch"><input type="checkbox" id="f-cmp" checked><i></i>Compare with last year</label>
       <span class="range" id="range">—</span>
@@ -456,9 +467,9 @@ footer a { color: var(--a1); }
   <section class="kpis" aria-label="Key figures">
     <div class="kpi"><div class="k-head"><span class="k-label">Club events</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
       <div class="k-val" id="k-events">—</div><div class="k-foot" id="k-events-f"></div><svg class="spark" id="k-events-s" aria-hidden="true"></svg></div>
-    <div class="kpi"><div class="k-head"><span class="k-label">Active bodies</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span></div>
+    <div class="kpi"><div class="k-head"><span class="k-label">Active organisations</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span></div>
       <div class="k-val" id="k-active">—</div><div class="k-foot" id="k-active-f"></div><svg class="spark" id="k-active-s" aria-hidden="true"></svg></div>
-    <div class="kpi"><div class="k-head"><span class="k-label">Average per body</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></span></div>
+    <div class="kpi"><div class="k-head"><span class="k-label">Average per organisation</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg></span></div>
       <div class="k-val" id="k-avg">—</div><div class="k-foot" id="k-avg-f"></div><svg class="spark" id="k-avg-s" aria-hidden="true"></svg></div>
     <div class="kpi clickable" id="k-top-card"><div class="k-head"><span class="k-label">Most active</span><span class="k-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg></span></div>
       <div class="k-val name" id="k-top">—</div><div class="k-foot" id="k-top-f"></div></div>
@@ -487,7 +498,7 @@ footer a { color: var(--a1); }
         <div class="chart" id="trend"></div>
       </div>
       <div class="panel c-4">
-        <div class="ph"><div><h2>By body type</h2><p>Share of events by category (a joint event counts in each). Click to filter.</p></div></div>
+        <div class="ph"><div><h2>By organisation type</h2><p>Share of events by category (a joint event counts in each). Click to filter.</p></div></div>
         <div class="donut"><div class="chart" id="donut" style="min-height:170px"></div><div class="dleg" id="donut-leg"></div></div>
       </div>
       <div class="panel c-7">
@@ -521,7 +532,7 @@ footer a { color: var(--a1); }
 
   <section class="pane" id="p-clubs" role="tabpanel" hidden>
     <div class="toolbar">
-      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="c-q" placeholder="Find a club, body or coordinator" aria-label="Find a club or coordinator"></div>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="c-q" placeholder="Find a club, organisation or coordinator" aria-label="Find a club or coordinator"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <div class="seg" id="c-sort" role="group" aria-label="Sort"><span class="thumb"></span>
           <button type="button" data-v="most" aria-pressed="true">Most</button><button type="button" data-v="least" aria-pressed="false">Fewest</button><button type="button" data-v="rise" aria-pressed="false">Biggest change</button><button type="button" data-v="az" aria-pressed="false">A–Z</button></div>
@@ -542,7 +553,7 @@ footer a { color: var(--a1); }
       <div class="ph"><div><h2>Low-activity clubs</h2><p id="att-sub">—</p></div>
         <label class="slider">At most <b id="thr-v">2</b> events <input type="range" id="thr" min="0" max="6" value="2" aria-label="Event threshold"></label></div>
       <div class="tw"><table class="t">
-        <thead><tr><th>Club / body</th><th>Type</th><th style="text-align:right">Events</th><th>Last event</th><th>Days quiet</th><th>Per year</th><th>Status</th></tr></thead>
+        <thead><tr><th>Club / organisation</th><th>Type</th><th style="text-align:right">Events</th><th>Last event</th><th>Days quiet</th><th>Per year</th><th>Status</th></tr></thead>
         <tbody id="att-rows"></tbody></table></div>
     </div>
   </section>
@@ -558,9 +569,9 @@ footer a { color: var(--a1); }
     </div>
     <div class="count" id="e-count">—</div>
     <div class="tw" style="max-height:640px"><table class="t log">
-      <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club / body</th><th>Type</th><th>Level</th></tr></thead>
+      <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club / organisation</th><th>Type</th><th>Level</th></tr></thead>
       <tbody id="e-rows"><tr><td colspan="6" class="empty">Loading events…</td></tr></tbody></table></div>
-    <p class="note">Academic year: 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. Multi-day events count once, in the semester they start. An event run jointly by two bodies counts for each, and once in the totals. Sources: RSMS export from RSET IT (from July 2023) and the "Events @ RSET" listing on rajagiritech.ac.in for newer events.</p>
+    <p class="note">Academic year: 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. Multi-day events count once, in the semester they start. An event run jointly by two organisations counts for each, and once in the totals. Sources: RSMS export from RSET IT (from July 2023) and the "Events @ RSET" listing on rajagiritech.ac.in for newer events.</p>
   </section>
 </div>
 
@@ -697,7 +708,7 @@ footer a { color: var(--a1); }
     L.append('In ', B(pname(S.ay, S.sem)), S.cat ? ` (${S.cat.toLowerCase()})` : '', S.etype ? `, counting only "${S.etype}" events,` : '', ' clubs ran ', B(fmtN(X.cur.events)), ' events. ');
     if (X.cur.top && X.cur.top.n) L.append(B(X.cur.top.club), ' leads with ', B(String(X.cur.top.n)), '. ');
     if (X.prev) { const d = X.cur.events - X.prev.events; L.append('That is ', B(d === 0 ? 'level with' : `${Math.abs(d)} ${d > 0 ? 'more' : 'fewer'} than`), ` ${ayLabel(S.ay - 1)}${X.cut ? ' at the same point' : ''}. `); }
-    L.append(B(String(low)), ` of ${CLUBS.length} bodies need attention.`);
+    L.append(B(String(low)), ` of ${CLUBS.length} organisations need attention.`);
 
     const foot = (id, ...p) => $(id).replaceChildren(...p.filter(Boolean));
     countUp($('k-events'), X.cur.events);
@@ -705,11 +716,11 @@ footer a { color: var(--a1); }
     countUp($('k-active'), X.cur.active, (v) => `${Math.round(v)}/${CLUBS.length}`);
     foot('k-active-f', X.prev && delta(X.cur.active, X.prev.active), 'held at least one event');
     countUp($('k-avg'), X.cur.avg, d3.format('.1f'));
-    foot('k-avg-f', X.prev && delta(X.cur.avg, X.prev.avg, (v) => d3.format('.1f')(Math.abs(v))), 'events per body');
+    foot('k-avg-f', X.prev && delta(X.cur.avg, X.prev.avg, (v) => d3.format('.1f')(Math.abs(v))), 'events per organisation');
     $('k-top').textContent = X.cur.top && X.cur.top.n ? X.cur.top.club : '—';
     foot('k-top-f', X.cur.top && X.cur.top.n ? `${X.cur.top.n} events · click for details` : '');
     countUp($('k-low'), low);
-    foot('k-low-f', `bodies with ${S.thr === 0 ? 'no events' : '≤ ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')} · click to view`);
+    foot('k-low-f', `organisations with ${S.thr === 0 ? 'no events' : '≤ ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')} · click to view`);
     sparks();
 
     $('b-clubs').textContent = CLUBS.length;
@@ -814,7 +825,7 @@ footer a { color: var(--a1); }
     evs.forEach((e) => new Set(e.clubs.map((c) => CATS[c] || 'Other')).forEach((c) => mm.set(c, (mm.get(c) || 0) + 1)));
     const data = [...mm].filter(([, n]) => n > 0).map(([cat, n]) => ({ cat, n }));
     const total = evs.length;
-    const R = 82, svg = d3.select(host).append('svg').attr('viewBox', `${-R - 4} ${-R - 4} ${2 * R + 8} ${2 * R + 8}`).attr('width', 170).attr('height', 170).attr('role', 'img').attr('aria-label', 'Events by body type');
+    const R = 82, svg = d3.select(host).append('svg').attr('viewBox', `${-R - 4} ${-R - 4} ${2 * R + 8} ${2 * R + 8}`).attr('width', 170).attr('height', 170).attr('role', 'img').attr('aria-label', 'Events by organisation type');
     const arc = d3.arc().innerRadius(R * 0.66).outerRadius(R).cornerRadius(4).padAngle(0.025);
     const arcHi = d3.arc().innerRadius(R * 0.66).outerRadius(R + 4).cornerRadius(4).padAngle(0.025);
     const tip = tipOf(host);
@@ -953,7 +964,7 @@ footer a { color: var(--a1); }
     const lo = css('--a1-soft'), hiC = css('--a1');
     const col = (n) => (n ? d3.interpolateRgb(lo, hiC)(0.15 + 0.85 * Math.pow(n / max, 0.6)) : css('--panel-2'));
     $('matrix-sub').textContent = `Events per academic year${S.sem !== 'all' ? ' (' + S.sem + ' semester only)' : ''}. Darker cells mean more events. Click a name or cell for details.`;
-    const th = el('thead'); const hr = el('tr'); hr.append(el('th', 'l', 'Club / body'), ...AYS.map((y) => el('th', null, ayLabel(y) + (y === CUR_AY ? '*' : ''))), el('th', null, 'Total')); th.append(hr);
+    const th = el('thead'); const hr = el('tr'); hr.append(el('th', 'l', 'Club / organisation'), ...AYS.map((y) => el('th', null, ayLabel(y) + (y === CUR_AY ? '*' : ''))), el('th', null, 'Total')); th.append(hr);
     const tb = el('tbody');
     order.forEach((c) => {
       const tr = el('tr'); const nm = el('td', 'l', c); nm.title = c; nm.addEventListener('click', () => openClub(c)); tr.append(nm);
@@ -974,7 +985,7 @@ footer a { color: var(--a1); }
   // ---------- Attention ----------
   function drawAttention(X) {
     $('thr-v').textContent = S.thr;
-    $('att-sub').textContent = `${pname(S.ay, S.sem)} · bodies with ${S.thr === 0 ? 'no events' : 'at most ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')}, fewest first. Click a row for details.`;
+    $('att-sub').textContent = `${pname(S.ay, S.sem)} · organisations with ${S.thr === 0 ? 'no events' : 'at most ' + S.thr + ' event' + (S.thr === 1 ? '' : 's')}, fewest first. Click a row for details.`;
     const rows = X.cur.rows.filter((r) => r.n <= S.thr).map((r) => { const last = lastOf(r.club); return { ...r, last, days: last ? Math.round((new Date(TODAY) - new Date(last)) / 864e5) : null }; })
       .sort((a, b) => a.n - b.n || (b.days ?? 1e9) - (a.days ?? 1e9));
     const none = X.cur.rows.filter((r) => r.n === 0).length;
@@ -982,7 +993,7 @@ footer a { color: var(--a1); }
     const box = (cls, n, t) => { const d = el('div', cls); const b = el('b', null, '0'); d.append(b, el('span', null, t)); countUp(b, n); return d; };
     $('att-sum').replaceChildren(box('bad', none, 'with no events in this period'), box('warn', rows.length - none, S.thr ? `with 1 to ${S.thr} event${S.thr === 1 ? '' : 's'}` : 'with a few events'), box('q', quiet, 'quiet for more than 90 days'), box('ok', CLUBS.length - rows.length, 'above the threshold'));
     const tb = $('att-rows');
-    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'Every body is above this threshold.'); td.colSpan = 7; tr.append(td); tb.replaceChildren(tr); return; }
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'Every organisation is above this threshold.'); td.colSpan = 7; tr.append(td); tb.replaceChildren(tr); return; }
     tb.replaceChildren(...rows.map((r) => {
       const tr = el('tr', 'click'); tr.tabIndex = 0; tr.addEventListener('click', () => openClub(r.club)); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') openClub(r.club); });
       const per = AYS.map((y) => EVENTS.filter((e) => e.ay === y && e.clubs.includes(r.club)).length); const pm = Math.max(3, ...per);
@@ -1007,7 +1018,7 @@ footer a { color: var(--a1); }
   function drawLog() {
     const fc = $('e-club');
     if (S.eclub && !CLUBS.includes(S.eclub)) S.eclub = '';
-    fc.replaceChildren(new Option('All clubs / bodies', ''), ...CLUBS.slice().sort((a, b) => a.localeCompare(b)).map((c) => new Option(c, c)));
+    fc.replaceChildren(new Option('All clubs / organisations', ''), ...CLUBS.slice().sort((a, b) => a.localeCompare(b)).map((c) => new Option(c, c)));
     fc.value = S.eclub;
     const rows = logRows();
     $('e-count').textContent = `${fmtN(rows.length)} event${rows.length === 1 ? '' : 's'} · ${pname(S.ay, S.sem)}${S.eclub ? ' · ' + S.eclub : ''}${rows.length > 1500 ? ' · showing latest 1,500 (download CSV for all)' : ''}`;
@@ -1027,7 +1038,7 @@ footer a { color: var(--a1); }
   }
   function csv() {
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Body type', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
+    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Organisation type', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
       .concat(logRows().map((e) => [e.date, e.end || e.date, ayLabel(e.ay), e.sem, e.title, e.type, e.clubs.join('; '), [...new Set(e.clubs.map((c) => CATS[c] || 'Other'))].join('; '), e.organiser, e.venue, e.level, eventUrl(e.id)].map(esc).join(',')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = `rset-club-events_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}_${S.sem}${S.eclub ? '_' + S.eclub.replace(/\W+/g, '-') : ''}.csv`;
@@ -1126,7 +1137,7 @@ ${kpi('Odd semester', odd, 'Jul – Nov')}
 ${kpi('Even semester', even, 'Dec – Jun')}
 ${kpi('Compared with last year', diff == null ? '–' : (diff > 0 ? '+' : '') + diff, cmpTxt)}
 </div>
-<p class="note">Average across all ${ALL_CLUBS.length} clubs and bodies in ${H(label)}${ongoing ? ' so far' : ''}: ${avg.toFixed(1)} events each.</p>
+<p class="note">Average across all ${ALL_CLUBS.length} clubs and organisations in ${H(label)}${ongoing ? ' so far' : ''}: ${avg.toFixed(1)} events each.</p>
 <h2>Events by month</h2>${chart}<div class="legend"><span><i style="background:#4f46e5"></i>Odd semester</span><span><i style="background:#0ea5a4"></i>Even semester</span>${sched.length ? '<span><i style="border:1px dashed #94a3b8"></i>Scheduled</span>' : ''}</div>
 <div class="three">
 <div><h2>Event types</h2>${tbl(tally('type'))}</div>
@@ -1238,7 +1249,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const H = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const abs = (u) => new URL(u, location.href).href;
     const period = pname(S.ay, S.sem);
-    const filters = [S.cat ? 'Body type: ' + S.cat : 'All body types', S.etype ? 'Event type: ' + S.etype : 'All event types'].join(' · ');
+    const filters = [S.cat ? 'Organisation type: ' + S.cat : 'All organisation types', S.etype ? 'Event type: ' + S.etype : 'All event types'].join(' · ');
     const pv = (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null);
     const chg = (a, b) => (b == null ? '' : a - b === 0 ? '<span class="z">±0</span>' : a > b ? `<span class="up">▲ ${a - b}</span>` : `<span class="dn">▼ ${b - a}</span>`);
     const status = (n) => (n === 0 ? '<span class="st bad">No events</span>' : n <= S.thr ? '<span class="st warn">Low activity</span>' : '<span class="st ok">Active</span>');
@@ -1255,7 +1266,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const ledeText = 'In ' + pname(S.ay, S.sem) + (S.cat ? ` (${S.cat.toLowerCase()})` : '') + (S.etype ? `, counting only "${S.etype}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
       + (cur.top && cur.top.n ? `${cur.top.club} leads with ${cur.top.n}. ` : '')
       + (prev ? (() => { const d = cur.events - prev.events; return `That is ${d === 0 ? 'level with' : Math.abs(d) + ' ' + (d > 0 ? 'more' : 'fewer') + ' than'} ${ayLabel(S.ay - 1)}${X.cut ? ' at the same point' : ''}. `; })() : '')
-      + `${low.length} of ${CLUBS.length} bodies need attention.`;
+      + `${low.length} of ${CLUBS.length} organisations need attention.`;
     const cmpNote = prev ? (X.cut ? `Compared with ${H(ayLabel(S.ay - 1))} up to the same date (${H(fmtDate(X.cut))}).` : `Compared with ${H(ayLabel(S.ay - 1))}.`) : '';
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSET Event Report – ${H(period)}</title>
@@ -1303,37 +1314,37 @@ footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line);
 </style></head><body>
 <div class="bar"><span>Consolidated report · ${H(period)}</span><button id="dl" type="button">Download PDF</button><button id="pdf" class="alt" type="button">Print</button><button id="xl" class="alt" type="button">Download for Excel (.csv)</button></div>
 <div class="page">
-<header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>Consolidated Event Report</h1><div class="sub">Clubs, associations &amp; professional bodies · ${H(period)}</div></div>
+<header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>Consolidated Event Report</h1><div class="sub">Clubs, Associations &amp; Professional Bodies · ${H(period)}</div></div>
 <div class="meta">Period: <b>${H(fmtDate(X.a))} – ${H(fmtDate(X.b))}</b>${X.ongoing ? ' (in progress)' : ''}<br>${H(filters)}<br>Data updated: ${H(DATA_UPDATED)}<br>Report generated: ${H(today)}</div></header>
 <div class="ks4">
 ${kpi('Club events', fmtN(cur.events), prev ? `${chg(cur.events, prev.events)} vs ${fmtN(prev.events)} last year` : 'events in the period')}
-${kpi('Active bodies', `${cur.active}/${CLUBS.length}`, 'held at least one event')}
-${kpi('Average per body', d3.format('.1f')(cur.avg), 'events per body')}
+${kpi('Active organisations', `${cur.active}/${CLUBS.length}`, 'held at least one event')}
+${kpi('Average per organisation', d3.format('.1f')(cur.avg), 'events per organisation')}
 ${kpi('Most active', cur.top && cur.top.n ? H(cur.top.club) : '—', cur.top && cur.top.n ? cur.top.n + ' events' : '')}
-${kpi('Need attention', low.length, `bodies with ≤ ${S.thr} events`)}
+${kpi('Need attention', low.length, `organisations with ≤ ${S.thr} events`)}
 </div>
 ${S.sem === 'all' && S.ay !== 'all' ? `<p class="note">Odd semester (Jul–Nov): <b>${odd}</b> events · Even semester (Dec–Jun): <b>${even}</b> events. ${cmpNote}</p>` : `<p class="note">${cmpNote}</p>`}
 <div class="two">
-<div><h2>By body type</h2><div class="tw"><table><thead><tr><th>Body type</th><th class="n">Bodies</th><th class="n">Active</th><th class="n">Events</th><th class="n">Share</th></tr></thead><tbody>
+<div><h2>By organisation type</h2><div class="tw"><table><thead><tr><th>Organisation type</th><th class="n">Organisations</th><th class="n">Active</th><th class="n">Events</th><th class="n">Share</th></tr></thead><tbody>
 ${catRows.map((r) => `<tr><td class="b">${H(r.k)}</td><td class="n">${r.bodies}</td><td class="n">${r.active}</td><td class="n">${r.ev}</td><td class="n">${r.share}%</td></tr>`).join('')}
-</tbody></table></div><p class="note">An event run jointly by bodies of different types counts once in each.</p></div>
+</tbody></table></div><p class="note">An event run jointly by organisations of different types counts once in each.</p></div>
 <div><h2>Top 10 most active</h2><table><tbody>
 ${rows.filter((r) => r.n).slice(0, 10).map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}${H(r.club)}</span></td><td class="n b">${r.n}</td></tr>`).join('') || '<tr><td>No events in this period.</td></tr>'}
 </tbody></table></div>
 </div>
-<h2>Bodies needing attention (≤ ${S.thr} events)</h2>
-${low.length ? `<div class="tw"><table><thead><tr><th>Body</th><th>Type</th><th class="n">Events</th><th>Last event on record</th></tr></thead><tbody>
+<h2>Organisations needing attention (≤ ${S.thr} events)</h2>
+${low.length ? `<div class="tw"><table><thead><tr><th>Organisation</th><th>Type</th><th class="n">Events</th><th>Last event on record</th></tr></thead><tbody>
 ${low.slice().sort((a, b) => a.n - b.n || a.club.localeCompare(b.club)).map((r) => { const l = lastOf(r.club); return `<tr><td><span class="cw">${logo(r.club)}${H(r.club)}</span></td><td>${H(CATS[r.club] || 'Other')}</td><td class="n b">${r.n}</td><td>${l ? H(fmtDate(l)) : 'None since ' + H(fmtDate(DATA_START))}</td></tr>`; }).join('')}
-</tbody></table></div>` : '<p class="note">Every body is above the threshold.</p>'}
-<h2 class="pb">All bodies</h2>
-<div class="tw"><table><thead><tr><th>#</th><th>Body</th><th>Type</th>${S.sem === 'all' ? '<th class="n">Odd</th><th class="n">Even</th>' : ''}<th class="n">Events</th>${prev ? '<th class="n">Last year</th><th class="n">Change</th>' : ''}<th>Status</th></tr></thead><tbody>
+</tbody></table></div>` : '<p class="note">Every organisation is above the threshold.</p>'}
+<h2 class="pb">All organisations</h2>
+<div class="tw"><table><thead><tr><th>#</th><th>Organisation</th><th>Type</th>${S.sem === 'all' ? '<th class="n">Odd</th><th class="n">Even</th>' : ''}<th class="n">Events</th>${prev ? '<th class="n">Last year</th><th class="n">Change</th>' : ''}<th>Status</th></tr></thead><tbody>
 ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<span>${H(r.club)}${coordLine(r.club)}</span></span></td><td>${H(CATS[r.club] || 'Other')}</td>${S.sem === 'all' ? `<td class="n">${r.odd}</td><td class="n">${r.even}</td>` : ''}<td class="n b">${r.n}</td>${prev ? `<td class="n">${pv(r.club)}</td><td class="n">${chg(r.n, pv(r.club))}</td>` : ''}<td>${status(r.n)}</td></tr>`).join('')}
 </tbody></table></div>
 <footer><span>Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Event Analytics</span><span>Sources: RSMS export &amp; Events @ RSET · ${H(location.href.split('#')[0])}</span></footer>
 </div></body></html>`;
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const csvLines = [['RSET Event Analytics – consolidated report'], ['Period', period, `${X.a} to ${X.b}`], ['Filters', filters], ['Generated', TODAY], [],
-      ['Body', 'Body type', 'Faculty coordinators', 'Student coordinators', 'Odd semester', 'Even semester', 'Events'].concat(prev ? ['Last year', 'Change'] : []).concat(['Status', 'Last event'])]
+      ['Body', 'Organisation type', 'Faculty coordinators', 'Student coordinators', 'Odd semester', 'Even semester', 'Events'].concat(prev ? ['Last year', 'Change'] : []).concat(['Status', 'Last event'])]
       .concat(rows.map((r) => [r.club, CATS[r.club] || 'Other', ((COORD[r.club] || {}).faculty || []).join('; '), ((COORD[r.club] || {}).student || []).join('; '), r.odd, r.even, r.n].concat(prev ? [pv(r.club), r.n - pv(r.club)] : []).concat([r.n === 0 ? 'No events' : r.n <= S.thr ? 'Low activity' : 'Active', lastOf(r.club) || ''])))
       .concat([[], ['Events'], ['Date', 'End date', 'Event', 'Organised by', 'Event type', 'Level', 'Venue', 'Link']])
       .concat(evs.map((e) => [e.date, e.end || e.date, e.title, e.clubs.join('; '), e.type, e.level, e.venue, eventUrl(e.id)]))
@@ -1363,7 +1374,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
   function drawTargets(X) {
     const box = $('tgsum');
     if (S.ay === 'all') { $('tg-sub').textContent = 'Choose an academic year to see targets.'; box.replaceChildren(); return; }
-    $('tg-sub').textContent = `Each body: ${TARGETS.events} events per semester, including ${TARGETS.weekend} on Saturdays or Sundays.`;
+    $('tg-sub').textContent = `Each organisation: ${TARGETS.events} events per semester, including ${TARGETS.weekend} on Saturdays or Sundays.`;
     const sems = S.sem === 'all' ? ['odd', 'even'] : [S.sem];
     const curSem = semOf(TODAY), rows = el('div', 'tg-sems'); let focus = null;
     sems.forEach((sem) => {
@@ -1373,16 +1384,39 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
       const state = TODAY < a ? 'Not started yet' : TODAY > b ? 'Finished' : 'In progress';
       const row = el('div', 'tg-semrow');
       const lab = el('div', 'tg-lab'); lab.append(el('b', null, sem === 'odd' ? 'Odd semester' : 'Even semester'), el('span', null, (sem === 'odd' ? 'Jul – Nov' : 'Dec – Jun') + ' · ' + state));
-      const sum = el('div', 'tsum');
-      [[cnt('met'), 'met target', 'st-met'], [TODAY < a ? '–' : cnt('ontrack'), 'on track', 'st-ontrack'], [TODAY < a ? '–' : cnt('behind') + cnt('missed'), TODAY > b ? 'did not meet target' : 'behind', 'st-behind'], [prog.filter(([, p]) => p.wk >= TARGETS.weekend).length, 'weekend target met', 'st-met']]
-        .forEach(([n, l, c]) => { const d = el('div'); d.append(el('b', c, String(n)), el('span', null, l)); sum.append(d); });
-      row.append(lab, sum); rows.append(row);
+      const sum = el('div', 'tsum'), detail = el('div', 'tg-detail'); detail.hidden = true;
+      const groups = [
+        ['met target', 'st-met', prog.filter(([, p]) => p.st === 'met')],
+        ['on track', 'st-ontrack', TODAY < a ? null : prog.filter(([, p]) => p.st === 'ontrack')],
+        [TODAY > b ? 'did not meet target' : 'behind', 'st-behind', TODAY < a ? null : prog.filter(([, p]) => p.st === 'behind' || p.st === 'missed')],
+        ['weekend target met', 'st-met', prog.filter(([, p]) => p.wk >= TARGETS.weekend)],
+      ];
+      groups.forEach(([l, c, list], gi) => {
+        const d = el('button', 'tbox'); d.type = 'button'; d.append(el('b', c, list ? String(list.length) : '–'), el('span', null, l));
+        if (!list || !list.length) { d.disabled = true; } else d.title = 'Show the organisations';
+        d.addEventListener('click', () => {
+          const open = !detail.hidden && detail.dataset.g === String(gi);
+          sum.querySelectorAll('.tbox').forEach((x) => x.classList.remove('on'));
+          if (open) { detail.hidden = true; return; }
+          d.classList.add('on'); detail.dataset.g = String(gi); detail.hidden = false;
+          const head = el('div', 'tg-dh'); head.append(el('b', null, `${sem === 'odd' ? 'Odd' : 'Even'} semester · ${l} (${list.length})`));
+          const close = el('button', 'tg-x', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close'); close.addEventListener('click', () => { detail.hidden = true; d.classList.remove('on'); }); head.append(close);
+          const grid = el('div', 'tg-names');
+          list.slice().sort((x, y) => (gi === 3 ? y[1].wk - x[1].wk : y[1].n - x[1].n) || x[0].localeCompare(y[0])).forEach(([club, p]) => {
+            const it = el('button', 'tg-name'); it.type = 'button'; it.append(el('span', null, club), el('small', null, `${p.n}/${TARGETS.events} events · ${p.wk}/${TARGETS.weekend} weekend`));
+            it.addEventListener('click', () => openClub(club)); grid.append(it);
+          });
+          detail.replaceChildren(head, grid);
+        });
+        sum.append(d);
+      });
+      row.append(lab, sum); rows.append(row, detail);
       if (sem === curSem && S.ay === CUR_AY || !focus) focus = { sem, prog, frac: TODAY < a ? 0 : TODAY > b ? 1 : (Date.parse(TODAY) - Date.parse(a) + 864e5) / (Date.parse(b) - Date.parse(a) + 864e5) };
     });
     const list = el('div', 'tlist');
     const near = focus.prog.filter(([, p]) => p.st !== 'met').sort((x, y) => y[1].n - x[1].n).slice(0, 5);
     list.append(el('div', 'small', `Closest to the target – ${focus.sem === 'odd' ? 'odd' : 'even'} semester`));
-    if (!near.length) list.append(el('p', 'empty', 'Every body has met the target.'));
+    if (!near.length) list.append(el('p', 'empty', 'Every organisation has met the target.'));
     near.forEach(([c, p]) => { const w = el('div'); const nm = el('div', 'nm'); nm.append(el('span', null, c), el('span', 'st-' + p.st, ST_TXT[p.st])); w.append(nm, tgRow('Events', p.n, TARGETS.events, p.st, focus.frac)); w.style.cursor = 'pointer'; w.addEventListener('click', () => openClub(c)); list.append(w); });
     box.replaceChildren(rows, list);
   }
@@ -1548,7 +1582,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     ay.addEventListener('change', () => { S.ay = ay.value === 'all' ? 'all' : +ay.value; render(); });
     const cats = CAT_ORDER.filter((c) => ALL_CLUBS.some((x) => (CATS[x] || 'Other') === c));
     const fcat = $('f-cat');
-    fcat.replaceChildren(new Option(`All bodies (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
+    fcat.replaceChildren(new Option(`All organisations (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
     fcat.addEventListener('change', () => setCat(fcat.value));
     const et = d3.rollups(ALL_EVENTS, (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
     const fet = $('f-etype');

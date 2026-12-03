@@ -51,7 +51,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
 <body>
 <header><div class="hw">
   <img src="https://nitheeshk-hash.github.io/rset-club-dashboard/rset-logo.png" alt="RSET">
-  <div><h1>Club Mailer</h1><div class="sub" id="period">Loading…</div></div>
+  <div><h1>Admin&rsquo;s Corner</h1><div class="sub" id="period">Loading…</div></div>
   <div class="me" id="me"></div>
 </div></header>
 <main>
@@ -93,7 +93,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
       <label class="chk"><input type="checkbox" id="r-pdf" checked> Attach the club’s PDF report</label>
       <span class="muted small" id="quota"></span>
     </div>
-    <div class="tw"><table><thead><tr><th style="width:36px"><input type="checkbox" id="all" checked title="Select all"></th><th>Club / body</th><th>Events so far</th><th>Will receive</th></tr></thead><tbody id="clubs"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th style="width:36px"><input type="checkbox" id="all" checked title="Select all"></th><th>Club / organisation</th><th>Events so far</th><th>Will receive</th></tr></thead><tbody id="clubs"></tbody></table></div>
     <div class="grid2" style="margin-top:14px">
       <div><label class="small muted">Sign-off at the end of each email</label><textarea id="signoff"></textarea></div>
       <div>
@@ -129,7 +129,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     <p class="hint">Targets appear on the dashboard (cards, club details, reports) and in every club email. The management summary goes out with the automatic monthly emails, with the consolidated PDF attached.</p>
     <div class="grid2">
       <div>
-        <b class="small">Semester targets per club / body</b>
+        <b class="small">Semester targets per club / organisation</b>
         <div class="row" style="margin-top:8px"><label class="small muted" style="width:170px">Events per semester</label><input type="text" id="tg-ev" inputmode="numeric" style="width:90px"></div>
         <div class="row" style="margin-top:6px"><label class="small muted" style="width:170px">Weekend events per semester</label><input type="text" id="tg-wk" inputmode="numeric" style="width:90px"></div>
         <p class="small muted" style="margin:6px 0 0">Weekend = any event on a Saturday or Sunday. For a full academic year the targets are doubled.</p>
@@ -149,7 +149,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     <p class="hint">Add a new club or body, or hide one that has closed. Changes appear on the public dashboard at its next morning update (6 AM). Events already on Events @ RSET are counted automatically.</p>
     <div class="grid2">
       <div>
-        <label class="small muted">Club / body name (as it should appear on the dashboard)</label>
+        <label class="small muted">Club / organisation name (as it should appear on the dashboard)</label>
         <input type="text" id="nc-name" maxlength="80" placeholder="e.g. Robotics Club">
         <label class="small muted" style="display:block;margin-top:8px">Type</label>
         <select id="nc-type"></select>
@@ -163,7 +163,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
         <div class="row" style="margin-top:4px"><select id="hc-club" style="flex:1;min-width:180px"></select><button class="danger" id="hc-hide">Hide</button></div>
         <p class="small muted" style="margin:6px 0 12px">Hidden clubs disappear from the dashboard, reports and emails. You can undo this below.</p>
         <b class="small">Added or hidden from this page</b>
-        <div class="tw" style="margin-top:6px;max-height:220px"><table><thead><tr><th>Club / body</th><th>Change</th><th></th></tr></thead><tbody id="cc-list"></tbody></table></div>
+        <div class="tw" style="margin-top:6px;max-height:220px"><table><thead><tr><th>Club / organisation</th><th>Change</th><th></th></tr></thead><tbody id="cc-list"></tbody></table></div>
       </div>
     </div>
   </section>

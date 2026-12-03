@@ -29,10 +29,10 @@ function doGet() {
   if (!isAllowed_(me)) {
     return HtmlService.createHtmlOutput('<div style="font-family:Arial;padding:40px;max-width:520px">'
       + '<h2>Not authorised</h2><p>This page is only for the Office of Student Affairs. You are signed in as <b>'
-      + escape_(me || 'unknown') + '</b>.</p><p>Ask the Dean – Student Affairs office to add your account.</p></div>').setTitle('RSET Club Mailer');
+      + escape_(me || 'unknown') + '</b>.</p><p>Ask the Dean – Student Affairs office to add your account.</p></div>').setTitle("RSET Admin's Corner");
   }
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('RSET Club Mailer')
+    .setTitle("RSET Admin's Corner")
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
 }
@@ -166,7 +166,7 @@ function build_(S, club, name, logoSrc, attach) {
     accent = '#dc2626';
   } else if (r.top) {
     subject = club + ': ' + n + ' events and counting – your ' + AYL + ' activity snapshot';
-    hook = 'Congratulations! With <b>' + n + ' events</b> so far, ' + h_(club) + ' is one of the most active clubs and bodies at RSET this academic year.' + (diff > 0 ? ' That’s ' + diff + ' more than at this point last year – fantastic momentum!' : ' Keep the energy going!');
+    hook = 'Congratulations! With <b>' + n + ' events</b> so far, ' + h_(club) + ' is one of the most active clubs and organisations at RSET this academic year.' + (diff > 0 ? ' That’s ' + diff + ' more than at this point last year – fantastic momentum!' : ' Keep the energy going!');
     accent = '#16a34a';
   } else if (n <= 2) {
     subject = club + ': your ' + AYL + ' snapshot – let’s make ' + (S.inEven ? 'this semester' : 'the even semester') + ' bigger';
@@ -581,7 +581,7 @@ function monthlyContinue() {
   props_().setProperty('AUTO_LAST', JSON.stringify(summary));
   props_().setProperty('LAST_RUN', JSON.stringify({ at: summary.at, by: 'Automatic (monthly)', runId: 'auto-' + run.day }));
   const body = 'The monthly club status emails were sent automatically.\n\nSent: ' + run.sent + (mg ? '\nManagement summary sent to ' + mg + ' recipient(s).' : '') + '\nFailed: ' + run.failed.length
-    + (run.failed.length ? '\n\n' + run.failed.join('\n') : '') + '\n\nFull log: ' + sheet_().getUrl() + '\n\nTo stop these, open the Club Mailer and untick “Send automatically every month”.';
+    + (run.failed.length ? '\n\n' + run.failed.join('\n') : '') + '\n\nFull log: ' + sheet_().getUrl() + '\n\nTo stop these, open Admin’s Corner and untick “Send automatically every month”.';
   MailApp.sendEmail({ to: allowed_().join(','), subject: 'Club status emails sent – ' + run.sent + ' emails (' + fd_(run.day) + ')', body: body, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
 }
 
@@ -623,14 +623,14 @@ function sendManagement_(to) {
   const totalHeld = new Set(); D0.events.forEach((e) => { if (e.d >= S.start && e.d <= S.T) totalHeld.add(e.d + '|' + e.t); });
   const cell = (v, l, col) => '<td style="padding:6px"><div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 6px;text-align:center"><div style="font-size:24px;font-weight:800;color:' + (col || '#0f172a') + '">' + v + '</div><div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.05em">' + l + '</div></div></td>';
   const html = '<div style="background:#eef2f7;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#0f172a"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">'
-    + '<tr><td bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#3730a3 55%,#0891b2 100%);padding:22px 26px;color:#fff"><div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;font-weight:700">Monthly summary · ' + S.ayLabel + '</div><div style="font-size:24px;font-weight:800;margin-top:4px">Clubs, associations &amp; professional bodies</div><div style="font-size:12px;color:#c7d2fe;margin-top:4px">1 July – ' + fd_(S.T) + ' · Events @ RSET</div></td></tr>'
+    + '<tr><td bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#3730a3 55%,#0891b2 100%);padding:22px 26px;color:#fff"><div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;font-weight:700">Monthly summary · ' + S.ayLabel + '</div><div style="font-size:24px;font-weight:800;margin-top:4px">Clubs, Associations &amp; Professional Bodies</div><div style="font-size:12px;color:#c7d2fe;margin-top:4px">1 July – ' + fd_(S.T) + ' · Events @ RSET</div></td></tr>'
     + '<tr><td style="padding:20px 26px 4px;font-size:14px;line-height:1.6">Here is this month’s summary of club activity. The full consolidated report is attached as a PDF.</td></tr>'
-    + '<tr><td style="padding:6px 20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>' + cell(totalHeld.size, 'Events so far') + cell(vals.filter((v) => v.n).length + '/' + vals.length, 'Active bodies') + '</tr><tr>'
+    + '<tr><td style="padding:6px 20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>' + cell(totalHeld.size, 'Events so far') + cell(vals.filter((v) => v.n).length + '/' + vals.length, 'Active organisations') + '</tr><tr>'
     + cell(cnt('met'), 'Met semester target', '#059669') + cell(cnt('ontrack'), 'On track', '#0e7490') + '</tr><tr>' + cell(cnt('behind') + cnt('missed'), 'Behind target', '#b45309') + cell(vals.filter((v) => v.sem.wk >= S.tg.weekend).length, 'Weekend target met', '#059669') + '</tr></table></td></tr>'
     + '<tr><td style="padding:12px 26px"><div style="font-size:15px;font-weight:800;margin-bottom:6px">Most active this year</div><table width="100%" cellpadding="0" cellspacing="0" style="font-size:13px">' + top.map((c, i) => '<tr><td style="padding:6px 0;border-bottom:1px solid #eef2f7;color:#64748b;width:22px">' + (i + 1) + '</td><td style="padding:6px 0;border-bottom:1px solid #eef2f7">' + h_(c) + '</td><td style="padding:6px 0;border-bottom:1px solid #eef2f7;text-align:right;font-weight:700">' + S.per[c].n + '</td></tr>').join('') + '</table>'
-    + '<div style="font-size:12px;color:#64748b;margin-top:10px">Semester target: ' + S.tg.events + ' events per body, including ' + S.tg.weekend + ' on weekends (' + S.semName + ').</div>'
+    + '<div style="font-size:12px;color:#64748b;margin-top:10px">Semester target: ' + S.tg.events + ' events per organisation, including ' + S.tg.weekend + ' on weekends (' + S.semName + ').</div>'
     + (S.inEven ? (() => { const oddEnd = S.AY + '-11-30', res = vals.map((v) => { const h = v.held.filter((e) => e.d <= oddEnd); return { n: h.length, wk: h.filter(isWeekend_).length }; });
-        return '<div style="margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px"><b>Odd semester result (Jul – Nov):</b> ' + res.filter((x) => x.n >= S.tg.events).length + ' of ' + res.length + ' bodies met the events target, ' + res.filter((x) => x.wk >= S.tg.weekend).length + ' met the weekend target.</div>'; })() : '')
+        return '<div style="margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:13px"><b>Odd semester result (Jul – Nov):</b> ' + res.filter((x) => x.n >= S.tg.events).length + ' of ' + res.length + ' organisations met the events target, ' + res.filter((x) => x.wk >= S.tg.weekend).length + ' met the weekend target.</div>'; })() : '')
     + '</td></tr>'
     + '<tr><td style="padding:12px 26px 22px;font-size:14px;line-height:1.6">' + h_(props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF).replace(/\n/g, '<br>') + '</td></tr></table></div>';
   MailApp.sendEmail({ to: to.join(','), subject: 'Club activity summary – ' + fd_(S.T) + ' (' + S.ayLabel + ')', body: 'Monthly club activity summary. The consolidated report is attached as a PDF.', htmlBody: html, attachments: [pdf], name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
