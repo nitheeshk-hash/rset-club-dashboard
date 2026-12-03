@@ -142,9 +142,13 @@ function stats_() {
   });
   // current semester target progress (held events only)
   const tg = targets_(), semA = T > oddEnd ? AY + '-12-01' : start, semB = T > oddEnd ? (AY + 1) + '-06-30' : oddEnd;
+  const semRanges = [['odd', start, oddEnd], ['even', AY + '-12-01', (AY + 1) + '-06-30']];
   Object.keys(per).forEach((c) => {
-    const held = per[c].held.filter((e) => e.d >= semA && e.d <= semB), wk = held.filter(isWeekend_).length;
-    per[c].sem = { n: held.length, wk, st: targetStatus_(held.length, tg.events, semA, semB, T), wst: targetStatus_(wk, tg.weekend, semA, semB, T) };
+    per[c].sems = semRanges.map(([k, a, b]) => {
+      const held = per[c].held.filter((e) => e.d >= a && e.d <= b), wk = held.filter(isWeekend_).length;
+      return { k, n: held.length, wk, st: targetStatus_(held.length, tg.events, a, b, T), wst: targetStatus_(wk, tg.weekend, a, b, T) };
+    });
+    per[c].sem = per[c].sems[T > oddEnd ? 1 : 0];
   });
   return { T, AY, ayLabel: AY + '-' + String(AY + 1).slice(2), start, lyCut, inEven: T > oddEnd, per, updated: D.updated, clubs: D.clubs, tg, semName: T > oddEnd ? 'Even semester (Dec – Jun)' : 'Odd semester (Jul – Nov)' };
 }
@@ -207,7 +211,7 @@ function build_(S, club, name, logoSrc, attach) {
   const lines = ['Dear ' + (name || 'Coordinator') + ',', '', 'Here is the event activity summary of ' + club + ' for the academic year ' + AYL + ' (1 July – ' + fd_(S.T) + '), based on the events recorded on Events @ RSET.', '',
     hook.replace(/<[^>]+>/g, ''), '', 'Events so far: ' + n, 'Odd semester: ' + r.odd].concat(S.inEven ? ['Even semester: ' + r.even] : [])
     .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + cmp + ')', '',
-      'Semester target – ' + S.semName + ': events ' + r.sem.n + ' / ' + S.tg.events + ', weekend events ' + r.sem.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[r.sem.st] + ')', '']);
+      ...r.sems.map((sm) => (sm.k === 'odd' ? 'Odd semester (Jul – Nov)' : 'Even semester (Dec – Jun)') + ': events ' + sm.n + ' / ' + S.tg.events + ', weekend events ' + sm.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[sm.st] + ')'), '']);
   if (r.held.length) lines.push('Events this year (' + n + ')', ...r.held.map((e) => fd_(e.d) + ': ' + e.t), '');
   if (attach) lines.push('Attached: the detailed ' + club + ' activity report for ' + AYL + ' (PDF).', '');
   lines.push('Missing an event? If any event conducted by ' + club + ' is not listed above, please make sure it is entered in RSMS so that it appears on Events @ RSET and is counted.', '', signoff);
@@ -215,13 +219,20 @@ function build_(S, club, name, logoSrc, attach) {
 }
 
 function targetBlock_(S, r) {
-  const t = S.tg, sm = r.sem;
-  const bar = (label, n, target, st) => '<tr><td style="padding:4px 0;font-size:12px;color:#475569;width:120px">' + label + '</td><td style="padding:4px 8px"><table width="100%" cellpadding="0" cellspacing="0" style="background:#e2e8f0;border-radius:99px"><tr><td style="height:8px;font-size:1px;line-height:8px;border-radius:99px;background:' + ST_COL_[st] + ';width:' + Math.max(1, Math.min(100, Math.round(n / target * 100))) + '%">&nbsp;</td><td style="font-size:1px">&nbsp;</td></tr></table></td><td style="padding:4px 0;font-size:13px;font-weight:700;white-space:nowrap;text-align:right">' + n + ' / ' + target + '</td></tr>';
-  const need = (n, target, what) => (n >= target ? what + ' target reached' : (target - n) + ' more ' + what + (target - n === 1 ? '' : 's') + ' needed');
+  const t = S.tg;
+  const bar = (n, target, st) => '<table width="100%" cellpadding="0" cellspacing="0" style="background:#e2e8f0;border-radius:99px"><tr><td style="height:8px;font-size:1px;line-height:8px;border-radius:99px;background:' + ST_COL_[st] + ';width:' + Math.max(1, Math.min(100, Math.round(n / target * 100))) + '%">&nbsp;</td><td style="font-size:1px">&nbsp;</td></tr></table>';
+  const row = (sm) => {
+    const name = sm.k === 'odd' ? 'Odd semester' : 'Even semester', when = sm.k === 'odd' ? 'Jul – Nov' : 'Dec – Jun';
+    return '<tr><td colspan="3" style="padding:10px 0 2px;font-size:13px;font-weight:800;border-top:' + (sm.k === 'odd' ? '0' : '1px solid #eef2f7') + '">' + name + ' <span style="font-weight:400;color:#64748b">(' + when + ')</span><span style="float:right;font-size:12px;font-weight:700;color:' + ST_COL_[sm.st] + '">' + ST_TXT_[sm.st] + '</span></td></tr>'
+      + '<tr><td style="padding:3px 0;font-size:12px;color:#475569;width:120px">Events</td><td style="padding:3px 8px">' + bar(sm.n, t.events, sm.st) + '</td><td style="padding:3px 0;font-size:13px;font-weight:700;white-space:nowrap;text-align:right;width:56px">' + sm.n + ' / ' + t.events + '</td></tr>'
+      + '<tr><td style="padding:3px 0 6px;font-size:12px;color:#475569">Weekend events</td><td style="padding:3px 8px 6px">' + bar(sm.wk, t.weekend, sm.wst) + '</td><td style="padding:3px 0 6px;font-size:13px;font-weight:700;white-space:nowrap;text-align:right">' + sm.wk + ' / ' + t.weekend + '</td></tr>';
+  };
+  const cur = r.sem, need = cur.n >= t.events ? 'Events target reached this semester' : (t.events - cur.n) + ' more event' + (t.events - cur.n === 1 ? '' : 's') + ' needed this semester';
+  const needW = cur.wk >= t.weekend ? 'weekend target reached' : (t.weekend - cur.wk) + ' more weekend event' + (t.weekend - cur.wk === 1 ? '' : 's') + ' needed';
   return '<tr><td style="padding:10px 26px 0"><div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px">'
-    + '<table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:14px;font-weight:800">Semester target – ' + S.semName + '</td><td style="text-align:right;font-size:12px;font-weight:700;color:' + ST_COL_[sm.st] + '">' + ST_TXT_[sm.st] + '</td></tr></table>'
-    + '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">' + bar('Events', sm.n, t.events, sm.st) + bar('Weekend events', sm.wk, t.weekend, sm.wst) + '</table>'
-    + '<div style="font-size:12px;color:#64748b;margin-top:4px">Target: ' + t.events + ' events per semester, including ' + t.weekend + ' on Saturdays or Sundays. ' + need(sm.n, t.events, 'event') + ' · ' + need(sm.wk, t.weekend, 'weekend event') + '.</div>'
+    + '<div style="font-size:14px;font-weight:800">Semester targets ' + S.ayLabel + '</div>'
+    + '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:2px">' + r.sems.map(row).join('') + '</table>'
+    + '<div style="font-size:12px;color:#64748b;margin-top:4px">Target: ' + t.events + ' events per semester, including ' + t.weekend + ' on Saturdays or Sundays. ' + need + ' · ' + needW + '.</div>'
     + '</div></td></tr>';
 }
 function pngSize_(bytes) {
