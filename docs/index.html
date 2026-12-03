@@ -510,7 +510,7 @@ footer a { color: var(--a1); }
   const eventUrl = (id) => `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(id)}`;
 
   const S = { ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
-  let COORD = {};
+  let COORD = {}, DATA_UPDATED = '—';
   let DATA_START = '2023-07-01', ALL_CLUBS = [], ALL_EVENTS = [], CATS = {}, CLUBS = [], EVENTS = [], AYS = [], CUR_AY;
   let animateCards = true;
 
@@ -940,7 +940,7 @@ footer a { color: var(--a1); }
 
   // ---------- Individual club report ----------
   function clubReport(club, ay) {
-    if (!club) return;
+    if (!club) return null;
     const H = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const abs = (u) => new URL(u, location.href).href;
     const [a, b] = rangeOf(ay, 'all');
@@ -1037,21 +1037,39 @@ ${kpi('Compared with last year', diff == null ? '–' : (diff > 0 ? '+' : '') + 
 ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Level</th><th>Venue</th></tr></thead><tbody>${evs.map((e) => `<tr class="${e.date > TODAY ? 'sch' : ''}"><td class="d">${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' – ' + H(fmtDate(e.end)) : ''}</td><td>${H(e.title)}${e.date > TODAY ? '<span class="tag">Scheduled</span>' : ''}${e.clubs.length > 1 ? `<div class="note">With ${H(e.clubs.filter((x) => x !== club).join(', '))}</div>` : ''}</td><td>${H(e.type || '')}</td><td>${H(e.level || '')}</td><td>${H(e.venue || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="note">No events recorded for this academic year.</p>'}
 <footer><span>Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi</span><span>Based on events recorded on Events @ RSET</span></footer>
 </div></body></html>`;
-    openReport(html, `RSET-${club.replace(/[^A-Za-z0-9]+/g, '-')}-${label}-report`);
+    return { html, title: `RSET-${club.replace(/[^A-Za-z0-9]+/g, '-')}-${label}-report` };
   }
 
-  // Opens a report as its own page (a blob URL) with its own Print / Excel buttons, so it works in every browser.
-  function openReport(html, title, csv, csvName) {
-    const esc = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-    const script = `<script>(function(){document.title=${esc(title)};var p=document.getElementById('pdf');if(p)p.onclick=function(){window.print();};var x=document.getElementById('xl');if(x){var csv=${esc(csv || '')};x.onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=${esc((csvName || title) + '.csv')};document.body.appendChild(a);a.click();a.remove();};}})();<\/script>`;
-    const doc = html.replace(/<title>[^<]*<\/title>/, '<title>' + title.replace(/[<&]/g, '') + '</title>').replace('</body></html>', script + '</body></html>');
-    const url = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8' }));
+  // Reports open as a normal page of this site (?report=...), which builds itself – works in every browser, including Safari.
+  function openReportUrl(params) {
+    const url = location.pathname + '?' + new URLSearchParams(params).toString();
     const w = window.open(url, '_blank');
-    if (!w) {
-      const a = document.createElement('a'); a.href = url; a.download = title + '.html'; document.body.append(a); a.click(); a.remove();
-      alert('Your browser blocked the report window, so it was downloaded as a file instead. Open it, then use "Save as PDF / Print". To open reports directly next time, allow pop-ups for this site.');
+    if (!w) location.href = url;
+  }
+  function showReportHere(r) {
+    const doc = new DOMParser().parseFromString(r.html, 'text/html');
+    document.documentElement.removeAttribute('data-theme');
+    document.head.replaceWith(document.importNode(doc.head, true));
+    document.body.replaceWith(document.importNode(doc.body, true));
+    document.title = r.title;
+    const p = document.getElementById('pdf'); if (p) p.onclick = () => window.print();
+    const x = document.getElementById('xl');
+    if (x) x.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + r.csv], { type: 'text/csv;charset=utf-8' })); a.download = r.csvName + '.csv'; document.body.append(a); a.click(); a.remove(); };
+  }
+  function reportFromUrl() {
+    const q = new URLSearchParams(location.search), kind = q.get('report');
+    if (!kind) return false;
+    let r = null;
+    if (kind === 'club') r = clubReport(q.get('club'), +q.get('ay') || CUR_AY);
+    else {
+      const ay = q.get('ay'); S.ay = ay === 'all' ? 'all' : (+ay || CUR_AY);
+      S.sem = ['odd', 'even'].includes(q.get('sem')) ? q.get('sem') : 'all';
+      S.cat = q.get('cat') || ''; S.etype = q.get('etype') || ''; S.cmp = q.get('cmp') !== '0'; S.thr = +q.get('thr') || 2;
+      r = report();
     }
-    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    if (!r) return false;
+    showReportHere(r);
+    return true;
   }
 
   // ---------- Consolidated report ----------
@@ -1075,6 +1093,10 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const evs = cur.evs.slice().sort((a, b) => a.date.localeCompare(b.date));
     const today = fmtDate(TODAY);
     const kpi = (lbl, val, sub) => `<div class="k"><div class="kl">${lbl}</div><div class="kv">${val}</div><div class="ks">${sub}</div></div>`;
+    const ledeText = 'In ' + pname(S.ay, S.sem) + (S.cat ? ` (${S.cat.toLowerCase()})` : '') + (S.etype ? `, counting only "${S.etype}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
+      + (cur.top && cur.top.n ? `${cur.top.club} leads with ${cur.top.n}. ` : '')
+      + (prev ? (() => { const d = cur.events - prev.events; return `That is ${d === 0 ? 'level with' : Math.abs(d) + ' ' + (d > 0 ? 'more' : 'fewer') + ' than'} ${ayLabel(S.ay - 1)}${X.cut ? ' at the same point' : ''}. `; })() : '')
+      + `${low.length} of ${CLUBS.length} bodies need attention.`;
     const cmpNote = prev ? (X.cut ? `Compared with ${H(ayLabel(S.ay - 1))} up to the same date (${H(fmtDate(X.cut))}).` : `Compared with ${H(ayLabel(S.ay - 1))}.`) : '';
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RSET Event Report – ${H(period)}</title>
@@ -1122,8 +1144,8 @@ footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line);
 <div class="bar"><span>Consolidated report · ${H(period)}</span><button id="pdf" type="button">Save as PDF / Print</button><button id="xl" class="alt" type="button">Download for Excel (.csv)</button></div>
 <div class="page">
 <header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>Consolidated Event Report</h1><div class="sub">Clubs, associations &amp; professional bodies · ${H(period)}</div></div>
-<div class="meta">Period: <b>${H(fmtDate(X.a))} – ${H(fmtDate(X.b))}</b>${X.ongoing ? ' (in progress)' : ''}<br>${H(filters)}<br>Data updated: ${H($('synced').textContent)}<br>Report generated: ${H(today)}</div></header>
-<p class="lede">${H($('lede').textContent)}</p>
+<div class="meta">Period: <b>${H(fmtDate(X.a))} – ${H(fmtDate(X.b))}</b>${X.ongoing ? ' (in progress)' : ''}<br>${H(filters)}<br>Data updated: ${H(DATA_UPDATED)}<br>Report generated: ${H(today)}</div></header>
+<p class="lede">${H(ledeText)}</p>
 <div class="ks4">
 ${kpi('Club events', fmtN(cur.events), prev ? `${chg(cur.events, prev.events)} vs ${fmtN(prev.events)} last year` : 'events in the period')}
 ${kpi('Active bodies', `${cur.active}/${CLUBS.length}`, 'held at least one event')}
@@ -1162,7 +1184,7 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
       .concat(evs.map((e) => [e.date, e.end || e.date, e.title, e.clubs.join('; '), e.type, e.level, e.venue, eventUrl(e.id)]))
       .map((r) => r.map(esc).join(',')).join('\n');
     const fname = `RSET-event-report_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}${S.sem === 'all' ? '' : '_' + S.sem + '-sem'}`;
-    openReport(html, fname, csvLines, fname);
+    return { html, title: fname, csv: csvLines, csvName: fname };
   }
 
   // ---------- Drawer ----------
@@ -1246,7 +1268,8 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     ALL_EVENTS = data.events.map((e) => ({ ...e, ay: ayOf(e.date), sem: semOf(e.date) }));
     CUR_AY = ayOf(TODAY);
     AYS = d3.range(ayOf(DATA_START), Math.max(CUR_AY, d3.max(ALL_EVENTS, (e) => e.ay) || CUR_AY) + 1);
-    S.ay = CUR_AY;
+    S.ay = CUR_AY; DATA_UPDATED = data.updated || '—';
+    if (reportFromUrl()) return;
     $('synced').textContent = data.updated || '—';
     const ay = $('f-ay');
     ay.replaceChildren(...AYS.slice().reverse().map((y) => new Option(ayLabel(y) + (y === CUR_AY ? ' (current)' : ''), String(y))), new Option('All years', 'all'));
@@ -1270,8 +1293,8 @@ ${evs.map((e) => `<tr><td>${H(fmtDate(e.date))}${e.end && e.end !== e.date ? ' �
     $('e-club').addEventListener('change', (e) => { S.eclub = e.target.value; drawLog(); });
     let tq; $('e-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { S.eq = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
     $('csv').addEventListener('click', csv);
-    $('report').addEventListener('click', report);
-    $('d-rep').addEventListener('click', () => clubReport(S.club, +$('d-ay').value));
+    $('report').addEventListener('click', () => openReportUrl({ report: 'all', ay: S.ay, sem: S.sem, cat: S.cat, etype: S.etype, cmp: S.cmp ? 1 : 0, thr: S.thr }));
+    $('d-rep').addEventListener('click', () => openReportUrl({ report: 'club', club: S.club, ay: $('d-ay').value }));
     document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('k-low-card').addEventListener('click', () => { setTab('attention'); $('tabs').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
     $('k-top-card').addEventListener('click', () => { const t = context().cur.top; if (t && t.n) openClub(t.club); });
