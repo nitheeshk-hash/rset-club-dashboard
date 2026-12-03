@@ -98,7 +98,7 @@ function data_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('data');
   if (hit) return JSON.parse(hit);
-  const txt = UrlFetchApp.fetch(DATA_URL, { muteHttpExceptions: false }).getContentText();
+  const txt = UrlFetchApp.fetch(DATA_URL + '?v=' + Date.now(), { muteHttpExceptions: false }).getContentText();
   const d = JSON.parse(txt);
   const slim = { updated: d.updated, clubs: d.clubs, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs })) };
   try { cache.put('data', JSON.stringify(slim), 600); } catch (e) { /* too big for cache – fine */ }
@@ -221,7 +221,7 @@ function api_state() {
     signoff: p.getProperty('SIGNOFF') || DEFAULT_SIGNOFF,
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
-    show: showFlags_(),
+    show: showFlags_(), auto: autoState_(),
     customClubs: readClubs_(), types: TYPES,
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
@@ -379,4 +379,63 @@ function setup() {
   Logger.log('Sheet: ' + ss.getUrl());
   Logger.log('Clubs in dashboard: ' + data_().clubs.length);
   Logger.log('Mail quota left today: ' + MailApp.getRemainingDailyQuota());
+}
+
+
+// ---------------- automatic monthly emails ----------------
+function rolesSetting_() { const v = props_().getProperty('ROLES'); return v ? JSON.parse(v) : ['Faculty', 'Club']; }
+function skipSetting_() { const p = props_(); return (p.getProperty('SKIP') ? JSON.parse(p.getProperty('SKIP')) : DEFAULT_SKIP).map(rn_); }
+function autoState_() {
+  const t = ScriptApp.getProjectTriggers().some((x) => x.getHandlerFunction() === 'monthlySend');
+  const p = props_();
+  return { on: t, hour: +(p.getProperty('AUTO_HOUR') || 9), roles: rolesSetting_(), last: p.getProperty('AUTO_LAST') ? JSON.parse(p.getProperty('AUTO_LAST')) : null };
+}
+function api_setAuto(on, hour, roles) {
+  const me = guard_();
+  if (me !== owner_()) throw new Error('Only ' + owner_() + ' can switch automatic emails on or off, so that they are always sent from that account.');
+  hour = Math.max(6, Math.min(20, +hour || 9));
+  roles = (roles || []).filter((r) => r === 'Faculty' || r === 'Club');
+  if (on && !roles.length) throw new Error('Tick at least one of “Faculty coordinators” or “Club email IDs”.');
+  ScriptApp.getProjectTriggers().filter((t) => ['monthlySend', 'monthlyContinue'].indexOf(t.getHandlerFunction()) >= 0).forEach((t) => ScriptApp.deleteTrigger(t));
+  props_().setProperty('AUTO_HOUR', String(hour));
+  if (roles.length) props_().setProperty('ROLES', JSON.stringify(roles));
+  if (on) ScriptApp.newTrigger('monthlySend').timeBased().onMonthDay(1).atHour(hour).nearMinute(0).inTimezone('Asia/Kolkata').create();
+  return autoState_();
+}
+function autoRecipients_() {
+  const roles = rolesSetting_(), skip = new Set(skipSetting_()), clubs = new Set(data_().clubs);
+  return readCoordinators_().filter((c) => roles.indexOf(c.role) >= 0 && !skip.has(c.club) && clubs.has(c.club))
+    .sort((a, b) => (a.club + a.email < b.club + b.email ? -1 : 1));
+}
+/** Runs on the 1st of each month (time-driven trigger). */
+function monthlySend() {
+  const T = today_();
+  if (T.slice(5, 7) === '07') { props_().setProperty('AUTO_LAST', JSON.stringify({ at: fd_(T), sent: 0, failed: 0, note: 'Skipped – new academic year starts in July' })); return; }
+  CacheService.getScriptCache().remove('data');
+  props_().setProperty('AUTO_RUN', JSON.stringify({ day: T, done: 0, sent: 0, failed: [] }));
+  monthlyContinue();
+}
+/** Sends in chunks so a long list never hits Google's 6-minute limit; schedules itself to carry on. */
+function monthlyContinue() {
+  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'monthlyContinue').forEach((t) => ScriptApp.deleteTrigger(t));
+  const run = JSON.parse(props_().getProperty('AUTO_RUN') || 'null'); if (!run) return;
+  const list = autoRecipients_(), S = stats_(), t0 = Date.now(), logRows = [];
+  while (run.done < list.length && Date.now() - t0 < 4.5 * 60 * 1000) {
+    const it = list[run.done++];
+    try { const subj = sendOne_(S, it, it.email, 'automatic'); run.sent++; logRows.push([new Date(), 'Automatic (monthly)', it.club, it.role, it.name, it.email, subj, 'SENT']); }
+    catch (e) { run.failed.push(it.club + ' → ' + it.email + ': ' + (e.message || e)); logRows.push([new Date(), 'Automatic (monthly)', it.club, it.role, it.name, it.email, '', 'FAILED: ' + (e.message || e)]); }
+  }
+  if (logRows.length) log_(logRows);
+  if (run.done < list.length) {
+    props_().setProperty('AUTO_RUN', JSON.stringify(run));
+    ScriptApp.newTrigger('monthlyContinue').timeBased().after(60 * 1000).create();
+    return;
+  }
+  props_().deleteProperty('AUTO_RUN');
+  const summary = { at: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a'), sent: run.sent, failed: run.failed.length };
+  props_().setProperty('AUTO_LAST', JSON.stringify(summary));
+  props_().setProperty('LAST_RUN', JSON.stringify({ at: summary.at, by: 'Automatic (monthly)', runId: 'auto-' + run.day }));
+  const body = 'The monthly club status emails were sent automatically.\n\nSent: ' + run.sent + '\nFailed: ' + run.failed.length
+    + (run.failed.length ? '\n\n' + run.failed.join('\n') : '') + '\n\nFull log: ' + sheet_().getUrl() + '\n\nTo stop these, open the Club Mailer and untick “Send automatically every month”.';
+  MailApp.sendEmail({ to: allowed_().join(','), subject: 'Club status emails sent – ' + run.sent + ' emails (' + fd_(run.day) + ')', body: body, name: props_().getProperty('SENDER_NAME') || SENDER_NAME });
 }

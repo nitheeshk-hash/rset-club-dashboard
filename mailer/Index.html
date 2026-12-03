@@ -105,6 +105,16 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
       <span id="last" class="small muted"></span>
       <button class="pri" id="send" style="padding:12px 22px;font-size:14px">Send to all</button>
     </div>
+    <div style="margin-top:16px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:12px">
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="au-on"> <b>Send automatically on the 1st of every month</b></label>
+        <span class="small muted">at</span>
+        <select id="au-hour" style="width:auto"></select>
+        <button id="au-save">Save schedule</button>
+      </div>
+      <p class="small muted" style="margin:8px 0 0" id="au-note">Uses the clubs and the “Faculty coordinators / Club email IDs” choices above as they are when you save. July is skipped (new academic year). You get a summary email after each run.</p>
+      <p class="small" style="margin:6px 0 0" id="au-last"></p>
+    </div>
     <div id="prog" style="display:none;margin-top:14px">
       <div class="row" style="justify-content:space-between"><b id="prog-t"></b><span class="small muted" id="prog-n"></span></div>
       <div class="bar" style="margin-top:6px"><i id="prog-bar"></i></div>
@@ -192,6 +202,7 @@ async function load() {
   $('last').textContent = ST.lastRun ? `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}` : 'Not sent from this page yet.';
   if (ST.me === ST.owner) { $('access').style.display = ''; $('allowed').value = ST.allowed.join('\n'); }
   $('sh-fac').checked = ST.show.fac;
+  renderAuto();
   $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
   $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
   renderCustom();
@@ -337,6 +348,24 @@ $('send').addEventListener('click', async () => {
   $('prog-err').textContent = fails.map((f) => `${f.club} → ${f.email}: ${f.error}`).join('\n');
   $('send').disabled = false;
   try { const s = await run('api_state'); ST.quota = s.quota; ST.lastRun = s.lastRun; $('quota').textContent = `· ${ST.quota} emails left in today’s Google sending limit`; $('last').textContent = `Last sent ${ST.lastRun.at} by ${ST.lastRun.by}`; } catch (e) {}
+});
+function renderAuto() {
+  const A = ST.auto || { on: false, hour: 9, roles: ['Faculty', 'Club'] };
+  $('au-hour').replaceChildren(...[6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((h) => new Option((h % 12 || 12) + (h < 12 ? ' AM' : ' PM'), String(h))));
+  $('au-hour').value = String(A.hour); $('au-on').checked = A.on;
+  const owner = ST.me === ST.owner;
+  ['au-on', 'au-hour', 'au-save'].forEach((id) => { $(id).disabled = !owner; });
+  if (!owner) $('au-note').textContent = 'Only ' + ST.owner + ' can switch automatic emails on or off. ' + $('au-note').textContent;
+  const who = A.roles.map((r) => (r === 'Club' ? 'club email IDs' : 'faculty coordinators')).join(' and ');
+  $('au-last').textContent = (A.on ? `On – 1st of every month at ${(A.hour % 12 || 12) + (A.hour < 12 ? ' AM' : ' PM')}, to ${who}.` : 'Automatic emails are off.') + (A.last ? ` Last automatic run: ${A.last.at} – ${A.last.note || A.last.sent + ' sent, ' + A.last.failed + ' failed'}.` : '');
+}
+$('au-save').addEventListener('click', async () => {
+  const roles = []; if ($('r-fac').checked) roles.push('Faculty'); if ($('r-stu').checked) roles.push('Club');
+  if ($('au-on').checked && !confirm(`Turn on automatic emails on the 1st of every month at ${$('au-hour').selectedOptions[0].text}?\n\nThey go to the ticked clubs and recipients, from ${ST.owner}.`)) return;
+  $('au-save').disabled = true;
+  try { await run('api_saveSettings', ST.skip, $('signoff').value); ST.auto = await run('api_setAuto', $('au-on').checked, +$('au-hour').value, roles); renderAuto(); toast(ST.auto.on ? 'Automatic monthly emails are on.' : 'Automatic monthly emails are off.'); }
+  catch (e) { toast(e.message, 7000); }
+  $('au-save').disabled = false;
 });
 function renderCustom() {
   const L = ST.customClubs || [];
