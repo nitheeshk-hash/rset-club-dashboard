@@ -38,7 +38,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
 </div></header>
 <nav>
   <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#clubs" target="_self">Adding or hiding a club</a>
-  <a href="#targets" target="_self">Targets and emails</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a>
+  <a href="#targets" target="_self">Targets and emails</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
 </nav>
 <main>
 <section id="overview">
@@ -132,6 +132,24 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
     <tr><td>Admin’s Corner shows an error after an update</td><td>Code pasted incompletely or not deployed</td><td>Re-paste the files and deploy a <b>New version</b></td></tr>
     <tr><td>PDF saved from Safari is blank</td><td>Safari’s print-to-PDF</td><td>Use the <b>Download PDF</b> button instead</td></tr>
   </table></div>
+</section>
+<section id="running">
+  <h2>Keeping it running</h2>
+  <p class="lead">The dashboard and Admin’s Corner run on their own; no developer or Claude is needed day to day, only for changes such as a new feature, a design change, a club logo, or a fix if the RSET website changes how it lists events.</p>
+  <div class="tw"><table>
+    <tr><th>Part</th><th>Runs on</th><th>Account</th></tr>
+    <tr><td>Dashboard website</td><td>GitHub Pages (free)</td><td>GitHub account nitheeshk-hash</td></tr>
+    <tr><td>Daily update from Events @ RSET</td><td>GitHub Actions, 5:47 AM with a 12:47 PM backup</td><td>GitHub account nitheeshk-hash</td></tr>
+    <tr><td>Admin’s Corner, emails, reminders</td><td>Google Apps Script</td><td>deanstudentaffairs@</td></tr>
+    <tr><td>Coordinator list and send log</td><td>Google Sheet in Drive</td><td>deanstudentaffairs@</td></tr>
+  </table></div>
+  <ol>
+    <li><b>Keep the GitHub account safe.</b> All the code and data live in the repository <a href="https://github.com/nitheeshk-hash/rset-club-dashboard">rset-club-dashboard</a>, including Admin’s Corner’s code (folder <code>mailer</code>). Protect its password and two-step sign-in, and add a colleague or college IT as a second person with access.</li>
+    <li><b>Keep the deanstudentaffairs@ Google account safe.</b> It holds Admin’s Corner, the coordinator list and the automatic emails.</li>
+    <li><b>Back up once a semester (optional).</b> On the GitHub repository page, click <b>Code → Download ZIP</b> and keep the file in Google Drive.</li>
+    <li><b>Watch the “Updated” date.</b> GitHub switches off scheduled jobs after 60 days without activity; the daily update counts as activity, so this should not happen. If the date ever stops changing, open the repository’s <b>Actions</b> tab and switch the “Daily event refresh” workflow back on (GitHub also emails the account owner).</li>
+  </ol>
+  <p class="note">The copy of the project on any one computer is only a working copy; nothing breaks if that computer is off or replaced.</p>
 </section>
 </main>
 </body>
