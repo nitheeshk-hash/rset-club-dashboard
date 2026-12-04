@@ -1299,43 +1299,459 @@
 "title": "Problem Not Found: A Useless Project Idea Pitch",
 "venue": "Online"
 },
+"6163526450": {
+"date_text": "23Nov2026",
+"id": "6163526450",
+"level": "College",
+"listed_day": "2026-11-23",
+"listed_org": "Dept CU",
+"organiser": "Dept CU • ATAL",
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation",
+"Partnerships"
+],
+"title": "Next-Gen AI: Agentic Systems, Generative Intelligence and Advanced Data Science for Autonomous Systems",
+"venue": "KE Seminar Hall"
+},
+"6163526452": {
+"date_text": "26Oct2026",
+"id": "6163526452",
+"level": "National",
+"listed_day": "2026-10-26",
+"listed_org": "RSET",
+"organiser": "RSET • AIU Delhi",
+"sdgs": [
+"Quality Education"
+],
+"title": "AIU-AADC-RSET, FDP for Administrators:",
+"venue": "Sunya"
+},
 "6163526453": {
 "date_text": "29Oct2026",
 "id": "6163526453",
 "level": "College",
 "listed_day": "2026-10-29",
-"listed_org": "SAE • Overdrive Racing Team of RSET",
+"listed_org": "SAE",
 "organiser": "SAE • Overdrive Racing Team of RSET",
 "title": "FKDC 2026 Go-Kart Launch",
 "venue": "In front of KE Building, Ground Floor, RSET"
+},
+"616352645C": {
+"date_text": "23Oct2026",
+"id": "616352645C",
+"level": "College",
+"listed_day": "2026-10-23",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgs": [],
+"title": "Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
+},
+"616352645D": {
+"date_text": "28Oct2026",
+"id": "616352645D",
+"level": "State",
+"listed_day": "2026-10-28",
+"listed_org": "Dept MA",
+"organiser": "Dept MA • Dept AD",
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation",
+"Partnerships"
+],
+"title": "AICTE-VANNI FDP Advanced Computing:  Supercomputing, Artificial Intelligence and Quantum Computing.",
+"venue": "MULTIMEDIA HALL"
+},
+"6163526550": {
+"date_text": "31Oct2026",
+"id": "6163526550",
+"level": "College",
+"listed_day": "2026-10-31",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgs": [
+"Quality Education",
+"Gender Equality",
+"Industry & Innovation"
+],
+"title": "RSET Faculty AI Hackathon 2026 – First-Level Orientation Session",
+"venue": "Gallery Hall"
+},
+"6163526551": {
+"date_text": "31Oct2026",
+"id": "6163526551",
+"level": "College",
+"listed_day": "2026-10-31",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "TurnB Business Services Placement Drive",
+"venue": "multimedia hall"
+},
+"6163526552": {
+"date_text": "2Nov2026",
+"id": "6163526552",
+"level": "College",
+"listed_day": "2026-11-02",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgs": [],
+"title": "Friday Holy Mass",
+"venue": "College Chapel@ KE Block"
+},
+"6163526553": {
+"date_text": "3Nov2026",
+"id": "6163526553",
+"level": "College",
+"listed_day": "2026-11-03",
+"listed_org": "Dept MA",
+"organiser": "Dept MA",
+"sdgs": [
+"Quality Education"
+],
+"title": "Ph.D Seminar 2 Presentation of  Mr. Manoj K.R - Threshold topology of digital images",
+"venue": "Sunya Labs"
+},
+"6163526554": {
+"date_text": "30Oct2026",
+"id": "6163526554",
+"level": "College",
+"listed_day": "2026-10-30",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgs": [],
+"title": "Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
+},
+"6163526555": {
+"date_text": "24Oct2026",
+"id": "6163526555",
+"level": "College",
+"listed_day": "2026-10-24",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "Emsyne Placement Drive",
+"venue": "Gallery hall"
+},
+"616352655C": {
+"date_text": "10Nov2026",
+"id": "616352655C",
+"level": "Department",
+"listed_day": "2026-11-10",
+"listed_org": "Dept ECE",
+"organiser": "Dept ECE",
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "PhD Synopsis -  Environment-aware LiDAR-camera sensor fusion framework for road anomaly detection on edge platforms by Mr.Anoop Thomas",
+"venue": "Sunya Labs"
+},
+"616352655D": {
+"date_text": "5Nov2026",
+"id": "616352655D",
+"level": "College",
+"listed_day": "2026-11-05",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "IQED Placement Drive",
+"venue": "Gallery hall"
+},
+"6163526650": {
+"date_text": "10Nov2026",
+"id": "6163526650",
+"level": "College",
+"listed_day": "2026-11-10",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgs": [
+"Quality Education"
+],
+"title": "Academic Council Meeting",
+"venue": "Board Room"
+},
+"6163526651": {
+"date_text": "23Nov2026",
+"id": "6163526651",
+"level": "Department",
+"listed_day": "2026-11-23",
+"listed_org": "Dept CE",
+"organiser": "Dept CE • AICTE Training and Learning (ATAL) Academy",
+"sdgs": [
+"Industry & Innovation",
+"Sustainable Cities"
+],
+"title": "Emerging Trends in Sustainable Materials and Construction Practices",
+"venue": "Online"
+},
+"6163526653": {
+"date_text": "16Nov2026",
+"id": "6163526653",
+"level": "Department",
+"listed_day": "2026-11-16",
+"listed_org": "Dept CE",
+"organiser": "Dept CE",
+"sdgs": [
+"Quality Education"
+],
+"title": "BIM USING AI INTEGRATION",
+"venue": "CAD LAB"
+},
+"6163526654": {
+"date_text": "6Nov2026",
+"id": "6163526654",
+"level": "College",
+"listed_day": "2026-11-06",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "IQED Placement Drive",
+"venue": "Gallery hall"
+},
+"6163526655": {
+"date_text": "6Nov2026",
+"id": "6163526655",
+"level": "College",
+"listed_day": "2026-11-06",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgs": [],
+"title": "First Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
+},
+"6163526656": {
+"date_text": "11Nov2026",
+"id": "6163526656",
+"level": "Department",
+"listed_day": "2026-11-11",
+"listed_org": "Dept CE",
+"organiser": "Dept CE • Dept of Computer Science, RSET",
+"sdgs": [
+"Quality Education"
+],
+"title": "Faculty Hackathon Training - Machine Learning Concepts and Applications",
+"venue": "Computer Applications Lab, DCE"
 },
 "6163526657": {
 "date_text": "09Nov2026",
 "id": "6163526657",
 "level": "Inter-College",
 "listed_day": "2026-11-09",
-"listed_org": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "title": "STEP - Student Training and Enrichment Program",
 "venue": "KE Seminar Hall"
+},
+"616352665C": {
+"date_text": "12Nov2026",
+"id": "616352665C",
+"level": "Department",
+"listed_day": "2026-11-12",
+"listed_org": "Dept ME",
+"organiser": "Dept ME • BIMIT Kochi",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "AI Integrated Modelling using Autodesk Fusion",
+"venue": "CAD Lab, First floor, KE Block"
+},
+"616352665D": {
+"date_text": "11Nov2026",
+"id": "616352665D",
+"level": "College",
+"listed_day": "2026-11-11",
+"listed_org": "Dept EEE",
+"organiser": "Dept EEE • Mathworks , Departments of ME,CE and AEI",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation",
+"Partnerships"
+],
+"title": "Faculty AI Hackathon Training : MATLAB and simulink Gen and Agentic Workflows",
+"venue": "Signal Processing lab"
+},
+"6163526750": {
+"date_text": "13Nov2026",
+"id": "6163526750",
+"level": "College",
+"listed_day": "2026-11-13",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "IBM Consultancy Pre-placement Talk",
+"venue": "multimedia hall"
+},
+"6163526751": {
+"date_text": "13Nov2026",
+"id": "6163526751",
+"level": "College",
+"listed_day": "2026-11-13",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgs": [],
+"title": "Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
+},
+"6163526752": {
+"date_text": "16Nov2026",
+"id": "6163526752",
+"level": "Inter-National",
+"listed_day": "2026-11-16",
+"listed_org": "Dept IT",
+"organiser": "Dept IT • Association of Indian Universities, Academic & Administrative Development Centre (AIU-AADC), RSET",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "FDP-Responsible AI and Ethical challenges in DS",
+"venue": "RSET"
+},
+"6163526753": {
+"date_text": "14Nov2026",
+"id": "6163526753",
+"level": "State",
+"listed_day": "2026-11-14",
+"listed_org": "RSET",
+"organiser": "RSET • Unique World Robotics",
+"sdgs": [
+"Good Health",
+"Decent Work",
+"Industry & Innovation"
+],
+"title": "NASA Space Apps Challenge 2026",
+"venue": "New Canteen"
+},
+"6163526754": {
+"date_text": "13Nov2026",
+"id": "6163526754",
+"level": "Department",
+"listed_day": "2026-11-13",
+"listed_org": "Dept MA",
+"organiser": "Dept MA",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation",
+"Partnerships"
+],
+"title": "Faculty AI Connect - A Hands on Training on Claude",
+"venue": "Sunya Lab"
+},
+"6163526755": {
+"date_text": "13Nov2026",
+"id": "6163526755",
+"level": "College",
+"listed_day": "2026-11-13",
+"listed_org": "Dept CSE",
+"organiser": "Dept CSE • Faculty AI Hackathon",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "AI-Powered Software Development with Claude",
+"venue": "Sycamore lab"
+},
+"6163526756": {
+"date_text": "13Nov2026",
+"id": "6163526756",
+"level": "Department",
+"listed_day": "2026-11-13",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "Litmus 7 Placement Drive",
+"venue": "Gallery hall"
+},
+"6163526757": {
+"date_text": "13Nov2026",
+"id": "6163526757",
+"level": "College",
+"listed_day": "2026-11-13",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "Technomak Placement Drive",
+"venue": "placement cell"
+},
+"616352675C": {
+"date_text": "18Nov2026",
+"id": "616352675C",
+"level": "College",
+"listed_day": "2026-11-18",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "EPAM Placement Drive",
+"venue": "Gallery hall"
 },
 "616352675D": {
 "date_text": "26Nov2026",
 "id": "616352675D",
 "level": "Department",
 "listed_day": "2026-11-26",
-"listed_org": "Electronauts • ECE Department",
+"listed_org": "Electronauts",
 "organiser": "Electronauts • ECE Department",
 "title": "THE LAST SIGNAL",
 "venue": "Wayground"
 },
+"6163526850": {
+"date_text": "25Nov2026",
+"id": "6163526850",
+"level": "College",
+"listed_day": "2026-11-25",
+"listed_org": "RSET",
+"organiser": "RSET • EEE Department",
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Second Ph.D. Seminar Presentation of Mr. Thomas K P",
+"venue": "Sunya Lab, Ground Floor, Main Building, RSET."
+},
+"6163526851": {
+"date_text": "27Nov2026",
+"id": "6163526851",
+"level": "University",
+"listed_day": "2026-11-27",
+"listed_org": "Dept MA",
+"organiser": "Dept MA • KTU",
+"sdgs": [
+"Quality Education"
+],
+"title": "Ph.D. Open Defense and Viva-Voce: Mr. Abraham Jacob (DMA)",
+"venue": "Sunya Labs, 2.30 PM."
+},
 "6163526852": {
-"date_text": "05Dec2026",
+"date_text": "5Dec2026",
 "id": "6163526852",
 "level": "College",
 "listed_day": "2026-12-05",
-"listed_org": "Dance Club • Nrithyaholics & House of AOS",
+"listed_org": "Dance Club",
 "organiser": "Dance Club • Nrithyaholics & House of AOS",
+"sdgs": [
+"Good Health",
+"Quality Education",
+"Partnerships"
+],
 "title": "Mega Dance Workshop",
 "venue": "KE Seminar Hall, 4th Floor, KE Building, RSET"
 },
@@ -1344,18 +1760,75 @@
 "id": "6163526853",
 "level": "College",
 "listed_day": "2026-11-28",
-"listed_org": "Electronauts • ECE Department",
+"listed_org": "Electronauts",
 "organiser": "Electronauts • ECE Department",
 "title": "Christmas Glow – The Circuit Creativity Challenge",
 "venue": "Online"
 },
+"6163526854": {
+"date_text": "19Nov2026",
+"id": "6163526854",
+"level": "College",
+"listed_day": "2026-11-19",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "KYB Motorcycle Placement Drive",
+"venue": "seminar hall"
+},
+"6163526855": {
+"date_text": "19Nov2026",
+"id": "6163526855",
+"level": "College",
+"listed_day": "2026-11-19",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgs": [
+"Quality Education"
+],
+"title": "RSET Faculty AI Hackathon 2026",
+"venue": "Department wise venue"
+},
+"6163526856": {
+"date_text": "23Nov2026",
+"id": "6163526856",
+"level": "College",
+"listed_day": "2026-11-23",
+"listed_org": "IQAC",
+"organiser": "IQAC • AADC & IQAC",
+"sdgs": [
+"Quality Education"
+],
+"title": "AI-LEAD:  TRANSFORMING ENGINEERING EDUCATION THROUGH AI, OUTCOME-BASED EDUCATION",
+"venue": "Multi Media Hall"
+},
+"6163526857": {
+"date_text": "19Nov2026",
+"id": "6163526857",
+"level": "College",
+"listed_day": "2026-11-19",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "EPAM Placement Drive",
+"venue": "placement cell"
+},
 "616352685C": {
-"date_text": "04Dec2026",
+"date_text": "4Dec2026",
 "id": "616352685C",
 "level": "Department",
 "listed_day": "2026-12-04",
-"listed_org": "ICI RSET Student Chapter • UltraTech cement",
+"listed_org": "ICI RSET Student Chapter",
 "organiser": "ICI RSET Student Chapter • UltraTech cement",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation",
+"Responsible Consumption"
+],
 "title": "Professional Development Symposium",
 "venue": "KE Seminar Hall"
 },
@@ -1364,18 +1837,23 @@
 "id": "616352685D",
 "level": "Department",
 "listed_day": "2026-12-01",
-"listed_org": "ICI RSET Student Chapter • Amrita School of Engineering, Coimbatore",
+"listed_org": "ICI RSET Student Chapter",
 "organiser": "ICI RSET Student Chapter • Amrita School of Engineering, Coimbatore",
 "title": "The Design-to-Render workflow",
 "venue": "KE Seminar Hall"
 },
 "6163526950": {
-"date_text": "05Dec2026",
+"date_text": "5Dec2026",
 "id": "6163526950",
 "level": "College",
 "listed_day": "2026-12-05",
 "listed_org": "NDLI Club",
 "organiser": "NDLI Club",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation",
+"Reduced Inequalities"
+],
 "title": "ARDUINOVA",
 "venue": "Signal Processing Lab"
 },
@@ -1386,66 +1864,115 @@
 "listed_day": "2026-12-11",
 "listed_org": "Dept CE • NIRMANA",
 "organiser": "Dept CE • NIRMANA",
+"sdgs": [
+"Good Health"
+],
 "title": "My Choice My Control: Building Skills to Resist Substance Use",
 "venue": "Seminar hall KE"
 },
 "6163526952": {
-"date_text": "04Dec2026",
+"date_text": "4Dec2026",
 "id": "6163526952",
 "level": "College",
 "listed_day": "2026-12-04",
-"listed_org": "Electronauts • ECE Department",
+"listed_org": "Electronauts",
 "organiser": "Electronauts • ECE Department",
+"sdgs": [
+"Quality Education"
+],
 "title": "DOT",
 "venue": "Main block LH 19"
 },
 "6163526953": {
-"date_text": "04Dec2026",
+"date_text": "4Dec2026",
 "id": "6163526953",
 "level": "College",
 "listed_day": "2026-12-04",
-"listed_org": "Electronauts • ECE Department",
+"listed_org": "Electronauts",
 "organiser": "Electronauts • ECE Department",
+"sdgs": [
+"Quality Education"
+],
 "title": "Spice-Work",
 "venue": "Signal Processing Lab"
 },
+"6163526954": {
+"date_text": "7Dec2026",
+"id": "6163526954",
+"level": "Department",
+"listed_day": "2026-12-07",
+"listed_org": "Dept ECE",
+"organiser": "Dept ECE • myGov, Government of India",
+"sdgs": [
+"Decent Work",
+"Industry & Innovation",
+"Peace & Justice",
+"Partnerships"
+],
+"title": "Campus Connect",
+"venue": "Gallery Hall & K E Seminar Hall"
+},
 "6163526955": {
-"date_text": "05Dec2026",
+"date_text": "5Dec2026",
 "id": "6163526955",
 "level": "College",
 "listed_day": "2026-12-05",
-"listed_org": "Film Club • Neo Film School",
+"listed_org": "Film Club",
 "organiser": "Film Club • Neo Film School",
+"sdgs": [
+"Quality Education"
+],
 "title": "Stunt Workshop",
 "venue": "Volleyball Court & Multimedia Hall"
 },
 "6163526956": {
-"date_text": "04Dec2026",
+"date_text": "4Dec2026",
 "id": "6163526956",
 "level": "Department",
 "listed_day": "2026-12-04",
-"listed_org": "Dept CE • NIRMANA",
+"listed_org": "Dept CE",
 "organiser": "Dept CE • NIRMANA",
+"sdgs": [
+"Good Health"
+],
 "title": "The illusion of Relief: Rethinking Substances as a Way to Relax and Cope",
 "venue": "LH 22 KE BLOCK"
 },
+"6163526957": {
+"date_text": "2Dec2026",
+"id": "6163526957",
+"level": "College",
+"listed_day": "2026-12-02",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgs": [],
+"title": "Synopsis of Ms. Ambili Mohan",
+"venue": "Sunya Lab"
+},
 "616352695C": {
-"date_text": "04Dec2026",
+"date_text": "4Dec2026",
 "id": "616352695C",
 "level": "College",
 "listed_day": "2026-12-04",
-"listed_org": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"sdgs": [
+"Good Health"
+],
 "title": "Mixer Mayhem",
 "venue": "Lecture Auditorium 1"
 },
 "616352695D": {
-"date_text": "04Dec2026",
+"date_text": "4Dec2026",
 "id": "616352695D",
 "level": "College",
 "listed_day": "2026-12-04",
-"listed_org": "Institutions Innovation Council (IIC) • Innovation and Entrepreneurship Development Center (IEDC)",
+"listed_org": "Institutions Innovation Council (IIC)",
 "organiser": "Institutions Innovation Council (IIC) • Innovation and Entrepreneurship Development Center (IEDC)",
+"sdgs": [
+"Decent Work",
+"Industry & Innovation"
+],
 "title": "My Story - Entrepreneurial Talk Session",
 "venue": "Gallery Hall"
 },
@@ -2270,13 +2797,31 @@
 "venue": "Chavara Hall"
 },
 "61635D6054": {
-"date_text": "05Dec2026",
+"date_text": "5Dec2026",
 "id": "61635D6054",
 "level": "College",
 "listed_day": "2026-12-05",
-"listed_org": "SAE • Overdrive Racing Team of RSET",
+"listed_org": "SAE",
 "organiser": "SAE • Overdrive Racing Team of RSET",
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation"
+],
 "title": "KARTCRAFT 2026  - Hands-on Kart Assembly and Disassembly Workshop",
 "venue": "Mechanical Project Lab, KE Building, Ground Floor"
+},
+"61635D6057": {
+"date_text": "4Dec2026",
+"id": "61635D6057",
+"level": "Department",
+"listed_day": "2026-12-04",
+"listed_org": "CyberBlitz",
+"organiser": "CyberBlitz",
+"sdgs": [
+"Quality Education"
+],
+"title": "Placement Unfiltered",
+"venue": "LH 1"
 }
 }
