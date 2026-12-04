@@ -74,6 +74,11 @@ function sheet_() {
     cl.getRange(1, 1, 1, 6).setValues([['Name', 'Action', 'Type', 'Organiser names on Events @ RSET', 'By', 'Date']]).setFontWeight('bold');
     cl.setFrozenRows(1);
   }
+  if (!ss.getSheetByName('Logos')) {
+    const lg = ss.insertSheet('Logos');
+    lg.getRange(1, 1, 1, 3).setValues([['Club', 'Logo (PNG, base64)', 'Updated']]).setFontWeight('bold');
+    lg.setFrozenRows(1);
+  }
   if (!ss.getSheetByName('Public names')) {
     const pn = ss.insertSheet('Public names');
     pn.getRange(1, 1, 1, 3).setValues([['Club', 'Role', 'Name']]).setFontWeight('bold');
@@ -273,7 +278,41 @@ function pngSize_(bytes) {
   const b = (i) => (bytes[i] + 256) % 256;
   return [(b(16) << 24) | (b(17) << 16) | (b(18) << 8) | b(19), (b(20) << 24) | (b(21) << 16) | (b(22) << 8) | b(23)];
 }
+/** Logos uploaded in Admin's Corner: {club: base64 PNG}. */
+let CUSTOM_LOGOS_ = null;
+function customLogos_() {
+  if (CUSTOM_LOGOS_) return CUSTOM_LOGOS_;
+  const sh = sheet_().getSheetByName('Logos'), n = sh.getLastRow(), out = {};
+  if (n >= 2) sh.getRange(2, 1, n - 1, 2).getValues().forEach((r) => { if (r[0] && r[1]) out[rn_(String(r[0]).trim())] = String(r[1]).trim(); });
+  return (CUSTOM_LOGOS_ = out);
+}
+const slug_ = (c) => 'custom-' + c.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function setLogo_(club, b64) {
+  const sh = sheet_().getSheetByName('Logos'), n = sh.getLastRow();
+  for (let r = n; r >= 2; r--) if (rn_(String(sh.getRange(r, 1).getValue()).trim()) === club) sh.deleteRow(r);
+  if (b64) {
+    b64 = String(b64).replace(/^data:image\/png;base64,/, '').trim();
+    if (b64.length > 48000) throw new Error('The logo is too large – please use a smaller image.');
+    const bytes = Utilities.base64Decode(b64);
+    if (!((bytes[0] & 255) === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71)) throw new Error('The logo must be a PNG image.');
+    sh.appendRow([club, b64, new Date()]);
+  }
+  CUSTOM_LOGOS_ = null;
+}
+function api_setLogo(club, b64) {
+  guard_();
+  const known = data_().clubs.concat(readClubs_().filter((c) => c.action === 'Add').map((c) => c.name));
+  if (known.indexOf(club) < 0) throw new Error('Unknown club.');
+  setLogo_(club, b64 || '');
+  writePublic_();
+  return Object.keys(customLogos_());
+}
 function logoBlobs_(club) {
+  const custom = club !== '__RSET__' && customLogos_()[club];
+  if (custom) {
+    const bytes = Utilities.base64Decode(custom), wh = pngSize_(bytes), k = Math.min(92 / wh[0], 60 / wh[1]);
+    return [{ key: 'logo0', url: '', b64: custom, wh, blob: Utilities.newBlob(bytes, 'image/png', 'logo0.png'), w: Math.max(1, Math.round(wh[0] * k)), h: Math.max(1, Math.round(wh[1] * k)) }];
+  }
   const files = club === '__RSET__' ? [null] : (LOGOS[club] || [null]);
   const cache = CacheService.getScriptCache();
   const maxH = files.length === 1 ? 60 : 34;
@@ -302,7 +341,7 @@ function api_state() {
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
     show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(), combine: combine_(), rem: remState_(), appreciate: appreciate_(),
-    customClubs: readClubs_(), types: TYPES,
+    customClubs: readClubs_(), types: TYPES, logos: Object.keys(customLogos_()),
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
   };
@@ -336,15 +375,17 @@ function writePublic_() {
     .map((c) => [c.club, c.role, c.name, '', '']);
   readClubs_().forEach((c) => rows.push(c.action === 'Hide' ? [c.name, 'Hide', '', '', ''] : [c.name, 'Body', '', c.type, c.aliases]));
   const tg = targets_(); rows.push(['target_events', 'Setting', String(tg.events), '', ''], ['target_weekend', 'Setting', String(tg.weekend), '', '']);
+  rows.forEach((r) => r.push(''));
+  const cus = customLogos_(); Object.keys(cus).forEach((c) => rows.push([c, 'Logo', '', '', '', cus[c]]));
   const sh = sheet_().getSheetByName('Public names');
-  sh.getRange(1, 1, 1, 5).setValues([['Club', 'Role', 'Name', 'Type', 'Organiser names']]).setFontWeight('bold');
-  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(5, sh.getLastColumn())).clearContent();
-  if (rows.length) sh.getRange(2, 1, rows.length, 5).setValues(rows);
+  sh.getRange(1, 1, 1, 6).setValues([['Club', 'Role', 'Name', 'Type', 'Organiser names', 'Logo']]).setFontWeight('bold');
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(6, sh.getLastColumn())).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, 6).setValues(rows);
   return rows.length;
 }
 
 /** Add a new club/body to the dashboard (applied at the dashboard's next daily update). */
-function api_addClub(name, type, aliases) {
+function api_addClub(name, type, aliases, logo) {
   const me = guard_();
   name = String(name || '').replace(/\s+/g, ' ').trim();
   if (name.length < 2 || name.length > 80) throw new Error('Please enter the club name (2–80 characters).');
@@ -355,6 +396,7 @@ function api_addClub(name, type, aliases) {
   const existing = readClubs_();
   if (existing.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.action === 'Add')) throw new Error(name + ' is already in the list of added clubs.');
   if (data_().clubs.some((c) => c.toLowerCase() === name.toLowerCase()) && !existing.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.action === 'Hide')) throw new Error(name + ' is already on the dashboard.');
+  if (logo) setLogo_(name, logo);
   sh.appendRow([name, 'Add', type, list.join('; '), me, new Date()]);
   writePublic_();
   return readClubs_();
@@ -419,7 +461,7 @@ function sendOne_(S, item, to, me) {
     L.forEach((l) => { inline[l.key] = l.blob; });
   } else {
     const byClub = {};
-    clubs.forEach((c, ci) => { byClub[c] = LOGOS[c] ? logoBlobs_(c).map((l, i) => { const key = 'l' + ci + '_' + i; inline[key] = l.blob; return { src: 'cid:' + key, w: l.w, h: l.h }; }) : []; });
+    clubs.forEach((c, ci) => { byClub[c] = (LOGOS[c] || customLogos_()[c]) ? logoBlobs_(c).map((l, i) => { const key = 'l' + ci + '_' + i; inline[key] = l.blob; return { src: 'cid:' + key, w: l.w, h: l.h }; }) : []; });
     m = buildCombined_(S, clubs, item.name, byClub, attach);
   }
   Object.assign(opts, { subject: m.subject, body: m.text, htmlBody: m.html, inlineImages: inline });
@@ -450,8 +492,10 @@ function reportPdf_(S, club) {
   let pdf;
   try {
     const K = pdfKit_(), D0 = data_();
-    const files = [].concat(PDF_LOGOS[club] || []), logos = {};
-    files.forEach((f) => { logos[f] = pngData_(SITE + 'logos/' + f + '.png'); });
+    const cl = customLogos_()[club];
+    const files = cl ? [slug_(club)] : [].concat(PDF_LOGOS[club] || []), logos = {};
+    if (cl) { const b = Utilities.base64Decode(cl), wh = pngSize_(b); logos[files[0]] = { data: 'data:image/png;base64,' + cl, w: wh[0], h: wh[1] }; }
+    else files.forEach((f) => { logos[f] = pngData_(SITE + 'logos/' + f + '.png'); });
     const events = D0.events.map((e) => ({ date: e.d, title: e.t, clubs: e.c, type: e.y, level: e.l, venue: e.v, end: e.e, lead: e.ld }));
     const fac = readCoordinators_().filter((c) => c.club === club && c.role === 'Faculty' && c.name).map((c) => c.name);
     const D = globalThis.RSETClubPdf.clubData({ events, club, ay: S.AY, today: S.T, dataStart: D0.start || '2023-07-01', nClubs: D0.clubs.length, category: (D0.cats || {})[club] || 'Other', coord: { faculty: fac, student: [] }, targets: targets_() });
@@ -673,8 +717,10 @@ function sendManagement_(to) {
   const resp = UrlFetchApp.fetchAll(files.map((f) => SITE + 'logos/' + f + '.png').concat([SITE + 'rset-logo.png']));
   const logos = {}; files.forEach((f, i) => { const b = resp[i].getContent(), wh = pngSize_(b); logos[f] = { data: 'data:image/png;base64,' + Utilities.base64Encode(b), w: wh[0], h: wh[1] }; });
   const rb = resp[files.length].getContent(), rwh = pngSize_(rb), rset = { data: 'data:image/png;base64,' + Utilities.base64Encode(rb), w: rwh[0], h: rwh[1] };
+  const logoMap = Object.assign({}, PDF_LOGOS), cus = customLogos_();
+  Object.keys(cus).forEach((c) => { const b = Utilities.base64Decode(cus[c]), wh = pngSize_(b); logos[slug_(c)] = { data: 'data:image/png;base64,' + cus[c], w: wh[0], h: wh[1] }; logoMap[c] = [slug_(c)]; });
   const D = globalThis.RSETClubPdf.allData({ events, clubs: D0.clubs, cats: D0.cats || {}, ay: S.AY, sem: 'all', thr: 2, today: S.T, dataStart: D0.start || '2023-07-01', updated: D0.updated, targets: targets_() });
-  const doc = globalThis.RSETClubPdf.buildAll({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos, logoMap: PDF_LOGOS, rset, darkLogos: ['ieee'], coord });
+  const doc = globalThis.RSETClubPdf.buildAll({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos, logoMap, rset, darkLogos: ['ieee'], coord });
   const u8 = new Uint8Array(doc.output('arraybuffer'));
   const pdf = Utilities.newBlob(Array.from(u8, (b) => (b > 127 ? b - 256 : b)), 'application/pdf', 'RSET-consolidated-event-report-' + S.ayLabel + '.pdf');
   // summary numbers for the current semester

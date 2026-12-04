@@ -165,12 +165,19 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
         <label class="small muted" style="display:block;margin-top:8px">Organiser name(s) used on Events @ RSET – separate with commas</label>
         <input type="text" id="nc-alias" placeholder="e.g. Robotics Club RSET, RoboClub">
         <p class="small muted" style="margin:6px 0 0">Events are counted for this club when the organiser on Events @ RSET contains one of these names (or the club name itself). Use the exact name the club uses – a general word like “Robotics” would also match other organisers.</p>
+        <label class="small muted" style="display:block;margin-top:8px">Logo (optional – PNG or JPG; square, on a white or transparent background works best)</label>
+        <div class="row" style="margin-top:4px"><input type="file" id="nc-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="nc-prev" alt="" style="display:none;height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff"></div>
         <div class="row" style="margin-top:10px"><button class="pri" id="nc-add">Add club</button></div>
       </div>
       <div>
         <label class="small muted">Hide an existing club from the dashboard</label>
         <div class="row" style="margin-top:4px"><select id="hc-club" style="flex:1;min-width:180px"></select><button class="danger" id="hc-hide">Hide</button></div>
         <p class="small muted" style="margin:6px 0 12px">Hidden clubs disappear from the dashboard, reports and emails. You can undo this below.</p>
+        <label class="small muted">Set or change a club logo (optional)</label>
+        <div class="row" style="margin-top:4px"><select id="lg-club" style="flex:1;min-width:180px"></select></div>
+        <div class="row" style="margin-top:6px"><input type="file" id="lg-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lg-prev" alt="" style="display:none;height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff"></div>
+        <div class="row" style="margin-top:6px"><button id="lg-save">Save logo</button><button class="danger" id="lg-del">Remove uploaded logo</button></div>
+        <p class="small muted" style="margin:6px 0 12px" id="lg-note">Logos show in emails and their PDFs straight away, and on the dashboard after the 6 AM update.</p>
         <b class="small">Added or hidden from this page</b>
         <div class="tw" style="margin-top:6px;max-height:220px"><table><thead><tr><th>Club / organisation</th><th>Change</th><th></th></tr></thead><tbody id="cc-list"></tbody></table></div>
       </div>
@@ -237,6 +244,7 @@ async function load() {
   $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
   $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
   renderCustom();
+  renderLogos();
   renderRem();
   $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
@@ -441,6 +449,40 @@ $('mg-test').addEventListener('click', async () => {
   try { const to = await run('api_sendMgmtTest'); toast('Summary with the consolidated PDF sent to ' + to); } catch (e) { toast('Failed: ' + e.message, 7000); }
   $('mg-test').disabled = false; $('mg-test').textContent = 'Send summary to me';
 });
+/** Shrinks a chosen image to a small PNG (fits the sheet's cell limit) and returns its base64. */
+async function logoToPng(file) {
+  if (!file) return '';
+  if (!/^image\//.test(file.type)) throw new Error('Please choose an image file (PNG or JPG).');
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Could not read the image.')); i.src = url; });
+  for (const max of [240, 200, 160, 128, 96]) {
+    const k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b64 = c.toDataURL('image/png').split(',')[1];
+    if (b64.length <= 46000) return b64;
+  }
+  throw new Error('This image is too detailed – please use a simpler or smaller logo.');
+}
+function previewInto(input, img) { input.addEventListener('change', () => { const f = input.files[0]; if (!f) { img.style.display = 'none'; return; } img.src = URL.createObjectURL(f); img.style.display = ''; }); }
+previewInto($('nc-logo'), $('nc-prev')); previewInto($('lg-file'), $('lg-prev'));
+function renderLogos() {
+  const names = [...new Set(ST.clubs.map((c) => c.club).concat((ST.customClubs || []).filter((c) => c.action === 'Add').map((c) => c.name)))].sort((a, b) => a.localeCompare(b));
+  const has = new Set(ST.logos || []);
+  $('lg-club').replaceChildren(...names.map((c) => new Option(c + (has.has(c) ? '  (uploaded logo)' : ''), c)));
+}
+$('lg-save').addEventListener('click', async () => {
+  const club = $('lg-club').value, f = $('lg-file').files[0]; if (!f) { toast('Choose an image first.'); return; }
+  $('lg-save').disabled = true;
+  try { ST.logos = await run('api_setLogo', club, await logoToPng(f)); renderLogos(); $('lg-club').value = club; $('lg-file').value = ''; $('lg-prev').style.display = 'none'; toast('Logo saved for ' + club + '.', 5000); }
+  catch (e) { toast(e.message, 7000); }
+  $('lg-save').disabled = false;
+});
+$('lg-del').addEventListener('click', async () => {
+  const club = $('lg-club').value; if (!(ST.logos || []).includes(club)) { toast(club + ' has no uploaded logo.'); return; }
+  if (!confirm('Remove the uploaded logo of ' + club + '?')) return;
+  try { ST.logos = await run('api_setLogo', club, ''); renderLogos(); $('lg-club').value = club; toast('Logo removed.'); } catch (e) { toast(e.message, 7000); }
+});
 function renderCustom() {
   const L = ST.customClubs || [];
   $('cc-list').replaceChildren(...(L.length ? L.map((c) => {
@@ -453,7 +495,7 @@ function renderCustom() {
 $('nc-add').addEventListener('click', async () => {
   const name = $('nc-name').value.trim(); if (!name) { toast('Enter the club name.'); return; }
   $('nc-add').disabled = true;
-  try { ST.customClubs = await run('api_addClub', name, $('nc-type').value, $('nc-alias').value); $('nc-name').value = ''; $('nc-alias').value = ''; renderCustom(); toast(name + ' added – it appears on the dashboard after the 6 AM update.', 6000); }
+  try { const logo = await logoToPng($('nc-logo').files[0]); ST.customClubs = await run('api_addClub', name, $('nc-type').value, $('nc-alias').value, logo); if (logo) ST.logos = (ST.logos || []).concat([name]); $('nc-name').value = ''; $('nc-alias').value = ''; $('nc-logo').value = ''; $('nc-prev').style.display = 'none'; renderCustom(); renderLogos(); toast(name + ' added' + (logo ? ' with its logo' : '') + ' – it appears on the dashboard after the 6 AM update.', 6000); }
   catch (e) { toast(e.message, 6000); }
   $('nc-add').disabled = false;
 });

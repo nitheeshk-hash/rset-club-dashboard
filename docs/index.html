@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612040015">
+<meta name="build" content="202612040735">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -1773,6 +1773,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
 
   const coordP = Promise.all([
     fetch('coordinators.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { COORD = (j && j.clubs) || {}; }).catch(() => {}),
+    fetch('logos.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) Object.keys(j).forEach((c) => { if (/^custom-[a-z0-9-]+$/.test(j[c])) LOGOS[c] = [j[c]]; }); }).catch(() => {}),
     fetch('settings.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.targets) TARGETS = { events: +j.targets.events || 15, weekend: +j.targets.weekend || 4 }; }).catch(() => {}),
   ]);
   fetch('data.json?v=' + Date.now(), { cache: 'no-store' })

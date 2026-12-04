@@ -2,7 +2,7 @@
 Club Mailer's Google Sheet and write docs/coordinators.json for the public dashboard.
 The published CSV URL is kept in names_source.txt. If it is missing or the fetch fails,
 the existing file is left untouched."""
-import csv, io, json, os, sys, urllib.request
+import base64, csv, io, json, os, re, sys, urllib.request
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +36,27 @@ def main():
             aliases = [a for a in aliases if len(a) >= 3 and a.lower() not in TOO_GENERIC and not any(ch in a for ch in '<>"')]
             add.append({'name': club, 'category': row['Type'].strip(), 'aliases': aliases})
     extra = {'add': add, 'hide': sorted(set(hide))}
+    # logos uploaded in Admin's Corner (rows with Role "Logo", PNG as base64 in the Logo column)
+    logos = {}
+    for row in rows:
+        if (row.get('Role') or '').strip() != 'Logo':
+            continue
+        club = RENAMED.get((row.get('Club') or '').strip(), (row.get('Club') or '').strip())[:80]
+        try:
+            png = base64.b64decode((row.get('Logo') or '').strip(), validate=True)
+        except Exception:
+            continue
+        if not club or not png.startswith(b'\x89PNG') or len(png) > 60000:
+            continue
+        name = 'custom-' + re.sub(r'[^a-z0-9]+', '-', club.lower()).strip('-')
+        path = os.path.join(HERE, 'docs', 'logos', name + '.png')
+        if not os.path.exists(path) or open(path, 'rb').read() != png:
+            open(path, 'wb').write(png)
+        logos[club] = name
+    lp = os.path.join(HERE, 'docs', 'logos.json')
+    if not os.path.exists(lp) or json.load(open(lp)) != logos:
+        json.dump(logos, open(lp, 'w'), indent=1, ensure_ascii=False)
+        print('names: uploaded logos', sorted(logos))
     # targets set in the Club Mailer (rows with Role "Setting")
     st = {(r.get('Club') or '').strip(): (r.get('Name') or '').strip() for r in rows if (r.get('Role') or '').strip() == 'Setting'}
     def num(k, d):

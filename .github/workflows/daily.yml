@@ -35,5 +35,6 @@ jobs:
           if [ -f docs/coordinators.json ]; then git add docs/coordinators.json; fi
           if [ -f extra_clubs.json ]; then git add extra_clubs.json; fi
           if [ -f docs/settings.json ]; then git add docs/settings.json; fi
+          if [ -f docs/logos.json ]; then git add docs/logos.json docs/logos; fi
           git diff --cached --quiet || git commit -m "Daily event refresh $(date -u +%Y-%m-%d)"
           git push
