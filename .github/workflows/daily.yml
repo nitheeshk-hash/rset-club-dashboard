@@ -2,11 +2,16 @@ name: Daily event refresh
 
 on:
   schedule:
-    - cron: "30 0 * * *"   # 6:00 AM India time
+    - cron: "17 0 * * *"   # 5:47 AM India time (off the busy top of the hour)
+    - cron: "17 7 * * *"   # 12:47 PM India time – backup in case GitHub skips the morning run
   workflow_dispatch: {}     # lets you run it by hand from the Actions tab
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
 
 jobs:
   refresh:
