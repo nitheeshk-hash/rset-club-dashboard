@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612040735">
+<meta name="build" content="202612041200">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -668,7 +668,7 @@ footer a { color: var(--a1); }
   let cardTargets = null, cardImpact = new Map(), cardBadges = new Map();
   let COORD = {}, DATA_UPDATED = '—', TARGETS = { events: 15, weekend: 4 };
   const CAL = { y: 0, m: 0, sel: '' };
-  let DATA_START = '2023-07-01', ALL_CLUBS = [], ALL_EVENTS = [], CATS = {}, CLUBS = [], EVENTS = [], AYS = [], CUR_AY;
+  let DATA_START = '2023-07-01', ALL_CLUBS = [], ALL_EVENTS = [], CATS = {}, CLUBS = [], EVENTS = [], PLANNED = [], AYS = [], CUR_AY;
   let animateCards = true;
 
   // ---------- helpers ----------
@@ -728,8 +728,9 @@ footer a { color: var(--a1); }
   function applyFilters() {
     CLUBS = S.cat ? ALL_CLUBS.filter((c) => (CATS[c] || 'Other') === S.cat) : ALL_CLUBS.slice();
     const set = new Set(CLUBS);
-    EVENTS = ALL_EVENTS.filter(typeOk).filter((e) => e.clubs.some((c) => set.has(c)))
+    PLANNED = ALL_EVENTS.filter(typeOk).filter((e) => e.clubs.some((c) => set.has(c)))
       .map((e) => (S.cat ? { ...e, clubs: e.clubs.filter((c) => set.has(c)) } : e));
+    EVENTS = PLANNED.filter((e) => e.date <= TODAY);  // every count = events held up to today; future ones only in Calendar / Coming up
   }
   function stats(ay, sem, cut) {
     const evs = EVENTS.filter((e) => inP(e, ay, sem) && (!cut || e.date <= cut));
@@ -872,7 +873,7 @@ footer a { color: var(--a1); }
 
   function drawDonut() {
     const host = $('donut'); d3.select(host).selectAll('svg').remove();
-    const evs = ALL_EVENTS.filter((e) => inP(e, S.ay, S.sem) && typeOk(e));
+    const evs = ALL_EVENTS.filter((e) => e.date <= TODAY && inP(e, S.ay, S.sem) && typeOk(e));
     const mm = new Map(CAT_ORDER.map((c) => [c, 0]));
     evs.forEach((e) => new Set(e.clubs.map((c) => CATS[c] || 'Other')).forEach((c) => mm.set(c, (mm.get(c) || 0) + 1)));
     const data = [...mm].filter(([, n]) => n > 0).map(([cat, n]) => ({ cat, n }));
@@ -1099,7 +1100,7 @@ footer a { color: var(--a1); }
       const d = el('td', 'd', fmtDate(e.date)); if (e.end && e.end !== e.date) d.append(el('div', 'sub', 'to ' + fmtDate(e.end)));
       const s = el('td'); s.append(el('span', 'sem ' + (e.sem === 'odd' ? 'o' : 'e'), `${ayLabel(e.ay)} ${e.sem === 'odd' ? 'Odd' : 'Even'}`));
       const t = el('td'); const a = el('a', null, e.title); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener'; t.append(a);
-      if (e.date >= TODAY) t.append(el('span', 'up', 'UPCOMING'));
+      if (e.date === TODAY) t.append(el('span', 'up', 'TODAY'));
       if (e.venue) t.append(el('div', 'sub', e.venue));
       const c = el('td'); e.clubs.forEach((k) => { const g = el('button', 'tag', k); g.type = 'button'; g.addEventListener('click', () => openClub(k)); c.append(g); });
       tr.append(d, s, t, c, el('td', null, e.type || '—'), el('td', null, e.level || '—'));
@@ -1497,7 +1498,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
   const vnorm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   function dayIndex() {
     const idx = new Map();
-    EVENTS.forEach((e) => { const last = e.end && e.end > e.date ? (e.end < addDays(e.date, 13) ? e.end : addDays(e.date, 13)) : e.date; for (let d = e.date; d <= last; d = addDays(d, 1)) { if (!idx.has(d)) idx.set(d, []); idx.get(d).push(e); } });
+    PLANNED.forEach((e) => { const last = e.end && e.end > e.date ? (e.end < addDays(e.date, 13) ? e.end : addDays(e.date, 13)) : e.date; for (let d = e.date; d <= last; d = addDays(d, 1)) { if (!idx.has(d)) idx.set(d, []); idx.get(d).push(e); } });
     return idx;
   }
   function dayFlags(list) {
@@ -1638,7 +1639,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
   }
   function drawDrawer() {
     const c = S.club;
-    const mine = ALL_EVENTS.filter((e) => e.clubs.includes(c) && typeOk(e));
+    const mine = ALL_EVENTS.filter((e) => e.date <= TODAY && e.clubs.includes(c) && typeOk(e));
     const inPer = mine.filter((e) => inP(e, S.ay, S.sem)).sort((a, b) => (a.date < b.date ? 1 : -1));
     const last = lastOf(c, mine);
     $('d-cat').textContent = CATS[c] || 'Other';
@@ -1723,7 +1724,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     const fcat = $('f-cat');
     fcat.replaceChildren(new Option(`All organisations (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
     fcat.addEventListener('change', () => setCat(fcat.value));
-    const et = d3.rollups(ALL_EVENTS, (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
+    const et = d3.rollups(ALL_EVENTS.filter((e) => e.date <= TODAY), (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
     const fet = $('f-etype');
     fet.replaceChildren(new Option('All event types', ''), ...et.map(([t, n]) => new Option(`${t} (${n})`, t)));
     fet.addEventListener('change', () => { S.etype = fet.value; render(); });
@@ -1769,6 +1770,10 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     const h = (location.hash || '').slice(1);
     if (['calendar', 'clubs', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
     if (new URLSearchParams(location.search).get('tv')) startTV();
+    // a page left open past midnight reloads, so yesterday's events join the counts
+    const dayNow = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    const dayCheck = () => { if (dayNow() !== TODAY && !document.hidden) location.reload(); };
+    setInterval(dayCheck, 5 * 60e3); document.addEventListener('visibilitychange', dayCheck);
   }
 
   const coordP = Promise.all([
