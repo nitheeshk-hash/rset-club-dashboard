@@ -2796,6 +2796,33 @@
 "title": "World Environment Day 2026",
 "venue": "Chavara Hall"
 },
+"61635D6052": {
+"date_text": "7Dec2026",
+"id": "61635D6052",
+"level": "College",
+"listed_day": "2026-12-07",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • AIU-AADC",
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation",
+"Partnerships"
+],
+"title": "FDP on Indigenous Defence Technologies: From Sensors to Autonomous Systems",
+"venue": "Online"
+},
+"61635D6053": {
+"date_text": "4Dec2026",
+"id": "61635D6053",
+"level": "College",
+"listed_day": "2026-12-04",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgs": [],
+"title": "First Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
+},
 "61635D6054": {
 "date_text": "5Dec2026",
 "id": "61635D6054",
@@ -2810,6 +2837,20 @@
 ],
 "title": "KARTCRAFT 2026  - Hands-on Kart Assembly and Disassembly Workshop",
 "venue": "Mechanical Project Lab, KE Building, Ground Floor"
+},
+"61635D6056": {
+"date_text": "4Dec2026",
+"id": "61635D6056",
+"level": "Department",
+"listed_day": "2026-12-04",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • APPTRONICS",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "Hands-on Workshop on Mobile Robotics",
+"venue": "LH 11,Main block"
 },
 "61635D6057": {
 "date_text": "4Dec2026",
