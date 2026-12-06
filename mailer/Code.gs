@@ -371,7 +371,7 @@ function api_state() {
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
     show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(), combine: combine_(), rem: remState_(), appreciate: appreciate_(),
-    customClubs: readClubs_(), types: TYPES, logos: Object.keys(customLogos_()),
+    customClubs: readClubs_(), types: TYPES, logos: Object.keys(customLogos_()), dates: dates_(),
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
     clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
   };
@@ -405,6 +405,7 @@ function writePublic_() {
     .map((c) => [c.club, c.role, c.name, '', '']);
   readClubs_().forEach((c) => rows.push(c.action === 'Hide' ? [c.name, 'Hide', '', '', ''] : [c.name, 'Body', '', c.type, c.aliases]));
   const tg = targets_(); rows.push(['target_events', 'Setting', String(tg.events), '', ''], ['target_weekend', 'Setting', String(tg.weekend), '', '']);
+  dates_().forEach((d) => rows.push([d.title, 'Date', d.kind, d.from, d.to]));
   rows.forEach((r) => r.push(''));
   const cus = customLogos_(); Object.keys(cus).forEach((c) => rows.push([c, 'Logo', '', '', '', cus[c]]));
   const sh = sheet_().getSheetByName('Public names');
@@ -728,6 +729,18 @@ function api_saveTargets(events, weekend) {
   props_().setProperty('TARGET_EVENTS', String(events)); props_().setProperty('TARGET_WEEKEND', String(weekend));
   writePublic_();
   return targets_();
+}
+// ---------------- exam and holiday dates (shown on the dashboard calendar) ----------------
+function dates_() { const v = props_().getProperty('DATES'); return v ? JSON.parse(v) : []; }
+function api_saveDates(list) {
+  guard_();
+  const iso = /^\d{4}-\d\d-\d\d$/;
+  const clean = (list || []).map((d) => ({ title: String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 80), kind: ['exam', 'holiday', 'break'].includes(d.kind) ? d.kind : 'other', from: String(d.from || ''), to: String(d.to || d.from || '') }))
+    .filter((d) => d.title && iso.test(d.from)).map((d) => ({ ...d, to: iso.test(d.to) && d.to >= d.from ? d.to : d.from }))
+    .sort((a, b) => a.from.localeCompare(b.from)).slice(0, 200);
+  props_().setProperty('DATES', JSON.stringify(clean));
+  writePublic_();
+  return clean;
 }
 function mgmt_() { const v = props_().getProperty('MGMT'); return v ? JSON.parse(v) : []; }
 function api_saveMgmt(list) {

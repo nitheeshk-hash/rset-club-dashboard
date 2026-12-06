@@ -35,7 +35,7 @@ th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacin
 td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 td select { min-width: 96px; }
 .tw { max-height: 440px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
-input[type=text], input[type=email], select, textarea { font: 13px Inter, sans-serif; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; width: 100%; background: #fff; color: var(--ink); }
+input[type=text], input[type=email], input[type=date], select, textarea { font: 13px Inter, sans-serif; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; width: 100%; background: #fff; color: var(--ink); }
 textarea { min-height: 80px; resize: vertical; }
 .pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .p-ok { background: #dcfce7; color: #166534; } .p-warn { background: #fef3c7; color: #92400e; } .p-bad { background: #fee2e2; color: #991b1b; } .p-mut { background: #f1f5f9; color: #475569; }
@@ -154,7 +154,20 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card">
-    <h2>4 · Clubs on the dashboard</h2>
+    <h2>4 · Exam and holiday dates</h2>
+    <p class="hint">These show on the dashboard Calendar, so clubs can avoid planning events during exams or on holidays. Events already planned on such days are listed under “Possible clashes”. National holidays with fixed dates (26 Jan, 1 May, 15 Aug, 2 Oct, 25 Dec) are shown automatically. Changes appear after the dashboard’s next morning update.</p>
+    <div class="row">
+      <input type="text" id="dt-title" placeholder="Name, e.g. Series test 1 (S3, S5)" style="flex:2;min-width:200px">
+      <select id="dt-kind" style="width:150px"><option value="exam">Exams</option><option value="holiday">Holiday</option><option value="break">Vacation</option><option value="other">Other note</option></select>
+      <label class="small muted">From <input type="date" id="dt-from" style="width:150px"></label>
+      <label class="small muted">To <input type="date" id="dt-to" style="width:150px"></label>
+      <button id="dt-add">Add</button>
+    </div>
+    <div class="tw" style="margin-top:10px;max-height:300px"><table><thead><tr><th>From</th><th>To</th><th>Type</th><th>Name</th><th></th></tr></thead><tbody id="dt-list"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>5 · Clubs on the dashboard</h2>
     <p class="hint">Add a new club or body, or hide one that has closed. Changes appear on the public dashboard at its next morning update (6 AM). Events already on Events @ RSET are counted automatically.</p>
     <div class="grid2">
       <div>
@@ -185,7 +198,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card" id="access" style="display:none">
-    <h2>5 · Who can use this page</h2>
+    <h2>6 · Who can use this page</h2>
     <p class="hint">RSET Google accounts allowed to open this page and send emails (one per line). Only the account that owns the mailer can change this.</p>
     <textarea id="allowed"></textarea>
     <div class="row" style="margin-top:8px"><button id="save-allowed">Save access list</button></div>
@@ -246,10 +259,30 @@ async function load() {
   renderCustom();
   renderLogos();
   renderRem();
+  renderDates();
   $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
   renderCoord(); renderClubs();
 }
+// ---------- exam and holiday dates ----------
+const DT_KIND = { exam: 'Exams', holiday: 'Holiday', break: 'Vacation', other: 'Other note' };
+const fdt = (d) => { const [y, m, dd] = d.split('-'); return `${+dd} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${y}`; };
+function renderDates() {
+  const L = ST.dates || [], tb = $('dt-list');
+  if (!L.length) { tb.innerHTML = '<tr><td colspan="5" class="muted small">No dates added yet.</td></tr>'; return; }
+  tb.replaceChildren(...L.map((d, i) => { const tr = document.createElement('tr');
+    [fdt(d.from), d.to !== d.from ? fdt(d.to) : '', DT_KIND[d.kind] || d.kind, d.title].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+    const td = document.createElement('td'); const b = document.createElement('button'); b.textContent = 'Remove'; b.className = 'danger';
+    b.addEventListener('click', async () => { if (!confirm(`Remove "${d.title}"?`)) return; try { ST.dates = await run('api_saveDates', L.filter((_, j) => j !== i)); renderDates(); toast('Removed – the dashboard updates at 6 AM.'); } catch (e) { toast(e.message, 6000); } });
+    td.append(b); tr.append(td); return tr; }));
+}
+$('dt-add').addEventListener('click', async () => {
+  const d = { title: $('dt-title').value.trim(), kind: $('dt-kind').value, from: $('dt-from').value, to: $('dt-to').value || $('dt-from').value };
+  if (!d.title || !d.from) { toast('Enter a name and the From date.'); return; }
+  if (d.to < d.from) { toast('The To date is before the From date.'); return; }
+  try { ST.dates = await run('api_saveDates', (ST.dates || []).concat([d])); renderDates(); $('dt-title').value = ''; $('dt-from').value = ''; $('dt-to').value = ''; toast('Added – it shows on the dashboard calendar after the 6 AM update.', 5000); }
+  catch (e) { toast(e.message, 6000); }
+});
 function renderCoord() {
   const C = ST.coordinators;
   $('s-fac').textContent = C.filter((c) => c.role === 'Faculty').length;

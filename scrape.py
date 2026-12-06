@@ -282,6 +282,21 @@ def main():
                 ev["lead"] = lead
             out.append(ev)
     out.sort(key=lambda e: e["date"])
+    # "added" = the day an event first appeared in the data (for the dashboard's "Newly listed this week").
+    # Events already present before this was introduced carry no date.
+    prev_file = HERE / "docs" / "data.json"
+    try:
+        prev = {e["id"]: e.get("added", "") for e in json.loads(prev_file.read_text()).get("events", [])}
+    except Exception:
+        prev = {}
+    if len(prev) > 100:  # only when a previous full data file exists, so a fresh run does not mark everything new
+        today_ist = datetime.now(IST).date().isoformat()
+        for ev in out:
+            if ev["id"] in prev:
+                if prev[ev["id"]]:
+                    ev["added"] = prev[ev["id"]]
+            else:
+                ev["added"] = today_ist
     data = {"updated": datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST"),
             "start": START_DATE.isoformat(), "clubs": list(CLUBS),
             "categories": {c: CATEGORY.get(c, "Other") for c in CLUBS}, "events": out}

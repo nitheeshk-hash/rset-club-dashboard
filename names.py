@@ -66,6 +66,20 @@ def main():
         except ValueError:
             return d
     settings = {'targets': {'events': num('target_events', 15), 'weekend': num('target_weekend', 4)}}
+    # exam / holiday dates set in Admin's Corner (rows with Role "Date": Club = title, Name = kind, Type = from, Organiser names = to)
+    iso = re.compile(r'^\d{4}-\d\d-\d\d$')
+    dates = []
+    for r in rows:
+        if (r.get('Role') or '').strip() != 'Date':
+            continue
+        f, t = (r.get('Type') or '').strip(), (r.get('Organiser names') or '').strip()
+        if not iso.match(f):
+            continue
+        k = (r.get('Name') or '').strip().lower()
+        dates.append({'from': f, 'to': t if iso.match(t) and t >= f else f, 'title': (r.get('Club') or '').strip()[:80],
+                      'kind': k if k in ('exam', 'holiday', 'break') else 'other'})
+    if dates:
+        settings['dates'] = sorted(dates, key=lambda d: d['from'])
     sp = os.path.join(HERE, 'docs', 'settings.json')
     if not os.path.exists(sp) or json.load(open(sp)) != settings:
         json.dump(settings, open(sp, 'w'), indent=1)

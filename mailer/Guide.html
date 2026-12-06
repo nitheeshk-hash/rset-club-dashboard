@@ -38,7 +38,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
 </div></header>
 <nav>
   <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#clubs" target="_self">Adding or hiding a club</a>
-  <a href="#targets" target="_self">Targets and emails</a><a href="#types" target="_self">Event types and data check</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
+  <a href="#targets" target="_self">Targets and emails</a><a href="#types" target="_self">Event types and data check</a><a href="#views" target="_self">More dashboard views</a><a href="#dates" target="_self">Exam and holiday dates</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
 </nav>
 <main>
 <section id="overview">
@@ -53,7 +53,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
   </table></div>
   <ul>
     <li><b>Data:</b> events come from Events @ RSET (and the RSMS export from July 2023). Only events recorded there are counted.</li>
-    <li><b>Counts are “till date”:</b> every number on the dashboard (top boxes, club boxes, charts, event list) and in the reports and emails counts only events already held, up to today. Future events show only in the <b>Calendar</b> tab and <b>Coming up</b>; each one joins the counts on its day, with no action needed.</li>
+    <li><b>Counts are “till date”:</b> every number on the dashboard (top boxes, club boxes, charts, event list) and in the reports and emails counts only events already held, up to today. Future events show only in the <b>Calendar</b> tab and under <b>This week</b>; each one joins the counts on its day, with no action needed.</li>
     <li><b>Emails</b> are sent from deanstudentaffairs@rajagiritech.edu.in as “Dean Student Affairs”.</li>
     <li><b>Privacy:</b> email IDs never appear on the public dashboard; only faculty coordinator names do.</li>
   </ul>
@@ -72,7 +72,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
 </section>
 <section id="clubs">
   <h2>Adding or hiding a club</h2>
-  <p class="lead">New and closed clubs are handled in Admin’s Corner, section <b>Clubs on the dashboard</b>; changes appear at the next 6 AM update.</p>
+  <p class="lead">New and closed clubs are handled in Admin’s Corner, section <b>5 · Clubs on the dashboard</b>; changes appear at the next 6 AM update.</p>
   <ul>
     <li><b>Add a club:</b> enter the name as it should appear, choose its type, and enter the organiser name(s) it uses on Events @ RSET, separated by commas. Use the exact name – a general word like “Robotics” would also match other organisers. Past events with that organiser name are counted automatically.</li>
     <li><b>Hide a club</b> that has closed: pick it under <b>Hide an existing club</b>. It disappears from the dashboard, reports and emails; its past events stay in the data.</li>
@@ -120,6 +120,28 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
     <li><b>Event entries to check</b> (bottom of the <b>Needs attention</b> tab): events whose entry should be corrected – event type not filled in, type “Others”, a possible duplicate (same title entered twice within 3 days by the same organisation), or a date problem (end date before the start, or longer than 30 days). Click the buttons to show one kind; click an event to open it on the RSET website. Venue is not checked, because the RSMS export has no venue field.</li>
     <li><b>In the emails:</b> each organisation’s section of the coordinator emails ends with an <b>Event entries to correct</b> box when it has such entries this academic year, asking for them to be updated in RSMS. Organisations with nothing to correct see no box.</li>
     <li>Corrections made in RSMS appear on the dashboard at the next 6 AM update.</li>
+  </ul>
+</section>
+<section id="views">
+  <h2>More dashboard views</h2>
+  <p class="lead">These use the year, semester and filters chosen at the top, and count only events already held.</p>
+  <ul>
+    <li><b>Organisation of the month</b> (top of the Overview): the organisation with the most impact points in the last full month, then by number of events, with the next four. Use ‹ › to see other months; › on the last month shows the current month so far.</li>
+    <li><b>This week</b> (Overview): events held in the last 7 days, events coming up in the next 7 days, and <b>Newly listed this week</b> – events added to the RSET website in the last 7 days (this list started on 7 December 2026, so earlier additions are not marked).</li>
+    <li><b>Partnerships</b> tab: joint events (two or more organisations named as organisers) – a “who works with whom” diagram, every pair of partners with their latest events together, and the most collaborative organisations.</li>
+    <li><b>Compare</b> tab: pick up to three organisations to see them side by side – events, joint, weekend, Friday and State-level events, impact points, categories covered, last event and semester targets – with the best figure in each row highlighted, a semester-by-semester chart and the mix of event categories.</li>
+    <li><b>Category balance per organisation</b> (Event types tab): how each organisation’s events spread across the 9 categories. <b>One kind only</b> marks an organisation with 3 or more events all in one category; <b>Well spread</b> marks 4 or more categories. Sort by most events, least varied or most varied.</li>
+    <li><b>Copy link</b> (next to Download report): copies a link that opens the dashboard on the same tab with the same year, semester and filters, the organisations chosen in Compare, and any organisation’s details that are open – useful for emailing a particular view.</li>
+  </ul>
+</section>
+<section id="dates">
+  <h2>Exam and holiday dates</h2>
+  <p class="lead">Exam periods, holidays and vacations show on the dashboard <b>Calendar</b>, so clubs can avoid planning events on those days.</p>
+  <ul>
+    <li>Add them in Admin’s Corner, section <b>4 · Exam and holiday dates</b>: a name (e.g. “Series test 1 (S3, S5)”), the type (Exams, Holiday, Vacation or Other note), and the From and To dates. Remove a wrong entry with <b>Remove</b>.</li>
+    <li>They appear on the Calendar after the next 6 AM update, shaded purple (exams) or green (holidays and vacations).</li>
+    <li>National holidays with fixed dates (26 January, 1 May, 15 August, 2 October, 25 December) are shown automatically. Holidays whose dates change every year (Onam, Vishu, Eid, Diwali and others) need to be added.</li>
+    <li>Events already planned during exams or on a holiday are listed under <b>Possible clashes</b> on the Calendar, along with venue clashes and days with 3 or more events.</li>
   </ul>
 </section>
 <section id="reports">
