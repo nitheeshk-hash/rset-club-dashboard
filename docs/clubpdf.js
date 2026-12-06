@@ -15,6 +15,24 @@
   const LEVEL_POINTS = { 'Department': 1, 'College': 1, 'Inter-College': 2, 'University': 2, 'State': 3, 'National': 4, 'Inter-National': 5, 'International': 5 };
   const impactOf = (e) => LEVEL_POINTS[(e.level || '').trim()] || 1;
   const dayMs = 86400000;
+  // Broad categories for the event types used on the RSET website (a type not listed here goes to "Other").
+  const TYPE_GROUPS = [
+    ['Talks & Lectures', ['Talk', 'Lectures', 'Seminars', 'Conferences']],
+    ['Workshops & Training', ['Workshops', 'Training Programme', 'Faculty Development Programme']],
+    ['Competitions & Projects', ['Hackathon', 'Project']],
+    ['Academic', ['Curricular', 'Co Curricular', 'Orientation', 'Examination']],
+    ['Entrepreneurship & Career', ['Entrepreneurship and Skill Development', 'Placement', 'MOU']],
+    ['Club & Cultural Activities', ['Club Activity', 'Extra Curricular']],
+    ['Social Service', ['Social Work']],
+    ['Awards & Recognition', ['Awards/Scholarships']],
+    ['Other', ['Others', 'Not stated']],
+  ];
+  const GROUP_OF = {}; TYPE_GROUPS.forEach(([g, ts]) => ts.forEach((t) => { GROUP_OF[t.toLowerCase()] = g; }));
+  const typeOf = (e) => (e.type || '').trim() || 'Not stated';
+  const typeGroup = (t) => GROUP_OF[String(t || 'Not stated').trim().toLowerCase()] || 'Other';
+  /** Event-type filter value: '' (all), 'g:<category>' or an exact event type. */
+  const typeMatch = (e, f) => !f || (f.slice(0, 2) === 'g:' ? typeGroup(typeOf(e)) === f.slice(2) : typeOf(e) === f);
+  const typeLabel = (f) => (!f ? 'All event types' : f.slice(0, 2) === 'g:' ? f.slice(2) + ' (category)' : f);
   const toUTC = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   /** True when any day of the event (start to end, up to 14 days) is a Saturday or Sunday. */
   const isWeekend = (e) => { const s = toUTC(e.date), t = e.end && e.end > e.date ? Math.min(toUTC(e.end), s + 13 * dayMs) : s; for (let x = s; x <= t; x += dayMs) { const w = new Date(x).getUTCDay(); if (w === 0 || w === 6) return true; } return false; };
@@ -236,7 +254,7 @@
     const base = o.events.filter((e) => e.date <= today).map((e) => (e.ay != null ? e : Object.assign({}, e, { ay: ayOf(e.date), sem: semOf(e.date) })));
     const CLUBS = cat ? o.clubs.filter((c) => (cats[c] || 'Other') === cat) : o.clubs.slice();
     const set = new Set(CLUBS);
-    const EVENTS = base.filter((e) => !etype || (e.type || 'Not stated') === etype).filter((e) => e.clubs.some((c) => set.has(c)))
+    const EVENTS = base.filter((e) => typeMatch(e, etype)).filter((e) => e.clubs.some((c) => set.has(c)))
       .map((e) => (cat ? Object.assign({}, e, { clubs: e.clubs.filter((c) => set.has(c)) }) : e));
     const curAY = ayOf(today), AYS = []; for (let y = ayOf(o.dataStart); y <= Math.max(curAY, ...base.map((e) => e.ay)); y++) AYS.push(y);
     const ay = o.ay === 'all' ? 'all' : (o.ay == null ? curAY : +o.ay);
@@ -262,7 +280,7 @@
     const odd = cur.evs.filter((e) => e.sem === 'odd').length, even = cur.evs.length - odd;
     const period = (ay === 'all' ? `${ayLabel(AYS[0])} to ${ayLabel(AYS[AYS.length - 1])}` : ayLabel(ay)) + (sem === 'odd' ? ' · odd semester' : sem === 'even' ? ' · even semester' : '');
     const d = prev ? cur.events - prev.events : null;
-    const ledeText = 'In ' + period + (cat ? ` (${cat.toLowerCase()})` : '') + (etype ? `, counting only "${etype}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
+    const ledeText = 'In ' + period + (cat ? ` (${cat.toLowerCase()})` : '') + (etype ? `, counting only "${typeLabel(etype)}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
       + (cur.top && cur.top.n ? `${cur.top.club} leads with ${cur.top.n}. ` : '')
       + (prev ? `That is ${d === 0 ? 'level with' : Math.abs(d) + ' ' + (d > 0 ? 'more' : 'fewer') + ' than'} ${ayLabel(ay - 1)}${cut ? ' at the same point' : ''}. ` : '')
       + `${low.length} of ${CLUBS.length} organisations need attention.`;
@@ -287,6 +305,8 @@
     const months = []; if (ay !== 'all') { AY_MONTHS.forEach((m, i) => { const mm = ((i + 6) % 12) + 1, yy = mm >= 7 ? ay : ay + 1; const sm = mm >= 7 && mm <= 11 ? 'odd' : 'even'; if (sem === 'all' || sem === sm) months.push({ label: m, sem: sm, n: pe.filter((e) => +e.date.slice(5, 7) === mm && +e.date.slice(0, 4) === yy).length }); }); }
     const typeMap = {}; pe.forEach((e) => { const k = e.type || 'Not stated'; typeMap[k] = (typeMap[k] || 0) + 1; });
     const types = Object.keys(typeMap).map((k) => [k, typeMap[k]]).sort((x, y2) => y2[1] - x[1]);
+    const grpMap = {}; pe.forEach((e) => { const k = typeGroup(typeOf(e)); grpMap[k] = (grpMap[k] || 0) + 1; });
+    const groups = Object.keys(grpMap).map((k) => [k, grpMap[k]]).sort((x, y2) => y2[1] - x[1]);
     const la = {}; CLUBS.forEach((c) => { la[c] = { club: c, lead: 0, assoc: 0, sat: 0, sun: 0, wk: 0 }; });
     let wkTotal = 0, satT = 0, sunT = 0;
     pe.forEach((e) => {
@@ -297,9 +317,9 @@
     const laRows = Object.values(la).filter((r) => r.lead + r.assoc).sort((x, y2) => (y2.lead + y2.assoc) - (x.lead + x.assoc) || x.club.localeCompare(y2.club));
     const wkRows = Object.values(la).filter((r) => r.wk).sort((x, y2) => y2.wk - x.wk || x.club.localeCompare(y2.club));
     const impRows = Object.values(la).filter((r) => r.imp).sort((x, y2) => y2.imp - x.imp || x.club.localeCompare(y2.club));
-    const charts = { impRows, dow, months, types, laRows, wkRows, wk: { total: wkTotal, sat: satT, sun: sunT, bodies: wkRows.length }, fri: dow[5] };
+    const charts = { impRows, dow, months, types, groups, laRows, wkRows, wk: { total: wkTotal, sat: satT, sun: sunT, bodies: wkRows.length }, fri: dow[5] };
     return { kind: 'all', charts, ay, sem, a, b, ongoing, cut, cur, prev, rows, low, catRows, odd, even, evs: cur.evs.slice().sort((x, y2) => x.date.localeCompare(y2.date)),
-      ledeText, cmpNote, period, filters: [cat ? 'Organisation type: ' + cat : 'All organisation types', etype ? 'Event type: ' + etype : 'All event types'].join(' · '),
+      ledeText, cmpNote, period, filters: [cat ? 'Organisation type: ' + cat : 'All organisation types', etype ? 'Event type: ' + typeLabel(etype) : 'All event types'].join(' · '),
       pv: (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null), thr, nClubs: CLUBS.length, cats, lastOf, today, dataStart: o.dataStart, updated: o.updated || '—', tgt };
   }
 
@@ -395,6 +415,11 @@
     P.y += 4;
     // ---- 3. events by type ----
     const tTot = CH.types.reduce((t, r) => t + r[1], 0) || 1;
+    if (CH.groups && CH.groups.length) {
+      section('Events by category', CH.groups.length * 5.2 + 8);
+      hbars(CH.groups.map(([k, v]) => ({ label: k, segs: [[v, '#0e7490']], total: v })), { labelW: 62, rowH: 5.2, suffix: (r) => `  (${(r.total / tTot * 100).toFixed(1)}%)` });
+      P.y += 4;
+    }
     section('Events by event type', Math.min(CH.types.length, 16) * 5.2 + 8);
     hbars(CH.types.slice(0, 16).map(([k, v]) => ({ label: k, segs: [[v, '#6366f1']], total: v })), { labelW: 62, rowH: 5.2, suffix: (r) => `  (${(r.total / tTot * 100).toFixed(1)}%)` });
     P.y += 4;
@@ -502,5 +527,5 @@
     return doc;
   }
 
-  root.RSETClubPdf = { buildSpec, LEVEL_POINTS, impactOf, clubData, build, allData, buildAll, semProgress, targetStatus, isWeekend, semRange, DEFAULT_TARGETS, STATUS_TEXT, STATUS_COLOR, ayOf, ayLabel, fmtDate };
+  root.RSETClubPdf = { TYPE_GROUPS, typeGroup, typeMatch, typeLabel, buildSpec, LEVEL_POINTS, impactOf, clubData, build, allData, buildAll, semProgress, targetStatus, isWeekend, semRange, DEFAULT_TARGETS, STATUS_TEXT, STATUS_COLOR, ayOf, ayLabel, fmtDate };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

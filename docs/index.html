@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612062030">
+<meta name="build" content="202612062130">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -405,6 +405,10 @@ table.heat { border-collapse: separate; border-spacing: 4px; width: 100%; min-wi
 .att-sum b { font-family: var(--display); font-size: 30px; font-variant-numeric: tabular-nums; }
 .att-sum span { font-size: 12px; color: var(--muted); }
 .att-sum b.txt { font-size: 19px; line-height: 1.25; min-height: 1.6em; display: flex; align-items: center; overflow-wrap: anywhere; }
+.dq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.dq-chips button { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 99px; padding: 6px 12px; font: 500 12.5px var(--body); cursor: pointer; }
+.dq-chips button b { font-family: var(--mono); margin-right: 4px; } .dq-chips button[aria-pressed="true"] { background: var(--a1); border-color: var(--a1); color: #fff; }
+.dq-issue { font-size: 12.5px; } .dq-issue div + div { margin-top: 3px; }
 .t tr.sel td { background: var(--a1-soft); } .t tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--a1); }
 .sbar { display: inline-flex; align-items: center; gap: 8px; min-width: 130px; } .sbar .tr { flex: 1; height: 8px; background: var(--line-2); border-radius: 99px; overflow: hidden; }
 .sbar .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #a78bfa, var(--a1)); transition: width .9s cubic-bezier(.2,.8,.2,1); } .sbar em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 3.2em; text-align: right; }
@@ -530,6 +534,7 @@ footer a { color: var(--a1); }
           <button type="button" role="menuitem" data-r="level"><b>State, National &amp; International events</b><span>Events above college level</span></button>
           <button type="button" role="menuitem" data-r="cats"><b>Organisation type summary</b><span>Clubs &amp; Cells, Professional Bodies and others, side by side</span></button>
           <button type="button" role="menuitem" data-r="list"><b>Full event list</b><span>Every event, month by month</span></button>
+          <button type="button" role="menuitem" data-r="check"><b>Event entries to check</b><span>Missing or unclear details, by organisation – to send to clubs</span></button>
           <p class="hint">Each report uses the year, semester and filters selected above, and counts events held up to today.</p>
         </div></div>
     </div>
@@ -589,7 +594,7 @@ footer a { color: var(--a1); }
         <div class="chart" id="years"></div>
       </div>
       <div class="panel c-12">
-        <div class="ph"><div><h2>What kind of events</h2><p id="types-sub">—</p></div></div>
+        <div class="ph"><div><h2>What kind of events</h2><p id="types-sub">—</p></div><div class="seg-mini" id="kind-mode"><button type="button" data-m="groups" aria-pressed="true">Categories</button><button type="button" data-m="types" aria-pressed="false">Event types</button></div></div>
         <div class="hbars" id="types"></div>
       </div>
     </div>
@@ -628,6 +633,12 @@ footer a { color: var(--a1); }
   <section class="pane" id="p-types" role="tabpanel" hidden>
     <div class="att-sum" id="ty-sum"></div>
     <div class="panel">
+      <div class="ph"><div><h2>Event categories</h2><p id="tyg-sub">—</p></div></div>
+      <div class="tw"><table class="t">
+        <thead><tr><th>Category</th><th style="text-align:right">Events</th><th>Share</th><th style="text-align:right" id="tyg-chg-h">vs last year</th><th style="text-align:right">Organisations</th><th>Event types in it</th></tr></thead>
+        <tbody id="tyg-rows"></tbody></table></div>
+    </div>
+    <div class="panel">
       <div class="ph"><div><h2>Event type statistics</h2><p id="ty-sub">—</p></div><div id="ty-flt"></div></div>
       <div class="tw"><table class="t">
         <thead><tr><th>Event type</th><th style="text-align:right">Events</th><th>Share</th><th style="text-align:right" id="ty-chg-h">vs last year</th><th style="text-align:right">Organisations</th><th style="text-align:right">Fridays</th><th style="text-align:right">Weekends</th><th style="text-align:right" title="State, National or International level">State +</th><th>Most active</th></tr></thead>
@@ -645,6 +656,14 @@ footer a { color: var(--a1); }
       <div class="tw"><table class="t">
         <thead><tr><th>Club / organisation</th><th>Type</th><th style="text-align:right">Events</th><th>Last event</th><th>Days quiet</th><th>Per year</th><th>Status</th></tr></thead>
         <tbody id="att-rows"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>Event entries to check</h2><p id="dq-sub">—</p></div></div>
+      <div class="dq-chips" id="dq-chips"></div>
+      <div class="tw" style="max-height:560px"><table class="t">
+        <thead><tr><th>Date</th><th>Event</th><th>Club / organisation</th><th>What to check</th></tr></thead>
+        <tbody id="dq-rows"></tbody></table></div>
+      <p class="note">These are checks on what was entered on the RSET website, so clubs can correct their entries. Venue is not checked, because most events come from the RSMS export, which has no venue field.</p>
     </div>
   </section>
 
@@ -702,7 +721,7 @@ footer a { color: var(--a1); }
   const catColor = (c) => css(`--cat-${Math.max(0, CAT_ORDER.indexOf(c)) + 1}`) || '#94a3b8';
   const eventUrl = (id) => `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(id)}`;
 
-  const S = { board: 'events', ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
+  const S = { dq: '', kind: 'groups', board: 'events', ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
   let cardTargets = null, cardImpact = new Map(), cardBadges = new Map();
   let COORD = {}, DATA_UPDATED = '—', TARGETS = { events: 15, weekend: 4 };
   const CAL = { y: 0, m: 0, sel: '' };
@@ -762,7 +781,9 @@ footer a { color: var(--a1); }
   }
   const inP = (e, ay, sem) => (ay === 'all' || e.ay === ay) && (sem === 'all' || e.sem === sem);
   const pname = (ay, sem) => (ay === 'all' ? `${ayLabel(AYS[0])} to ${ayLabel(AYS[AYS.length - 1])}` : ayLabel(ay)) + (sem === 'odd' ? ' · odd semester' : sem === 'even' ? ' · even semester' : '');
-  const typeOk = (e) => !S.etype || (e.type || 'Not stated') === S.etype;
+  const typeOk = (e) => RSETClubPdf.typeMatch(e, S.etype);
+  const tLabel = (f) => RSETClubPdf.typeLabel(f);
+  const groupOf = (t) => RSETClubPdf.typeGroup(t);
   function applyFilters() {
     CLUBS = S.cat ? ALL_CLUBS.filter((c) => (CATS[c] || 'Other') === S.cat) : ALL_CLUBS.slice();
     const set = new Set(CLUBS);
@@ -796,7 +817,7 @@ footer a { color: var(--a1); }
 
     const L = $('lede'); L.replaceChildren();
     const B = (t) => el('b', null, t);
-    L.append('In ', B(pname(S.ay, S.sem)), S.cat ? ` (${S.cat.toLowerCase()})` : '', S.etype ? `, counting only "${S.etype}" events,` : '', ' clubs ran ', B(fmtN(X.cur.events)), ' events. ');
+    L.append('In ', B(pname(S.ay, S.sem)), S.cat ? ` (${S.cat.toLowerCase()})` : '', S.etype ? `, counting only "${tLabel(S.etype)}" events,` : '', ' clubs ran ', B(fmtN(X.cur.events)), ' events. ');
     if (X.cur.top && X.cur.top.n) L.append(B(X.cur.top.club), ' leads with ', B(String(X.cur.top.n)), '. ');
     if (X.prev) { const d = X.cur.events - X.prev.events; L.append('That is ', B(d === 0 ? 'level with' : `${Math.abs(d)} ${d > 0 ? 'more' : 'fewer'} than`), ` ${ayLabel(S.ay - 1)}${X.cut ? ' at the same point' : ''}. `); }
     L.append(B(String(low)), ` of ${CLUBS.length} organisations need attention.`);
@@ -823,7 +844,7 @@ footer a { color: var(--a1); }
     if (S.tab === 'overview') { drawTargets(X); drawFW(X); }
     if (S.tab === 'calendar') drawCalendar();
     if (S.tab === 'clubs') drawClubs(X);
-    if (S.tab === 'attention') drawAttention(X);
+    if (S.tab === 'attention') { drawAttention(X); drawQuality(); }
     if (S.tab === 'types') drawTypeStats(X);
     if (S.tab === 'events') drawLog();
     if (S.club) drawDrawer();
@@ -999,13 +1020,17 @@ footer a { color: var(--a1); }
   }
 
   function drawTypes(X) {
-    $('types-sub').textContent = `Event types · ${pname(S.ay, S.sem)}`;
-    const data = d3.rollups(X.cur.evs, (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
+    const byG = S.kind !== 'types';
+    document.querySelectorAll('#kind-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === (byG ? 'groups' : 'types'))));
+    $('types-sub').textContent = `${byG ? 'Event categories' : 'Event types'} · ${pname(S.ay, S.sem)} · click a bar to filter by it`;
+    const data = d3.rollups(X.cur.evs, (v) => v.length, (e) => (byG ? groupOf(typeName(e)) : typeName(e))).sort((a, b) => b[1] - a[1]);
     if (!data.length) { $('types').replaceChildren(el('p', 'empty', 'No events in this period.')); return; }
     const max = data[0][1];
     $('types').replaceChildren(...data.map(([t, n]) => {
       const r = el('div', 'hb'); const tr = el('span', 'tr'); const i = el('i'); i.dataset.w = (n / max * 100) + '%'; tr.append(i);
       const lbl = el('span', null, t); lbl.title = t;
+      const v = byG ? 'g:' + t : t; r.style.cursor = 'pointer'; r.title = S.etype === v ? 'Click to clear the filter' : `Click to show only "${t}" events`; if (S.etype === v) r.style.fontWeight = 700;
+      r.addEventListener('click', () => setEtype(S.etype === v ? '' : v));
       r.append(lbl, tr, el('b', null, String(n))); return r;
     }));
     growWidths($('types'));
@@ -1113,6 +1138,11 @@ footer a { color: var(--a1); }
       return { t, n: v.length, share: evs.length ? v.length / evs.length * 100 : 0, prev: pm ? pm.get(t) || 0 : null, orgs: per.size, fri: v.filter(isFri).length, wk: v.filter(isWknd).length, high: v.filter(isHigh).length, top };
     }).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t));
   }
+  function groupRows(evs, prev) {
+    const pm = prev ? d3.rollup(prev, (v) => v.length, (e) => groupOf(typeName(e))) : null;
+    return d3.groups(evs, (e) => groupOf(typeName(e))).map(([g, v]) => ({ g, n: v.length, share: evs.length ? v.length / evs.length * 100 : 0, prev: pm ? pm.get(g) || 0 : null,
+      orgs: new Set(v.flatMap((e) => e.clubs)).size, types: d3.rollups(v, (x) => x.length, typeName).sort((a, b) => b[1] - a[1]) })).sort((a, b) => b.n - a.n || a.g.localeCompare(b.g));
+  }
   function drawTypeStats(X) {
     const base = catHeld(), evs = base.filter((e) => inP(e, S.ay, S.sem));
     const prev = X.can ? base.filter((e) => inP(e, S.ay - 1, S.sem) && (!X.cut || e.date <= X.cut)) : null;
@@ -1120,7 +1150,7 @@ footer a { color: var(--a1); }
     $('ty-sub').textContent = `${pname(S.ay, S.sem)}${S.cat ? ' · ' + S.cat : ''} · ${fmtN(evs.length)} events held so far. Click a type to filter the whole dashboard by it.`;
     $('ty-chg-h').textContent = prev ? `vs ${ayLabel(S.ay - 1)}${X.cut ? ' (same date)' : ''}` : 'vs last year';
     const flt = $('ty-flt'); flt.replaceChildren();
-    if (S.etype) { const f = el('span', 'ty-filter', 'Filter: ' + S.etype); const b = el('button', null, 'Clear'); b.type = 'button'; b.addEventListener('click', () => setEtype('')); f.append(b); flt.append(f); }
+    if (S.etype) { const f = el('span', 'ty-filter', 'Filter: ' + tLabel(S.etype)); const b = el('button', null, 'Clear'); b.type = 'button'; b.addEventListener('click', () => setEtype('')); f.append(b); flt.append(f); }
     // summary tiles
     const rise = prev ? rows.map((r) => ({ ...r, d: r.n - r.prev })).filter((r) => r.d > 0).sort((a, b) => b.d - a.d)[0] : null;
     const top3 = rows.slice(0, 3).reduce((t, r) => t + r.n, 0);
@@ -1139,7 +1169,7 @@ footer a { color: var(--a1); }
         const go = () => setEtype(S.etype === r.t ? '' : r.t);
         tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
         tr.title = S.etype === r.t ? 'Click to clear the filter' : `Click to show only "${r.t}" events across the dashboard`;
-        const nm = el('td'); nm.append(el('div', null, r.t)); nm.firstChild.style.fontWeight = 600;
+        const nm = el('td'); nm.append(el('div', null, r.t), el('div', 'sub', groupOf(r.t))); nm.firstChild.style.fontWeight = 600; nm.lastChild.style.cssText = 'font-size:11.5px;color:var(--muted)';
         const sb = el('td'); const w = el('span', 'sbar'); const trk = el('span', 'tr'); const i = el('i'); i.dataset.w = (r.n / mx * 100) + '%'; trk.append(i); w.append(trk, el('em', null, r.share.toFixed(1) + '%')); sb.append(w);
         const ch = el('td', 'n'); if (r.prev == null) ch.textContent = '—'; else { const dd = delta(r.n, r.prev); ch.append(dd); ch.title = `${r.prev} in ${ayLabel(S.ay - 1)}${X.cut ? ' up to the same date' : ''}`; }
         const tp = el('td', 'ty-top', r.top.slice(0, 3).map(([c, n]) => `${c} (${n})`).join(', '));
@@ -1147,6 +1177,27 @@ footer a { color: var(--a1); }
         return tr;
       }));
       growWidths(tb);
+    }
+    // categories
+    $('tyg-sub').textContent = `${pname(S.ay, S.sem)} · the event types grouped into broad categories. Click a category to filter the whole dashboard by it.`;
+    $('tyg-chg-h').textContent = $('ty-chg-h').textContent;
+    const gRows = groupRows(evs, prev), gtb = $('tyg-rows');
+    if (!gRows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events in this period.'); td.colSpan = 6; tr.append(td); gtb.replaceChildren(tr); }
+    else {
+      const gmx = gRows[0].n;
+      gtb.replaceChildren(...gRows.map((r) => {
+        const v = 'g:' + r.g, on = S.etype === v;
+        const tr = el('tr', 'click' + (on ? ' sel' : '')); tr.tabIndex = 0;
+        const go = () => setEtype(on ? '' : v);
+        tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+        tr.title = on ? 'Click to clear the filter' : `Click to show only "${r.g}" events across the dashboard`;
+        const nm = el('td', null, r.g); nm.style.fontWeight = 600;
+        const sb = el('td'); const w = el('span', 'sbar'); const trk = el('span', 'tr'); const i = el('i'); i.dataset.w = (r.n / gmx * 100) + '%'; trk.append(i); w.append(trk, el('em', null, r.share.toFixed(1) + '%')); sb.append(w);
+        const ch = el('td', 'n'); if (r.prev == null) ch.textContent = '—'; else ch.append(delta(r.n, r.prev));
+        tr.append(nm, el('td', 'n', String(r.n)), sb, ch, el('td', 'n', String(r.orgs)), el('td', 'ty-top', r.types.map(([t, n]) => `${t} (${n})`).join(', ')));
+        return tr;
+      }));
+      growWidths(gtb);
     }
     // heat tables
     const lo = css('--a1-soft'), hiC = css('--a1');
@@ -1199,6 +1250,51 @@ footer a { color: var(--a1); }
       const st = el('td'); st.append(el('span', 'chip ' + (r.n === 0 ? 'bad' : 'warn'), r.n === 0 ? 'No events' : 'Low activity'));
       tr.append(nm, el('td', null, CATS[r.club] || 'Other'), el('td', 'n', String(r.n)), lastTd, q, pt, st);
       return tr;
+    }));
+  }
+
+  // ---------- Data check: event entries that need correcting ----------
+  const DQ_KINDS = { notype: 'Event type not filled in', others: 'Event type "Others"', dup: 'Possible duplicate', dates: 'Date problem', title: 'Title missing' };
+  /** [{ e, issues: [{ k, text }] }] for events held in the selected period (organisation-type filter applies, event-type filter does not). */
+  function qualityList() {
+    const all = catHeld().slice().sort((a, b) => a.date.localeCompare(b.date));
+    const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const out = new Map(); const add = (e, k, text) => { if (!out.has(e)) out.set(e, []); out.get(e).push({ k, text }); };
+    all.forEach((e, i) => {
+      const t = (e.type || '').trim(), title = (e.title || '').trim();
+      if (!t || /^not stated$/i.test(t)) add(e, 'notype', 'Event type is not filled in');
+      else if (/^others?$/i.test(t)) add(e, 'others', 'Event type is "Others" – choose a more specific type if one fits');
+      if (title.length < 3) add(e, 'title', 'Event title is missing');
+      if (e.end && e.end < e.date) add(e, 'dates', `End date (${fmtDate(e.end)}) is before the start date`);
+      else if (e.end) { const days = Math.round((Date.parse(e.end) - Date.parse(e.date)) / 864e5) + 1; if (days > 30) add(e, 'dates', `Runs for ${days} days – please check the dates`); }
+      const n = norm(title); if (n.length < 4) return;
+      for (let j = i + 1; j < all.length; j++) {
+        const f = all[j]; if ((Date.parse(f.date) - Date.parse(e.date)) / 864e5 > 3) break;
+        if (norm(f.title) === n && f.id !== e.id && f.clubs.some((c) => e.clubs.includes(c))) {
+          add(e, 'dup', `Possible duplicate – the same title is also entered for ${fmtDate(f.date)}`);
+          add(f, 'dup', `Possible duplicate – the same title is also entered for ${fmtDate(e.date)}`);
+        }
+      }
+    });
+    return [...out.entries()].filter(([e]) => inP(e, S.ay, S.sem)).map(([e, issues]) => ({ e, issues })).sort((a, b) => b.e.date.localeCompare(a.e.date));
+  }
+  function drawQuality() {
+    const list = qualityList(), cnt = {}; list.forEach((r) => new Set(r.issues.map((x) => x.k)).forEach((k) => { cnt[k] = (cnt[k] || 0) + 1; }));
+    if (S.dq && !cnt[S.dq]) S.dq = '';
+    const orgs = new Set(list.flatMap((r) => r.e.clubs));
+    $('dq-sub').textContent = list.length ? `${pname(S.ay, S.sem)} · ${list.length} event entr${list.length === 1 ? 'y' : 'ies'} from ${orgs.size} organisation${orgs.size === 1 ? '' : 's'} could be corrected. Click an event to open it on the RSET website.` : `${pname(S.ay, S.sem)} · every event entry looks complete.`;
+    const chip = (k, label, n) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.dq === k)); b.append(el('b', null, String(n)), label); b.addEventListener('click', () => { S.dq = S.dq === k ? '' : k; drawQuality(); }); return b; };
+    $('dq-chips').replaceChildren(...(list.length ? [chip('', 'All', list.length)] : []), ...Object.keys(DQ_KINDS).filter((k) => cnt[k]).map((k) => chip(k, DQ_KINDS[k], cnt[k])));
+    const rows = list.filter((r) => !S.dq || r.issues.some((x) => x.k === S.dq));
+    const tb = $('dq-rows');
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'Nothing to check in this period.'); td.colSpan = 4; tr.append(td); tb.replaceChildren(tr); return; }
+    tb.replaceChildren(...rows.map(({ e, issues }) => {
+      const tr = el('tr');
+      const d = el('td', 'mono', fmtDate(e.date)); d.style.cssText = 'white-space:nowrap;font-size:12px';
+      const t = el('td'); const a = el('a', null, e.title || '(no title)'); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'color:var(--ink);font-weight:500'; t.append(a); t.append(el('div', 'sub', (e.type || 'No type') + ' · ' + (e.level || 'No level')));
+      const c = el('td'); e.clubs.forEach((k) => { const g = el('button', 'tag', k); g.type = 'button'; g.addEventListener('click', () => openClub(k)); c.append(g); });
+      const w = el('td', 'dq-issue'); issues.forEach((x) => w.append(el('div', null, x.text)));
+      tr.append(d, t, c, w); return tr;
     }));
   }
 
@@ -1444,7 +1540,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const H = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const abs = (u) => new URL(u, location.href).href;
     const period = pname(S.ay, S.sem);
-    const filters = [S.cat ? 'Organisation type: ' + S.cat : 'All organisation types', S.etype ? 'Event type: ' + S.etype : 'All event types'].join(' · ');
+    const filters = [S.cat ? 'Organisation type: ' + S.cat : 'All organisation types', S.etype ? 'Event type: ' + tLabel(S.etype) : 'All event types'].join(' · ');
     const pv = (c) => (prev ? (prev.per.get(c) || { n: 0 }).n : null);
     const chg = (a, b) => (b == null ? '' : a - b === 0 ? '<span class="z">±0</span>' : a > b ? `<span class="up">▲ ${a - b}</span>` : `<span class="dn">▼ ${b - a}</span>`);
     const status = (n) => (n === 0 ? '<span class="st bad">No events</span>' : n <= S.thr ? '<span class="st warn">Low activity</span>' : '<span class="st ok">Active</span>');
@@ -1458,7 +1554,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const evs = cur.evs.slice().sort((a, b) => a.date.localeCompare(b.date));
     const today = fmtDate(TODAY);
     const kpi = (lbl, val, sub) => `<div class="k"><div class="kl">${lbl}</div><div class="kv">${val}</div><div class="ks">${sub}</div></div>`;
-    const ledeText = 'In ' + pname(S.ay, S.sem) + (S.cat ? ` (${S.cat.toLowerCase()})` : '') + (S.etype ? `, counting only "${S.etype}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
+    const ledeText = 'In ' + pname(S.ay, S.sem) + (S.cat ? ` (${S.cat.toLowerCase()})` : '') + (S.etype ? `, counting only "${tLabel(S.etype)}" events,` : '') + ` clubs ran ${fmtN(cur.events)} events. `
       + (cur.top && cur.top.n ? `${cur.top.club} leads with ${cur.top.n}. ` : '')
       + (prev ? (() => { const d = cur.events - prev.events; return `That is ${d === 0 ? 'level with' : Math.abs(d) + ' ' + (d > 0 ? 'more' : 'fewer') + ' than'} ${ayLabel(S.ay - 1)}${X.cut ? ' at the same point' : ''}. `; })() : '')
       + `${low.length} of ${CLUBS.length} organisations need attention.`;
@@ -1558,6 +1654,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     level: { title: 'State, National & International Events', file: 'state-national-international-events' },
     cats: { title: 'Organisation Type Summary', file: 'organisation-types' },
     list: { title: 'Full Event List', file: 'event-list' },
+    check: { title: 'Event Entries to Check', file: 'entries-to-check' },
   };
   function specReport(kind) {
     const R = REPORTS[kind]; if (!R) return null;
@@ -1566,10 +1663,10 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     const period = pname(S.ay, S.sem);
     const inPer = (e) => inP(e, S.ay, S.sem);
     const byDate = (a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
-    const all = (kind === 'types' ? catHeld() : EVENTS.filter((e) => e.date <= TODAY));
+    const all = (kind === 'types' || kind === 'check' ? catHeld() : EVENTS.filter((e) => e.date <= TODAY));
     const evs = all.filter(inPer).sort(byDate);
     const prevEvs = X.can ? all.filter((e) => inP(e, S.ay - 1, S.sem) && (!X.cut || e.date <= X.cut)) : null;
-    const filters = [S.cat ? 'Organisation type: ' + S.cat : 'All organisation types', kind === 'types' ? 'All event types' : S.etype ? 'Event type: ' + S.etype : 'All event types'].join(' · ');
+    const filters = [S.cat ? 'Organisation type: ' + S.cat : 'All organisation types', kind === 'types' || kind === 'check' ? 'All event types' : S.etype ? 'Event type: ' + tLabel(S.etype) : 'All event types'].join(' · ');
     const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '–');
     const chg = (a, b) => (b == null ? '–' : a - b === 0 ? '±0' : (a > b ? '+' : '') + (a - b));
     const dateTxt = (e) => fmtDate(e.date) + (e.end && e.end > e.date ? ' – ' + fmtDate(e.end) : '');
@@ -1584,9 +1681,12 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
       const rows = typeRows(evs, prevEvs);
       const top3 = rows.slice(0, 3).reduce((t, r) => t + r.n, 0);
       kpis = [['Events', fmtN(evs.length), 'held in the period'], ['Event types used', rows.length, 'different types'], ['Most common', rows[0] ? rows[0].t : '–', rows[0] ? `${rows[0].n} events (${pct(rows[0].n, evs.length)})` : ''], ['Top 3 types', pct(top3, evs.length), 'of all events']];
+      const gr = groupRows(evs, prevEvs);
+      blocks.push({ h: 'Events by category', bars: gr.map((r) => ({ label: r.g, n: r.n, sub: pct(r.n, evs.length) })) });
+      blocks.push({ h: 'Categories', table: { head: ['Category', 'Events', 'Share'].concat(prevEvs ? ['Last year', 'Change'] : []).concat(['Organisations', 'Event types in it']), rows: gr.map((r) => [r.g, r.n, pct(r.n, evs.length)].concat(prevEvs ? [r.prev, chg(r.n, r.prev)] : []).concat([r.orgs, r.types.map(([t, n]) => `${t} (${n})`).join(', ')])), num: prevEvs ? [1, 2, 3, 4, 5] : [1, 2, 3], bold: [1], w: { 0: 44 } } });
       blocks.push({ h: 'Events by event type', bars: rows.map((r) => ({ label: r.t, n: r.n, sub: pct(r.n, evs.length) })) });
-      blocks.push({ h: 'Event type statistics', table: { head: ['Event type', 'Events', 'Share'].concat(prevEvs ? ['Last year', 'Change'] : []).concat(['Organisations', 'Fridays', 'Weekends', 'State +']),
-        rows: rows.map((r) => [r.t, r.n, pct(r.n, evs.length)].concat(prevEvs ? [r.prev, chg(r.n, r.prev)] : []).concat([r.orgs, r.fri, r.wk, r.high])), num: 'rest', bold: [1] },
+      blocks.push({ h: 'Event type statistics', table: { head: ['Event type', 'Category', 'Events', 'Share'].concat(prevEvs ? ['Last year', 'Change'] : []).concat(['Organisations', 'Fridays', 'Weekends', 'State +']),
+        rows: rows.map((r) => [r.t, groupOf(r.t), r.n, pct(r.n, evs.length)].concat(prevEvs ? [r.prev, chg(r.n, r.prev)] : []).concat([r.orgs, r.fri, r.wk, r.high])), num: [2, 3, 4, 5, 6, 7, 8, 9].filter((i) => i < (prevEvs ? 10 : 8)), bold: [2], small: true, w: { 1: 34 } },
         note: (cmpNote ? cmpNote + ' ' : '') + 'Weekends = held on a Saturday or Sunday. State + = State, National or International level. Fridays are counted by the day an event starts.' });
       const cats = CAT_ORDER.filter((c) => CLUBS.some((x) => (CATS[x] || 'Other') === c));
       blocks.push({ h: 'Event types by organisation type', table: { head: ['Event type'].concat(cats), rows: rows.map((r) => [r.t].concat(cats.map((k) => evs.filter((e) => typeName(e) === r.t && e.clubs.some((c) => (CATS[c] || 'Other') === k)).length))), num: 'rest' }, note: 'A joint event counts once under each organisation type.' });
@@ -1639,6 +1739,16 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
         const tt = d3.rollups(r.l, (v) => v.length, typeName).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${t} (${n})`).join(', ');
         blocks.push({ h: `${r.k} · ${r.ev} events · ${r.act} of ${r.n} active`, table: { head: ['Organisation', 'Events', 'Fridays', 'Weekends', 'State +', 'Status'], rows, num: [1, 2, 3, 4], bold: [1], club: 0, w: { 5: 24 } }, note: tt ? 'Main event types: ' + tt + '.' : '' });
       });
+    } else if (kind === 'check') {
+      const ql = qualityList().sort((a, b) => a.e.date.localeCompare(b.e.date)), by = new Map();
+      ql.forEach((r) => r.e.clubs.forEach((c) => { if (!by.has(c)) by.set(c, []); by.get(c).push(r); }));
+      const kc = (k) => ql.filter((r) => r.issues.some((x) => x.k === k)).length;
+      kpis = [['Entries to check', ql.length, `of ${fmtN(evs.length)} events`], ['Organisations', by.size, 'with entries to check'], ['Unclear type', kc('notype') + kc('others'), 'missing or "Others"'], ['Possible duplicates', kc('dup'), ''], ['Date problems', kc('dates'), '']];
+      const orgs = [...by.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+      const k2 = (l, ks) => l.filter((r) => r.issues.some((x) => ks.includes(x.k))).length;
+      blocks.push({ h: 'By organisation', table: { head: ['Organisation', 'Type missing / Others', 'Possible duplicates', 'Date problems', 'Total'], rows: orgs.map(([c, l]) => [c, k2(l, ['notype', 'others']), k2(l, ['dup']), k2(l, ['dates', 'title']), l.length]), num: [1, 2, 3, 4], bold: [4], club: 0 }, note: ql.length ? 'An event run jointly appears under each organisation named on it.' : 'Every event entry looks complete.' });
+      if (orgs.length) blocks.push({ pb: true });
+      orgs.forEach(([c, l]) => blocks.push({ h: `${c} · ${l.length} entr${l.length === 1 ? 'y' : 'ies'}`, table: { head: ['Date', 'Event', 'Event type', 'What to check'], rows: l.map((r) => [fmtDate(r.e.date), r.e.title || '(no title)', r.e.type || '–', r.issues.map((x) => x.text).join('\n')]), w: { 0: 22, 2: 30, 3: 62 }, small: true } }));
     } else if (kind === 'list') {
       const months = d3.groups(evs, (e) => e.date.slice(0, 7));
       kpis = [['Events', fmtN(evs.length), 'held in the period'], ['Organisations', new Set(evs.flatMap((e) => e.clubs)).size, 'held at least one event'], ['Months', months.length, 'with events'], ['Busiest month', months.length ? d3.utcFormat('%B %Y')(new Date(d3.greatest(months, (m) => m[1].length)[0] + '-01T00:00:00Z')) : '–', months.length ? d3.greatest(months, (m) => m[1].length)[1].length + ' events' : '']];
@@ -2019,9 +2129,15 @@ ${sp.blocks.map(block).join('\n')}
     const fcat = $('f-cat');
     fcat.replaceChildren(new Option(`All organisations (${ALL_CLUBS.length})`, ''), ...cats.map((c) => new Option(`${c} (${ALL_CLUBS.filter((x) => (CATS[x] || 'Other') === c).length})`, c)));
     fcat.addEventListener('change', () => setCat(fcat.value));
-    const et = d3.rollups(ALL_EVENTS.filter((e) => e.date <= TODAY), (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
     const fet = $('f-etype');
-    fet.replaceChildren(new Option('All event types', ''), ...et.map(([t]) => new Option(t, t)));
+    const seen = new Set(ALL_EVENTS.filter((e) => e.date <= TODAY).map(typeName));
+    const groups = RSETClubPdf.TYPE_GROUPS.map(([g, ts]) => [g, ts.filter((t) => seen.has(t))]);
+    const extra = [...seen].filter((t) => !RSETClubPdf.TYPE_GROUPS.some(([, ts]) => ts.includes(t))).sort();
+    if (extra.length) groups.find(([g]) => g === 'Other')[1].push(...extra);
+    fet.replaceChildren(new Option('All event types', ''), ...groups.filter(([, ts]) => ts.length).map(([g, ts]) => {
+      const og = document.createElement('optgroup'); og.label = g;
+      og.append(new Option('All ' + g, 'g:' + g), ...ts.map((t) => new Option(t, t))); return og;
+    }));
     fet.addEventListener('change', () => setEtype(fet.value));
     $('f-cmp').addEventListener('change', (e) => { S.cmp = e.target.checked; render(); });
     segPlacers.push(seg('f-sem', 'sem'), seg('c-sort', 'sort'), seg('c-view', 'view'));
@@ -2033,6 +2149,7 @@ ${sp.blocks.map(block).join('\n')}
     $('e-club').addEventListener('change', (e) => { S.eclub = e.target.value; drawLog(); });
     let tq; $('e-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { S.eq = e.target.value.trim().toLowerCase(); drawLog(); }, 150); });
     $('csv').addEventListener('click', csv);
+    document.querySelectorAll('#kind-mode button').forEach((b) => b.addEventListener('click', () => { S.kind = b.dataset.m; render(); }));
     document.querySelectorAll('#board-mode button').forEach((b) => b.addEventListener('click', () => { S.board = b.dataset.m; render(); }));
     $('cal-prev').addEventListener('click', () => { CAL.m -= 1; if (CAL.m < 0) { CAL.m = 11; CAL.y -= 1; } drawCalendar(); });
     $('cal-next').addEventListener('click', () => { CAL.m += 1; if (CAL.m > 11) { CAL.m = 0; CAL.y += 1; } drawCalendar(); });
