@@ -451,5 +451,56 @@
     return doc;
   }
 
-  root.RSETClubPdf = { LEVEL_POINTS, impactOf, clubData, build, allData, buildAll, semProgress, targetStatus, isWeekend, semRange, DEFAULT_TARGETS, STATUS_TEXT, STATUS_COLOR, ayOf, ayLabel, fmtDate };
+  /** Generic report from a spec (event types, Fridays, weekends, high-level events, organisation types, event list).
+      o: { jsPDF, fonts, D: { title, subtitle, meta, kpis: [[label, value, sub]], blocks, today, period }, logos, logoMap, rset, darkLogos }
+      blocks: { pb } | { h, text?, bars?: [{label, n, sub, hi}], table?: { head, rows, num: [idx] | 'rest', bold: [idx], club: idx, w: {idx: mm}, small }, note? } */
+  function buildSpec(o) {
+    const D = o.D;
+    const K = kit(o, D.today), { doc, M, CW, C, font, drawLogo, P, space, section, kpis, tableBase } = K;
+    K.header(D.meta);
+    font('b', 19); doc.text(D.title, M, P.y + 2); font('n', 9, C.mut); doc.text(D.subtitle, M, P.y + 8); P.y += 16;
+    for (let i = 0; i < D.kpis.length; i += 5) kpis(D.kpis.slice(i, i + 5), 23);
+    P.y += 2;
+    const note = (t) => { if (!t) return; font('n', 6.8, C.mut); const l = doc.splitTextToSize(t, CW); space(l.length * 3.4 + 2); doc.text(l, M, P.y); P.y += l.length * 3.4 + 4; };
+    function bars(rows) {
+      const labelW = 58, rowH = 5.4, x0 = M + labelW, w = CW - labelW - 26, max = Math.max(1, ...rows.map((r) => r.n));
+      rows.forEach((r) => {
+        if (P.y + rowH > K.BOTTOM) { doc.addPage(); P.y = 20; }
+        const yy = P.y;
+        font('n', 7.4, C.ink); doc.text(doc.splitTextToSize(r.label, labelW - 3)[0], x0 - 2.5, yy + rowH / 2 + 1, { align: 'right' });
+        const bw = r.n / max * w; if (bw > 0) { doc.setFillColor(r.hi ? C.maroon : '#6366f1'); doc.rect(x0, yy + 0.9, bw, rowH - 1.8, 'F'); }
+        font('b', 7.2, C.ink); doc.text(String(r.n), x0 + bw + 1.8, yy + rowH / 2 + 1);
+        if (r.sub) { const tw = doc.getTextWidth(String(r.n)); font('n', 6.8, C.mut); doc.text(r.sub, x0 + bw + 3.2 + tw, yy + rowH / 2 + 1); }
+        P.y = yy + rowH;
+      });
+      P.y += 3;
+    }
+    D.blocks.forEach((b) => {
+      if (b.pb) { if (P.y > 40) { doc.addPage(); P.y = 20; } return; }
+      const t = b.table;
+      const need = b.bars ? Math.min(b.bars.length, 30) * 5.4 + 6 : t ? 22 : 12;
+      section(b.h, need);
+      if (b.text) { font('n', 8.5, C.mut); doc.text(b.text, M, P.y); P.y += 8; }
+      if (b.bars) bars(b.bars);
+      if (t) {
+        const cs = {}; t.head.forEach((h2, i) => { const num = t.num === 'rest' ? i > 0 : (t.num || []).includes(i); const c = {}; if (num) c.halign = 'right'; if ((t.bold || []).includes(i)) { c.font = 'Inter'; c.fontStyle = 'bold'; } if (t.w && t.w[i]) c.cellWidth = t.w[i]; if (i === 0 && !t.club && !(t.w && t.w[0])) c.font = c.font || 'InterSB'; cs[i] = c; });
+        const body = t.rows.length ? t.rows.map((r) => r.map((v) => String(v))) : [[{ content: 'None in this period.', colSpan: t.head.length, styles: { textColor: C.mut } }]];
+        doc.autoTable(tableBase({ startY: P.y, head: [t.head], body, columnStyles: cs, styles: Object.assign({}, tableBase().styles, t.small ? { fontSize: 7.2 } : {}),
+          didParseCell: (h) => { if (t.club != null && h.section === 'body' && h.column.index === t.club && t.rows.length) h.cell.styles.cellPadding = { top: 1.7, bottom: 1.7, left: 8.5, right: 2 }; },
+          didDrawCell: (h) => {
+            if (h.section !== 'body') return;
+            doc.setDrawColor(C.line); doc.setLineWidth(0.15); doc.line(h.cell.x, h.cell.y + h.cell.height, h.cell.x + h.cell.width, h.cell.y + h.cell.height);
+            if (t.club != null && h.column.index === t.club && t.rows.length) h.row.raw && h.row.raw[t.club] && drawLogo(String(h.row.raw[t.club]), h.cell.x + 2, h.cell.y + (h.cell.height - 5) / 2, 5);
+          } }));
+        P.y = doc.lastAutoTable.finalY + 4;
+      }
+      note(b.note);
+      P.y += 3;
+    });
+    K.footer();
+    doc.setProperties({ title: 'RSET ' + D.title + ' – ' + D.period, subject: D.title + ' – ' + D.period, creator: 'RSET Event Analytics' });
+    return doc;
+  }
+
+  root.RSETClubPdf = { buildSpec, LEVEL_POINTS, impactOf, clubData, build, allData, buildAll, semProgress, targetStatus, isWeekend, semRange, DEFAULT_TARGETS, STATUS_TEXT, STATUS_COLOR, ayOf, ayLabel, fmtDate };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

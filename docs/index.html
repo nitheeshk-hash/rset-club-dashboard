@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612041200">
+<meta name="build" content="202612062030">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -132,6 +132,15 @@ button, input, select { font: inherit; color: inherit; }
 .rep-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 10px; border: 0; cursor: pointer; font: 600 13px/1 var(--body); color: #fff; background: linear-gradient(135deg, #4f46e5, #06b6d4); box-shadow: 0 6px 18px rgba(79,70,229,.35); transition: transform .15s, box-shadow .15s; white-space: nowrap; }
 .rep-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79,70,229,.45); }
 .rail.stuck .range b { color: var(--ink); }
+.rep-wrap { position: relative; }
+.rep-btn .caret { margin-left: 2px; transition: transform .2s; } .rep-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.rep-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 340px; max-width: calc(100vw - 24px); padding: 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(11,22,48,.28); display: grid; gap: 2px; }
+.rep-menu[hidden] { display: none; }
+.rep-menu button { display: grid; gap: 2px; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: var(--ink); font: inherit; }
+.rep-menu button:hover, .rep-menu button:focus-visible { background: var(--a1-soft); outline: none; }
+.rep-menu b { font-size: 13.5px; font-weight: 600; } .rep-menu span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.rep-menu .hint { margin: 4px 12px 6px; font-size: 11.5px; color: var(--faint); border-top: 1px solid var(--line-2); padding-top: 8px; }
+@media (max-width: 700px) { .rep-menu { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; } }
 
 /* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 16px; position: relative; z-index: 2; }
@@ -395,6 +404,12 @@ table.heat { border-collapse: separate; border-spacing: 4px; width: 100%; min-wi
 .att-sum div { border-radius: 14px; padding: 16px 18px; display: grid; gap: 4px; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
 .att-sum b { font-family: var(--display); font-size: 30px; font-variant-numeric: tabular-nums; }
 .att-sum span { font-size: 12px; color: var(--muted); }
+.att-sum b.txt { font-size: 19px; line-height: 1.25; min-height: 1.6em; display: flex; align-items: center; overflow-wrap: anywhere; }
+.t tr.sel td { background: var(--a1-soft); } .t tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--a1); }
+.sbar { display: inline-flex; align-items: center; gap: 8px; min-width: 130px; } .sbar .tr { flex: 1; height: 8px; background: var(--line-2); border-radius: 99px; overflow: hidden; }
+.sbar .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #a78bfa, var(--a1)); transition: width .9s cubic-bezier(.2,.8,.2,1); } .sbar em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 3.2em; text-align: right; }
+.ty-top { font-size: 12px; color: var(--muted); max-width: 300px; }
+.ty-filter { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 4px 6px 4px 12px; border-radius: 99px; background: var(--a1-soft); color: var(--a1); font-weight: 600; } .ty-filter button { border: 0; background: var(--a1); color: #fff; border-radius: 99px; font: 600 11.5px var(--body); padding: 4px 10px; cursor: pointer; }
 .att-sum .bad b { color: var(--bad); } .att-sum .warn b { color: var(--warn); } .att-sum .q b { color: var(--a1); } .att-sum .ok b { color: var(--good); }
 .slider { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .slider input { accent-color: var(--a1); width: 160px; }
@@ -506,7 +521,17 @@ footer a { color: var(--a1); }
       <div class="ctl"><label for="f-etype">Event</label><select class="sel" id="f-etype"></select></div>
       <label class="switch"><input type="checkbox" id="f-cmp" checked><i></i>Compare with last year</label>
       <span class="range" id="range">—</span>
-      <button type="button" class="rep-btn" id="report" title="Consolidated report for the selected period and filters – save as PDF or download for Excel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download report</button>
+      <div class="rep-wrap"><button type="button" class="rep-btn" id="report" aria-haspopup="menu" aria-expanded="false" aria-controls="rep-menu" title="Choose a report for the selected period and filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download report<svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="rep-menu" id="rep-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-r="all"><b>Consolidated report</b><span>Charts, targets and every organisation</span></button>
+          <button type="button" role="menuitem" data-r="types"><b>Event types report</b><span>Each event type: number, share, change, organisations</span></button>
+          <button type="button" role="menuitem" data-r="friday"><b>Friday events report</b><span>Events held on Fridays, by organisation and date</span></button>
+          <button type="button" role="menuitem" data-r="weekend"><b>Weekend events report</b><span>Saturday and Sunday events, by organisation and date</span></button>
+          <button type="button" role="menuitem" data-r="level"><b>State, National &amp; International events</b><span>Events above college level</span></button>
+          <button type="button" role="menuitem" data-r="cats"><b>Organisation type summary</b><span>Clubs &amp; Cells, Professional Bodies and others, side by side</span></button>
+          <button type="button" role="menuitem" data-r="list"><b>Full event list</b><span>Every event, month by month</span></button>
+          <p class="hint">Each report uses the year, semester and filters selected above, and counts events held up to today.</p>
+        </div></div>
     </div>
   </div>
 </div>
@@ -529,6 +554,7 @@ footer a { color: var(--a1); }
     <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
     <button type="button" role="tab" data-tab="calendar" aria-selected="false">Calendar <span class="badge" id="b-cal">—</span></button>
     <button type="button" role="tab" data-tab="clubs" aria-selected="false">Clubs <span class="badge" id="b-clubs">—</span></button>
+    <button type="button" role="tab" data-tab="types" aria-selected="false">Event types <span class="badge" id="b-types">—</span></button>
     <button type="button" role="tab" data-tab="attention" aria-selected="false">Needs attention <span class="badge" id="b-att">—</span></button>
     <button type="button" role="tab" data-tab="events" aria-selected="false">Event log <span class="badge" id="b-ev">—</span></button>
     <span class="ink" id="tab-ink"></span>
@@ -597,6 +623,18 @@ footer a { color: var(--a1); }
       <div class="ph"><div><h2>Every club, every year</h2><p id="matrix-sub">—</p></div></div>
       <div class="heatwrap"><table class="heat" id="matrix"></table></div>
     </div>
+  </section>
+
+  <section class="pane" id="p-types" role="tabpanel" hidden>
+    <div class="att-sum" id="ty-sum"></div>
+    <div class="panel">
+      <div class="ph"><div><h2>Event type statistics</h2><p id="ty-sub">—</p></div><div id="ty-flt"></div></div>
+      <div class="tw"><table class="t">
+        <thead><tr><th>Event type</th><th style="text-align:right">Events</th><th>Share</th><th style="text-align:right" id="ty-chg-h">vs last year</th><th style="text-align:right">Organisations</th><th style="text-align:right">Fridays</th><th style="text-align:right">Weekends</th><th style="text-align:right" title="State, National or International level">State +</th><th>Most active</th></tr></thead>
+        <tbody id="ty-rows"></tbody></table></div>
+    </div>
+    <div class="panel"><div class="ph"><div><h2>Event types by organisation type</h2><p id="ty-cat-sub">—</p></div></div><div class="heatwrap"><table class="heat" id="ty-cat"></table></div></div>
+    <div class="panel"><div class="ph"><div><h2>Event types year by year</h2><p id="ty-yr-sub">—</p></div></div><div class="heatwrap"><table class="heat" id="ty-yr"></table></div></div>
   </section>
 
   <section class="pane" id="p-attention" role="tabpanel" hidden>
@@ -778,6 +816,7 @@ footer a { color: var(--a1); }
 
     $('b-clubs').textContent = CLUBS.length;
     $('b-att').textContent = low;
+    $('b-types').textContent = new Set(catHeld().filter((e) => inP(e, S.ay, S.sem)).map(typeName)).size;
     $('b-ev').textContent = fmtN(X.cur.events);
 
     if (S.tab === 'overview') { drawTrend(X); drawDonut(); drawBoard(X); drawYears(); drawTypes(X); }
@@ -785,6 +824,7 @@ footer a { color: var(--a1); }
     if (S.tab === 'calendar') drawCalendar();
     if (S.tab === 'clubs') drawClubs(X);
     if (S.tab === 'attention') drawAttention(X);
+    if (S.tab === 'types') drawTypeStats(X);
     if (S.tab === 'events') drawLog();
     if (S.club) drawDrawer();
   }
@@ -1053,6 +1093,89 @@ footer a { color: var(--a1); }
     tbl.append(th, tb);
   }
 
+  // ---------- Event types ----------
+  const typeName = (e) => e.type || 'Not stated';
+  const isFri = (e) => new Date(e.date + 'T00:00:00Z').getUTCDay() === 5;
+  const isWknd = (e) => { const d = spanDays(e); return d.includes(6) || d.includes(0); };
+  const HIGH_LEVELS = new Set(['State', 'National', 'International', 'Inter-National']);
+  const isHigh = (e) => HIGH_LEVELS.has((e.level || '').trim());
+  /** Events held up to today, with the organisation-type filter but NOT the event-type filter. */
+  function catHeld() {
+    const set = new Set(CLUBS);
+    return ALL_EVENTS.filter((e) => e.date <= TODAY && e.clubs.some((c) => set.has(c))).map((e) => (S.cat ? { ...e, clubs: e.clubs.filter((c) => set.has(c)) } : e));
+  }
+  /** One row per event type for a list of events (prev = same list for last year, or null). */
+  function typeRows(evs, prev) {
+    const pm = prev ? d3.rollup(prev, (v) => v.length, typeName) : null;
+    return d3.groups(evs, typeName).map(([t, v]) => {
+      const per = new Map(); v.forEach((e) => e.clubs.forEach((c) => per.set(c, (per.get(c) || 0) + 1)));
+      const top = [...per.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      return { t, n: v.length, share: evs.length ? v.length / evs.length * 100 : 0, prev: pm ? pm.get(t) || 0 : null, orgs: per.size, fri: v.filter(isFri).length, wk: v.filter(isWknd).length, high: v.filter(isHigh).length, top };
+    }).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t));
+  }
+  function drawTypeStats(X) {
+    const base = catHeld(), evs = base.filter((e) => inP(e, S.ay, S.sem));
+    const prev = X.can ? base.filter((e) => inP(e, S.ay - 1, S.sem) && (!X.cut || e.date <= X.cut)) : null;
+    const rows = typeRows(evs, prev);
+    $('ty-sub').textContent = `${pname(S.ay, S.sem)}${S.cat ? ' · ' + S.cat : ''} · ${fmtN(evs.length)} events held so far. Click a type to filter the whole dashboard by it.`;
+    $('ty-chg-h').textContent = prev ? `vs ${ayLabel(S.ay - 1)}${X.cut ? ' (same date)' : ''}` : 'vs last year';
+    const flt = $('ty-flt'); flt.replaceChildren();
+    if (S.etype) { const f = el('span', 'ty-filter', 'Filter: ' + S.etype); const b = el('button', null, 'Clear'); b.type = 'button'; b.addEventListener('click', () => setEtype('')); f.append(b); flt.append(f); }
+    // summary tiles
+    const rise = prev ? rows.map((r) => ({ ...r, d: r.n - r.prev })).filter((r) => r.d > 0).sort((a, b) => b.d - a.d)[0] : null;
+    const top3 = rows.slice(0, 3).reduce((t, r) => t + r.n, 0);
+    const tile = (cls, val, txt, isTxt) => { const d = el('div', cls); const b = el('b', isTxt ? 'txt' : null, String(val)); d.append(b, el('span', null, txt)); return d; };
+    $('ty-sum').replaceChildren(
+      tile('q', rows.length, 'event types used in this period'),
+      tile('ok', rows[0] ? rows[0].t : '—', rows[0] ? `most common · ${rows[0].n} events (${rows[0].share.toFixed(0)}%)` : 'no events', true),
+      tile('q', evs.length ? Math.round(top3 / evs.length * 100) + '%' : '—', 'of events are in the top 3 types'),
+      tile('ok', rise ? rise.t : '—', rise ? `biggest rise · +${rise.d} vs ${ayLabel(S.ay - 1)}` : prev ? 'no type grew vs last year' : 'turn on "Compare with last year"', true));
+    const tb = $('ty-rows');
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events in this period.'); td.colSpan = 9; tr.append(td); tb.replaceChildren(tr); }
+    else {
+      const mx = rows[0].n;
+      tb.replaceChildren(...rows.map((r) => {
+        const tr = el('tr', 'click' + (S.etype === r.t ? ' sel' : '')); tr.tabIndex = 0;
+        const go = () => setEtype(S.etype === r.t ? '' : r.t);
+        tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+        tr.title = S.etype === r.t ? 'Click to clear the filter' : `Click to show only "${r.t}" events across the dashboard`;
+        const nm = el('td'); nm.append(el('div', null, r.t)); nm.firstChild.style.fontWeight = 600;
+        const sb = el('td'); const w = el('span', 'sbar'); const trk = el('span', 'tr'); const i = el('i'); i.dataset.w = (r.n / mx * 100) + '%'; trk.append(i); w.append(trk, el('em', null, r.share.toFixed(1) + '%')); sb.append(w);
+        const ch = el('td', 'n'); if (r.prev == null) ch.textContent = '—'; else { const dd = delta(r.n, r.prev); ch.append(dd); ch.title = `${r.prev} in ${ayLabel(S.ay - 1)}${X.cut ? ' up to the same date' : ''}`; }
+        const tp = el('td', 'ty-top', r.top.slice(0, 3).map(([c, n]) => `${c} (${n})`).join(', '));
+        tr.append(nm, el('td', 'n', String(r.n)), sb, ch, el('td', 'n', String(r.orgs)), el('td', 'n', String(r.fri)), el('td', 'n', String(r.wk)), el('td', 'n', String(r.high)), tp);
+        return tr;
+      }));
+      growWidths(tb);
+    }
+    // heat tables
+    const lo = css('--a1-soft'), hiC = css('--a1');
+    function heat(tblId, cols, colLabel, count, onCell, sel) {
+      const tbl = $(tblId); tbl.replaceChildren();
+      const types = rows.length ? rows.map((r) => r.t) : [];
+      const vals = []; types.forEach((t) => cols.forEach((c) => vals.push(count(t, c))));
+      const max = d3.max(vals) || 1;
+      const col = (n) => (n ? d3.interpolateRgb(lo, hiC)(0.15 + 0.85 * Math.pow(n / max, 0.6)) : css('--panel-2'));
+      const th = el('thead'), hr = el('tr'); hr.append(el('th', 'l', 'Event type'), ...cols.map((c) => el('th', null, colLabel(c))), el('th', null, 'Total')); th.append(hr);
+      const tbody = el('tbody');
+      if (!types.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events in this period.'); td.colSpan = cols.length + 2; tr.append(td); tbody.append(tr); }
+      types.forEach((t) => {
+        const tr = el('tr'); const nm = el('td', 'l', t); nm.title = t; nm.addEventListener('click', () => setEtype(S.etype === t ? '' : t)); tr.append(nm);
+        let tot = 0;
+        cols.forEach((c) => { const n = count(t, c); tot += n; const td = el('td', 'cell' + (sel(c) ? ' sel' : ''), String(n)); td.style.background = col(n); td.style.color = n / max > 0.35 ? '#fff' : n ? css('--ink') : css('--faint'); td.title = `${t} · ${colLabel(c)}: ${n} events`; td.addEventListener('click', () => onCell(t, c)); tr.append(td); });
+        tr.append(el('td', 't', String(tot))); tbody.append(tr);
+      });
+      tbl.append(th, tbody);
+    }
+    const cats = CAT_ORDER.filter((c) => CLUBS.some((x) => (CATS[x] || 'Other') === c));
+    const byCat = new Map(); evs.forEach((e) => { const t = typeName(e); new Set(e.clubs.map((c) => CATS[c] || 'Other')).forEach((k) => byCat.set(t + '|' + k, (byCat.get(t + '|' + k) || 0) + 1)); });
+    $('ty-cat-sub').textContent = `${pname(S.ay, S.sem)} · a joint event counts once under each organisation type, so a row can add up to more than its events. Click a cell to filter by both.`;
+    heat('ty-cat', cats, (c) => c, (t, c) => byCat.get(t + '|' + c) || 0, (t, c) => { setCat(c); setEtype(t); }, (c) => c === S.cat);
+    const byYr = new Map(); base.filter((e) => S.sem === 'all' || e.sem === S.sem).forEach((e) => { const k = typeName(e) + '|' + e.ay; byYr.set(k, (byYr.get(k) || 0) + 1); });
+    $('ty-yr-sub').textContent = `Events per academic year${S.sem !== 'all' ? ' (' + S.sem + ' semester only)' : ''}${S.cat ? ' · ' + S.cat : ''}. * = current year, so far. Types listed are those used in the selected period. Click a cell to select that year.`;
+    heat('ty-yr', AYS, (y) => ayLabel(y) + (y === CUR_AY ? '*' : ''), (t, y) => byYr.get(t + '|' + y) || 0, (t, y) => { setAy(y); }, (y) => y === S.ay);
+  }
+
   // ---------- Attention ----------
   function drawAttention(X) {
     $('thr-v').textContent = S.thr;
@@ -1267,6 +1390,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
     const files = [...new Set(clubs.flatMap((c) => [].concat(LOGOS[c] || [])))];
     const L = {}; await Promise.all(files.map(async (f) => { L[f] = await loadImg('logos/' + f + '.png'); }));
     const rsetLogo = await loadImg('rset-logo.png');
+    if (D.kind === 'spec') return RSETClubPdf.buildSpec({ jsPDF: K.jsPDF, fonts: K.fonts, D, logos: L, logoMap: LOGOS, rset: rsetLogo, darkLogos: [...DARK_LOGOS] }).output('blob');
     if (D.kind === 'club') {
       const D2 = RSETClubPdf.clubData({ events: ALL_EVENTS, club: D.club, ay: D.ay, today: TODAY, dataStart: DATA_START, nClubs: ALL_CLUBS.length, category: CATS[D.club] || 'Other', coord: COORD[D.club] || null, targets: TARGETS });
       return RSETClubPdf.build({ jsPDF: K.jsPDF, fonts: K.fonts, D: D2, logos: L, rset: rsetLogo, clubLogos: [].concat(LOGOS[D.club] || []), darkLogos: [...DARK_LOGOS] }).output('blob');
@@ -1305,7 +1429,7 @@ ${evs.length ? `<table><thead><tr><th>Date</th><th>Event</th><th>Type</th><th>Le
       const ay = q.get('ay'); S.ay = ay === 'all' ? 'all' : (+ay || CUR_AY);
       S.sem = ['odd', 'even'].includes(q.get('sem')) ? q.get('sem') : 'all';
       S.cat = q.get('cat') || ''; S.etype = q.get('etype') || ''; S.cmp = q.get('cmp') !== '0'; S.thr = +q.get('thr') || 2;
-      r = report();
+      r = kind === 'all' ? report() : specReport(kind);
     }
     if (!r) return false;
     showReportHere(r);
@@ -1424,6 +1548,176 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     return { html, title: fname, csv: csvLines, csvName: fname, data: { kind: 'all', X, cur, prev, rows, low, catRows, odd, even, evs, ledeText, cmpNote: cmpNote.replace(/&amp;/g, '&'), period, filters, pv, thr: S.thr, nClubs: CLUBS.length } };
   }
 
+
+  // ---------- Other reports (event types, Fridays, weekends, high-level, organisation types, full list) ----------
+  // Each builds one "spec" that becomes the on-screen page, the PDF (RSETClubPdf.buildSpec) and the Excel file.
+  const REPORTS = {
+    types: { title: 'Event Types Report', file: 'event-types' },
+    friday: { title: 'Friday Events Report', file: 'friday-events' },
+    weekend: { title: 'Weekend Events Report', file: 'weekend-events' },
+    level: { title: 'State, National & International Events', file: 'state-national-international-events' },
+    cats: { title: 'Organisation Type Summary', file: 'organisation-types' },
+    list: { title: 'Full Event List', file: 'event-list' },
+  };
+  function specReport(kind) {
+    const R = REPORTS[kind]; if (!R) return null;
+    applyFilters();
+    const X = context();
+    const period = pname(S.ay, S.sem);
+    const inPer = (e) => inP(e, S.ay, S.sem);
+    const byDate = (a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title);
+    const all = (kind === 'types' ? catHeld() : EVENTS.filter((e) => e.date <= TODAY));
+    const evs = all.filter(inPer).sort(byDate);
+    const prevEvs = X.can ? all.filter((e) => inP(e, S.ay - 1, S.sem) && (!X.cut || e.date <= X.cut)) : null;
+    const filters = [S.cat ? 'Organisation type: ' + S.cat : 'All organisation types', kind === 'types' ? 'All event types' : S.etype ? 'Event type: ' + S.etype : 'All event types'].join(' · ');
+    const pct = (a, b) => (b ? (a / b * 100).toFixed(1) + '%' : '–');
+    const chg = (a, b) => (b == null ? '–' : a - b === 0 ? '±0' : (a > b ? '+' : '') + (a - b));
+    const dateTxt = (e) => fmtDate(e.date) + (e.end && e.end > e.date ? ' – ' + fmtDate(e.end) : '');
+    const evHead = ['Date', 'Event', 'Organised by', 'Event type', 'Level'];
+    const evRow = (e) => [dateTxt(e), e.title + (e.venue ? '\n' + e.venue : ''), e.clubs.join(', '), typeName(e), e.level || '–'];
+    const evTable = (list, h, note) => ({ h, table: { head: evHead, rows: list.map(evRow), w: { 0: 25, 2: 40, 3: 28, 4: 20 }, small: true }, note });
+    const perOrg = (list) => { const m = new Map(); list.forEach((e) => e.clubs.forEach((c) => m.set(c, (m.get(c) || 0) + 1))); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+    const totalOf = (c) => evs.filter((e) => e.clubs.includes(c)).length;
+    const cmpNote = X.can ? (X.cut ? `Compared with ${ayLabel(S.ay - 1)} up to the same date (${fmtDate(X.cut)}).` : `Compared with ${ayLabel(S.ay - 1)}.`) : '';
+    let kpis = [], blocks = [], subtitle = 'Clubs, Associations & Professional Bodies · ' + period;
+    if (kind === 'types') {
+      const rows = typeRows(evs, prevEvs);
+      const top3 = rows.slice(0, 3).reduce((t, r) => t + r.n, 0);
+      kpis = [['Events', fmtN(evs.length), 'held in the period'], ['Event types used', rows.length, 'different types'], ['Most common', rows[0] ? rows[0].t : '–', rows[0] ? `${rows[0].n} events (${pct(rows[0].n, evs.length)})` : ''], ['Top 3 types', pct(top3, evs.length), 'of all events']];
+      blocks.push({ h: 'Events by event type', bars: rows.map((r) => ({ label: r.t, n: r.n, sub: pct(r.n, evs.length) })) });
+      blocks.push({ h: 'Event type statistics', table: { head: ['Event type', 'Events', 'Share'].concat(prevEvs ? ['Last year', 'Change'] : []).concat(['Organisations', 'Fridays', 'Weekends', 'State +']),
+        rows: rows.map((r) => [r.t, r.n, pct(r.n, evs.length)].concat(prevEvs ? [r.prev, chg(r.n, r.prev)] : []).concat([r.orgs, r.fri, r.wk, r.high])), num: 'rest', bold: [1] },
+        note: (cmpNote ? cmpNote + ' ' : '') + 'Weekends = held on a Saturday or Sunday. State + = State, National or International level. Fridays are counted by the day an event starts.' });
+      const cats = CAT_ORDER.filter((c) => CLUBS.some((x) => (CATS[x] || 'Other') === c));
+      blocks.push({ h: 'Event types by organisation type', table: { head: ['Event type'].concat(cats), rows: rows.map((r) => [r.t].concat(cats.map((k) => evs.filter((e) => typeName(e) === r.t && e.clubs.some((c) => (CATS[c] || 'Other') === k)).length))), num: 'rest' }, note: 'A joint event counts once under each organisation type.' });
+      const yrs = AYS.filter((y) => y <= CUR_AY), allT = catHeld().filter((e) => S.sem === 'all' || e.sem === S.sem);
+      blocks.push({ h: 'Event types year by year' + (S.sem !== 'all' ? ` (${S.sem} semester)` : ''), table: { head: ['Event type'].concat(yrs.map((y) => ayLabel(y) + (y === CUR_AY ? '*' : ''))), rows: rows.map((r) => [r.t].concat(yrs.map((y) => allT.filter((e) => e.ay === y && typeName(e) === r.t).length))), num: 'rest' }, note: '* Current academic year, events held so far.' });
+      blocks.push({ h: 'Organisations by event type', table: { head: ['Event type', 'Organisations (number of events)'], rows: rows.map((r) => [r.t, r.top.map(([c, n]) => `${c} (${n})`).join(', ')]), w: { 0: 42 }, small: true } });
+    } else if (kind === 'friday' || kind === 'weekend') {
+      const fri = kind === 'friday';
+      const list = evs.filter(fri ? isFri : isWknd), po = perOrg(list), pl = prevEvs ? prevEvs.filter(fri ? isFri : isWknd) : null;
+      const days = new Set(list.map((e) => e.date));
+      if (fri) {
+        const busiest = d3.greatest(d3.rollups(list, (v) => v.length, (e) => e.date), (d) => d[1]);
+        kpis = [['Friday events', list.length, pl ? `${chg(list.length, pl.length)} vs ${pl.length} last year` : 'held on a Friday'], ['Share of all events', pct(list.length, evs.length), `of ${fmtN(evs.length)} events`], ['Organisations', po.length, 'held a Friday event'], ['Fridays used', days.size, 'Fridays with an event'], ['Busiest Friday', busiest ? fmtDate(busiest[0]) : '–', busiest ? busiest[1] + ' events' : '']];
+      } else {
+        const sat = list.filter((e) => spanDays(e).includes(6)).length, sun = list.filter((e) => spanDays(e).includes(0)).length;
+        kpis = [['Weekend events', list.length, pl ? `${chg(list.length, pl.length)} vs ${pl.length} last year` : 'held on a Saturday or Sunday'], ['Share of all events', pct(list.length, evs.length), `of ${fmtN(evs.length)} events`], ['On Saturdays', sat, ''], ['On Sundays', sun, ''], ['Organisations', po.length, 'held a weekend event']];
+      }
+      if (po.length) blocks.push({ h: 'Organisations with the most ' + (fri ? 'Friday' : 'weekend') + ' events', bars: po.slice(0, 15).map(([c, n]) => ({ label: c, n })) });
+      const tg = S.ay !== 'all' && !fri ? TARGETS.weekend * (S.sem === 'all' ? 2 : 1) : null;
+      const orgRows = CLUBS.map((c) => { const n = (po.find((x) => x[0] === c) || [c, 0])[1], t = totalOf(c); return [c, CATS[c] || 'Other', n, t, pct(n, t)].concat(tg ? [n >= tg ? 'Met' : X.b < TODAY ? 'Not met' : `${tg - n} more needed`] : []); }).sort((a, b) => b[2] - a[2] || a[0].localeCompare(b[0]));
+      blocks.push({ h: 'Every organisation', table: { head: ['Organisation', 'Type', fri ? 'Friday events' : 'Weekend events', 'All events', 'Share'].concat(tg ? [`Target (${tg})`] : []), rows: orgRows, num: [2, 3, 4], bold: [2], club: 0, w: { 1: 36, 2: 20, 3: 18, 4: 16 } } });
+      blocks.push({ pb: true });
+      if (fri) {
+        const dow = [0, 0, 0, 0, 0, 0, 0]; evs.forEach((e) => { dow[new Date(e.date + 'T00:00:00Z').getUTCDay()]++; });
+        blocks.splice(1, 0, { h: 'Events by day of the week', bars: [1, 2, 3, 4, 5, 6, 0].map((i) => ({ label: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i], n: dow[i], sub: pct(dow[i], evs.length), hi: i === 5 })), note: 'Counted by the day an event starts.' });
+      }
+      blocks.push(evTable(list, (fri ? 'Friday' : 'Weekend') + ` events (${list.length})`, fri ? '' : 'An event that runs over a weekend counts once.'));
+    } else if (kind === 'level') {
+      const list = evs.filter(isHigh), lv = (e) => { const l = (e.level || '').trim(); return l === 'Inter-National' ? 'International' : l; };
+      const LV = ['International', 'National', 'State'], cnt = (k) => list.filter((e) => lv(e) === k).length;
+      const pl = prevEvs ? prevEvs.filter(isHigh) : null;
+      kpis = [['Events above college level', list.length, pl ? `${chg(list.length, pl.length)} vs ${pl.length} last year` : 'State, National or International'], ['International', cnt('International'), ''], ['National', cnt('National'), ''], ['State', cnt('State'), ''], ['Share of all events', pct(list.length, evs.length), `of ${fmtN(evs.length)} events`]];
+      const allLv = d3.rollups(evs, (v) => v.length, (e) => (e.level || 'Not stated').trim()).sort((a, b) => b[1] - a[1]);
+      blocks.push({ h: 'All events by level', bars: allLv.map(([k, n]) => ({ label: k, n, sub: pct(n, evs.length), hi: HIGH_LEVELS.has(k) })) });
+      const po = perOrg(list);
+      blocks.push({ h: 'Organisations with State, National or International events', table: { head: ['Organisation', 'Type', 'International', 'National', 'State', 'Total'], rows: po.map(([c, n]) => [c, CATS[c] || 'Other'].concat(LV.map((k) => list.filter((e) => lv(e) === k && e.clubs.includes(c)).length)).concat([n])), num: [2, 3, 4, 5], bold: [5], club: 0, w: { 1: 36 } }, note: po.length ? '' : 'No events above college level in this period.' });
+      blocks.push({ pb: true });
+      LV.forEach((k) => { const l = list.filter((e) => lv(e) === k); if (l.length) blocks.push(evTable(l, `${k} level events (${l.length})`)); });
+    } else if (kind === 'cats') {
+      const cats = CAT_ORDER.filter((c) => CLUBS.some((x) => (CATS[x] || 'Other') === c));
+      const cRows = cats.map((k) => { const cs = CLUBS.filter((c) => (CATS[c] || 'Other') === k), set = new Set(cs), l = evs.filter((e) => e.clubs.some((c) => set.has(c))), pv = prevEvs ? prevEvs.filter((e) => e.clubs.some((c) => set.has(c))).length : null;
+        const act = cs.filter((c) => l.some((e) => e.clubs.includes(c))).length;
+        return { k, cs, l, n: cs.length, act, ev: l.length, pv, avg: cs.length ? (cs.reduce((t, c) => t + totalOf(c), 0) / cs.length) : 0, fri: l.filter(isFri).length, wk: l.filter(isWknd).length, high: l.filter(isHigh).length }; });
+      kpis = [['Events', fmtN(evs.length), 'held in the period'], ['Organisation types', cats.length, ''], ['Organisations', CLUBS.length, `${cRows.reduce((t, r) => t + r.act, 0)} active`]].concat(cRows.slice().sort((a, b) => b.ev - a.ev)[0] ? [['Most events', cRows.slice().sort((a, b) => b.ev - a.ev)[0].k, cRows.slice().sort((a, b) => b.ev - a.ev)[0].ev + ' events']] : []);
+      blocks.push({ h: 'Events by organisation type', bars: cRows.map((r) => ({ label: r.k, n: r.ev, sub: pct(r.ev, evs.length) })) });
+      blocks.push({ h: 'Side by side', table: { head: ['Organisation type', 'Organisations', 'Active', 'Events'].concat(prevEvs ? ['Change'] : []).concat(['Avg / org.', 'Fridays', 'Weekends', 'State +']), rows: cRows.map((r) => [r.k, r.n, r.act, r.ev].concat(prevEvs ? [chg(r.ev, r.pv)] : []).concat([r.avg.toFixed(1), r.fri, r.wk, r.high])), num: 'rest', bold: [3] }, note: 'A joint event counts once under each organisation type. ' + cmpNote });
+      cRows.forEach((r, i) => {
+        if (i === 0) blocks.push({ pb: true });
+        const rows = r.cs.map((c) => { const l = r.l.filter((e) => e.clubs.includes(c)); return [c, l.length, l.filter(isFri).length, l.filter(isWknd).length, l.filter(isHigh).length, l.length === 0 ? 'No events' : l.length <= S.thr ? 'Low activity' : 'Active']; }).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        const tt = d3.rollups(r.l, (v) => v.length, typeName).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([t, n]) => `${t} (${n})`).join(', ');
+        blocks.push({ h: `${r.k} · ${r.ev} events · ${r.act} of ${r.n} active`, table: { head: ['Organisation', 'Events', 'Fridays', 'Weekends', 'State +', 'Status'], rows, num: [1, 2, 3, 4], bold: [1], club: 0, w: { 5: 24 } }, note: tt ? 'Main event types: ' + tt + '.' : '' });
+      });
+    } else if (kind === 'list') {
+      const months = d3.groups(evs, (e) => e.date.slice(0, 7));
+      kpis = [['Events', fmtN(evs.length), 'held in the period'], ['Organisations', new Set(evs.flatMap((e) => e.clubs)).size, 'held at least one event'], ['Months', months.length, 'with events'], ['Busiest month', months.length ? d3.utcFormat('%B %Y')(new Date(d3.greatest(months, (m) => m[1].length)[0] + '-01T00:00:00Z')) : '–', months.length ? d3.greatest(months, (m) => m[1].length)[1].length + ' events' : '']];
+      blocks.push({ h: 'Events by month', bars: months.map(([m, l]) => ({ label: d3.utcFormat('%B %Y')(new Date(m + '-01T00:00:00Z')), n: l.length })) });
+      blocks.push({ pb: true });
+      months.forEach(([m, l]) => blocks.push(evTable(l, `${d3.utcFormat('%B %Y')(new Date(m + '-01T00:00:00Z'))} · ${l.length} event${l.length === 1 ? '' : 's'}`)));
+    }
+    if (kind !== 'list' && !blocks.length) blocks.push({ h: 'No events', text: 'No events in this period.' });
+    const meta = ['Period: ' + fmtDate(X.a) + ' – ' + fmtDate(X.b) + (X.ongoing ? ' (in progress)' : ''), filters, 'Data updated: ' + DATA_UPDATED, 'Report generated: ' + fmtDate(TODAY)];
+    const spec = { kind: 'spec', title: R.title, subtitle, meta, kpis: kpis.map((k) => k.map((v) => (v == null ? '' : String(v)))), blocks, today: TODAY, period };
+    const fname = `RSET-${R.file}_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}${S.sem === 'all' ? '' : '_' + S.sem + '-sem'}`;
+    // CSV
+    const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const lines = [['RSET Event Analytics – ' + R.title], ['Period', period, `${X.a} to ${X.b}`], ['Filters', filters], ['Generated', TODAY], []];
+    kpis.forEach((k) => lines.push([k[0], k[1], k[2] || '']));
+    blocks.forEach((b) => { if (b.table) { lines.push([], [b.h], b.table.head); b.table.rows.forEach((r) => lines.push(r.map((v) => String(v).replace(/\n/g, ' · ')))); } else if (b.bars) { lines.push([], [b.h]); b.bars.forEach((x) => lines.push([x.label, x.n, x.sub || ''])); } });
+    const csvText = lines.map((r) => r.map(esc).join(',')).join('\n');
+    return { html: specHtml(spec), title: fname, csv: csvText, csvName: fname, data: spec };
+  }
+  function specHtml(sp) {
+    const H = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const abs = (u) => new URL(u, location.href).href;
+    const logo = (c) => (LOGOS[c] ? [].concat(LOGOS[c]).map((x) => `<img class="cl${DARK_LOGOS.has(x) ? ' dk' : ''}" src="${abs('logos/' + x + '.png')}" alt="">`).join('').replace(/^(.*<img.*<img.*)$/, '<span class="stk">$1</span>') : `<span class="cl ini">${H(initials(c))}</span>`);
+    const numCol = (t, i) => (t.num === 'rest' ? i > 0 : (t.num || []).includes(i));
+    const block = (b) => {
+      if (b.pb) return '<div class="pb"></div>';
+      let out = `<h2>${H(b.h)}</h2>`;
+      if (b.text) out += `<p class="note">${H(b.text)}</p>`;
+      if (b.bars) { const mx = Math.max(1, ...b.bars.map((x) => x.n)); out += '<div class="bars">' + b.bars.map((x) => `<div class="br${x.hi ? ' hi' : ''}"><span title="${H(x.label)}">${H(x.label)}</span><span class="tr"><i style="width:${(x.n / mx * 100).toFixed(1)}%"></i></span><b>${x.n}</b><em>${H(x.sub || '')}</em></div>`).join('') + '</div>'; }
+      if (b.table) { const t = b.table; out += `<div class="tw"><table class="${t.small ? 'sm' : ''}"><thead><tr>${t.head.map((h, i) => `<th class="${numCol(t, i) ? 'n' : ''}">${H(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => '<tr>' + r.map((v, i) => { const cls = [numCol(t, i) ? 'n' : '', (t.bold || []).includes(i) ? 'b' : ''].join(' ').trim(); const txt = H(v).replace(/\n/g, '<br><small>') + (String(v).includes('\n') ? '</small>' : ''); return `<td class="${cls}">${t.club === i ? `<span class="cw">${logo(v)}${txt}</span>` : txt}</td>`; }).join('') + '</tr>').join('') || `<tr><td colspan="${t.head.length}">None in this period.</td></tr>`}</tbody></table></div>`; }
+      if (b.note) out += `<p class="note">${H(b.note)}</p>`;
+      return out;
+    };
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSET ${H(sp.title)} – ${H(sp.period)}</title>
+<link rel="icon" href="${abs('rset-icon.png')}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+:root { --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --soft:#f8fafc; --acc:#4f46e5; }
+* { box-sizing: border-box; } html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #eef2f7; color: var(--ink); font: 13px/1.45 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 12px 16px; background: #0b1530; color: #cbd5e1; font-size: 13px; }
+.bar button { height: 36px; padding: 0 16px; border-radius: 9px; border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; color: #fff; background: linear-gradient(135deg,#4f46e5,#06b6d4); }
+.bar button.alt { background: #1e293b; border: 1px solid #334155; }
+.page { max-width: 960px; margin: 22px auto; background: #fff; padding: 40px 44px; border-radius: 14px; box-shadow: 0 10px 40px rgba(15,23,42,.08); }
+header { display: flex; align-items: center; gap: 22px; padding-bottom: 18px; border-bottom: 3px solid #7b1e24; }
+header img { height: 64px; } header .t { flex: 1; }
+h1 { font: 800 24px/1.15 'Plus Jakarta Sans', sans-serif; margin: 0; letter-spacing: -.02em; }
+.sub { color: var(--mut); margin-top: 4px; } .meta { text-align: right; color: var(--mut); font-size: 11.5px; line-height: 1.6; }
+h2 { font: 700 16px 'Plus Jakarta Sans', sans-serif; margin: 30px 0 10px; padding-left: 10px; border-left: 4px solid var(--acc); break-after: avoid; }
+.ks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+.k { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--soft); }
+.kl { font-size: 11px; color: var(--mut); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.kv { font: 800 22px 'Plus Jakarta Sans', sans-serif; margin-top: 4px; overflow-wrap: anywhere; } .kv.s { font-size: 16px; line-height: 1.3; } .ks .ksub { font-size: 11px; color: var(--mut); }
+.bars { display: grid; gap: 6px; } .br { display: grid; grid-template-columns: minmax(0, 230px) 1fr 44px 60px; gap: 10px; align-items: center; font-size: 12px; }
+.br span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; } .br .tr { height: 12px; background: #f1f5f9; border-radius: 3px; overflow: hidden; } .br .tr i { display: block; height: 100%; background: #6366f1; border-radius: 3px; }
+.br.hi .tr i { background: #7b1e24; } .br b { text-align: right; } .br em { font-style: normal; color: var(--mut); font-size: 11.5px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; } table.sm td { font-size: 11.5px; }
+th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--mut); background: var(--soft); padding: 7px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; } tr { break-inside: avoid; } td small { color: var(--mut); }
+td.n, th.n { text-align: right; } td.b { font-weight: 700; }
+.cw { display: flex; align-items: center; gap: 8px; } .cl { width: 22px; height: 22px; object-fit: contain; flex: none; } .cl.dk { background: #0b2a4a; border-radius: 5px; padding: 2px; }
+.stk { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 34px; flex: none; } .stk .cl { height: 16px; width: auto; max-width: 34px; }
+.ini { display: inline-grid; place-items: center; border-radius: 5px; background: #e0e7ff; color: #3730a3; font-size: 8px; font-weight: 700; }
+.note { color: var(--mut); font-size: 11.5px; margin: 6px 0 0; }
+footer { margin-top: 30px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--mut); font-size: 11px; display: flex; justify-content: space-between; gap: 12px; }
+@media (max-width: 700px) { .page { padding: 22px 16px; margin: 0; border-radius: 0; } header { flex-wrap: wrap; } .meta { text-align: left; } .tw { overflow-x: auto; } .br { grid-template-columns: 110px 1fr 36px 50px; } }
+@page { size: A4; margin: 14mm 12mm; }
+@media print { body { background: #fff; } .bar { display: none; } .page { margin: 0; padding: 0; box-shadow: none; max-width: none; border-radius: 0; } .pb { break-before: page; } }
+</style></head><body>
+<div class="bar"><span>${H(sp.title)} · ${H(sp.period)}</span><button id="dl" type="button">Download PDF</button><button id="pdf" class="alt" type="button">Print</button><button id="xl" class="alt" type="button">Download for Excel (.csv)</button></div>
+<div class="page">
+<header><img src="${abs('rset-logo.png')}" alt="RSET"><div class="t"><h1>${H(sp.title)}</h1><div class="sub">${H(sp.subtitle)}</div></div>
+<div class="meta">${sp.meta.map(H).join('<br>')}</div></header>
+<div class="ks">${sp.kpis.map(([l, v, s2]) => `<div class="k"><div class="kl">${H(l)}</div><div class="kv${String(v).length > 12 ? ' s' : ''}">${H(v)}</div><div class="ksub">${H(s2 || '')}</div></div>`).join('')}</div>
+${sp.blocks.map(block).join('\n')}
+<footer><span>Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi · Event Analytics</span><span>Sources: RSMS export &amp; Events @ RSET</span></footer>
+</div></body></html>`;
+  }
 
   // ---------- Targets ----------
   const ST_TXT = { met: 'Target met', ontrack: 'On track', behind: 'Behind', missed: 'Not met', upcoming: 'Not started' };
@@ -1683,6 +1977,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
   // ---------- controls ----------
   function setAy(y) { S.ay = y; $('f-ay').value = String(y); render(); }
   function setCat(c) { S.cat = c; $('f-cat').value = c; animateCards = true; render(); }
+  function setEtype(t) { if (t && ![...$('f-etype').options].some((o) => o.value === t)) t = ''; S.etype = t; $('f-etype').value = t; animateCards = true; render(); }
   function seg(id, key) {
     const box = $(id), thumb = box.querySelector('.thumb');
     const place = () => { const b = box.querySelector('button[aria-pressed="true"]'); if (b && thumb && b.offsetWidth) { thumb.style.left = b.offsetLeft + 'px'; thumb.style.width = b.offsetWidth + 'px'; } };
@@ -1699,7 +1994,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
   function setTab(t) {
     S.tab = t;
     document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-    ['overview', 'calendar', 'clubs', 'attention', 'events'].forEach((k) => { const p = $('p-' + k); p.hidden = k !== t; p.classList.remove('enter'); if (k === t) { void p.offsetWidth; p.classList.add('enter'); } });
+    ['overview', 'calendar', 'clubs', 'types', 'attention', 'events'].forEach((k) => { const p = $('p-' + k); p.hidden = k !== t; p.classList.remove('enter'); if (k === t) { void p.offsetWidth; p.classList.add('enter'); } });
     placeInk();
     if (t === 'clubs') animateCards = true;
     render();
@@ -1726,8 +2021,8 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     fcat.addEventListener('change', () => setCat(fcat.value));
     const et = d3.rollups(ALL_EVENTS.filter((e) => e.date <= TODAY), (v) => v.length, (e) => e.type || 'Not stated').sort((a, b) => b[1] - a[1]);
     const fet = $('f-etype');
-    fet.replaceChildren(new Option('All event types', ''), ...et.map(([t, n]) => new Option(`${t} (${n})`, t)));
-    fet.addEventListener('change', () => { S.etype = fet.value; render(); });
+    fet.replaceChildren(new Option('All event types', ''), ...et.map(([t]) => new Option(t, t)));
+    fet.addEventListener('change', () => setEtype(fet.value));
     $('f-cmp').addEventListener('change', (e) => { S.cmp = e.target.checked; render(); });
     segPlacers.push(seg('f-sem', 'sem'), seg('c-sort', 'sort'), seg('c-view', 'view'));
     let tc; $('c-q').addEventListener('input', (e) => { clearTimeout(tc); tc = setTimeout(() => { S.cq = e.target.value.trim(); render(); }, 120); });
@@ -1742,7 +2037,12 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     $('cal-prev').addEventListener('click', () => { CAL.m -= 1; if (CAL.m < 0) { CAL.m = 11; CAL.y -= 1; } drawCalendar(); });
     $('cal-next').addEventListener('click', () => { CAL.m += 1; if (CAL.m > 11) { CAL.m = 0; CAL.y += 1; } drawCalendar(); });
     $('cal-today').addEventListener('click', () => { CAL.y = +TODAY.slice(0, 4); CAL.m = +TODAY.slice(5, 7) - 1; CAL.sel = TODAY; drawCalendar(); });
-    $('report').addEventListener('click', () => openReportUrl({ report: 'all', ay: S.ay, sem: S.sem, cat: S.cat, etype: S.etype, cmp: S.cmp ? 1 : 0, thr: S.thr }));
+    const rb = $('report'), rm = $('rep-menu');
+    const menu = (open) => { rm.hidden = !open; rb.setAttribute('aria-expanded', String(open)); if (open) rm.querySelector('button').focus(); };
+    rb.addEventListener('click', (e) => { e.stopPropagation(); menu(rm.hidden); });
+    rm.addEventListener('click', (e) => { const b = e.target.closest('button[data-r]'); if (!b) return; menu(false); openReportUrl({ report: b.dataset.r, ay: S.ay, sem: S.sem, cat: S.cat, etype: S.etype, cmp: S.cmp ? 1 : 0, thr: S.thr }); });
+    document.addEventListener('click', (e) => { if (!rm.hidden && !rm.contains(e.target)) menu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rm.hidden) { menu(false); rb.focus(); } });
     $('d-rep').addEventListener('click', () => openReportUrl({ report: 'club', club: S.club, ay: $('d-ay').value }));
     document.querySelectorAll('#tabs [role="tab"]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('k-low-card').addEventListener('click', () => { setTab('attention'); $('tabs').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
@@ -1768,7 +2068,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     let lw = document.body.clientWidth, rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const w = document.body.clientWidth; if (w !== lw) { lw = w; placeInk(); segPlacers.forEach((f) => f()); render(); } }, 150); });
     const h = (location.hash || '').slice(1);
-    if (['calendar', 'clubs', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
+    if (['calendar', 'clubs', 'types', 'attention', 'events'].includes(h)) setTab(h); else { placeInk(); render(); }
     if (new URLSearchParams(location.search).get('tv')) startTV();
     // a page left open past midnight reloads, so yesterday's events join the counts
     const dayNow = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
