@@ -1862,7 +1862,7 @@
 "id": "6163526951",
 "level": "Department",
 "listed_day": "2026-12-11",
-"listed_org": "Dept CE • NIRMANA",
+"listed_org": "Dept CE",
 "organiser": "Dept CE • NIRMANA",
 "sdgs": [
 "Good Health"
@@ -2796,6 +2796,21 @@
 "title": "World Environment Day 2026",
 "venue": "Chavara Hall"
 },
+"61635D6051": {
+"date_text": "11Dec2026",
+"id": "61635D6051",
+"level": "Department",
+"listed_day": "2026-12-11",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • APPTRONICS",
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation"
+],
+"title": "Hands-on Workshop on Mobile Robotics",
+"venue": "LH 11,Main block"
+},
 "61635D6052": {
 "date_text": "7Dec2026",
 "id": "61635D6052",
@@ -2837,6 +2852,21 @@
 ],
 "title": "KARTCRAFT 2026  - Hands-on Kart Assembly and Disassembly Workshop",
 "venue": "Mechanical Project Lab, KE Building, Ground Floor"
+},
+"61635D6055": {
+"date_text": "17Dec2026",
+"id": "61635D6055",
+"level": "University",
+"listed_day": "2026-12-17",
+"listed_org": "RSET",
+"organiser": "RSET • APJ Abdul kalam Kerala Technological University",
+"sdgs": [
+"Good Health",
+"Industry & Innovation",
+"Life on Land"
+],
+"title": "Ph.D. Viva Voce of Ms. Swapna Davies (D-RET17JUL004)",
+"venue": "Sunya Lab ; Fishtank hall"
 },
 "61635D6056": {
 "date_text": "4Dec2026",
