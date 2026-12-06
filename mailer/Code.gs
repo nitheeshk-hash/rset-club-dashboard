@@ -149,6 +149,25 @@ function stats_() {
     per[c].held.sort((a, b) => (a.d < b.d ? -1 : 1)); per[c].up.sort((a, b) => (a.d < b.d ? -1 : 1));
     per[c].top = per[c].n > 0 && per[c].n >= counts[Math.min(4, counts.length - 1)];
   });
+  // event entries to correct (this academic year, held so far) – same checks as the dashboard's "Event entries to check"
+  Object.keys(per).forEach((c) => { per[c].fix = []; });
+  const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const yr = D.events.filter((e) => e.d >= start && e.d <= T).slice().sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+  const issues = new Map(); const add = (e, txt) => { if (!issues.has(e)) issues.set(e, []); if (issues.get(e).indexOf(txt) < 0) issues.get(e).push(txt); };
+  yr.forEach((e, i) => {
+    const ty = String(e.y || '').trim(), title = String(e.t || '').trim();
+    if (!ty || /^not stated$/i.test(ty)) add(e, 'Event type is not filled in');
+    else if (/^others?$/i.test(ty)) add(e, 'Event type is "Others" – please choose a more specific type if one fits');
+    if (title.length < 3) add(e, 'Event title is missing');
+    if (e.e && e.e < e.d) add(e, 'End date is before the start date');
+    else if (e.e) { const days = Math.round((Date.parse(e.e) - Date.parse(e.d)) / 864e5) + 1; if (days > 30) add(e, 'Runs for ' + days + ' days – please check the dates'); }
+    const n = norm(title); if (n.length < 4) return;
+    for (let j = i + 1; j < yr.length; j++) {
+      const f = yr[j]; if ((Date.parse(f.d) - Date.parse(e.d)) / 864e5 > 3) break;
+      if (norm(f.t) === n && f.c.some((c) => e.c.indexOf(c) >= 0)) { add(e, 'Possible duplicate – the same title is also entered for ' + fd_(f.d)); add(f, 'Possible duplicate – the same title is also entered for ' + fd_(e.d)); }
+    }
+  });
+  issues.forEach((list, e) => e.c.forEach((c) => { if (per[c]) per[c].fix.push({ e, list }); }));
   // current semester target progress (held events only)
   const tg = targets_(), semA = T > oddEnd ? AY + '-12-01' : start, semB = T > oddEnd ? (AY + 1) + '-06-30' : oddEnd;
   const semRanges = [['odd', start, oddEnd], ['even', AY + '-12-01', (AY + 1) + '-06-30']];
@@ -203,12 +222,23 @@ function clubRows_(S, club) {
     + targetBlock_(S, r)
     + '<tr><td style="padding:12px 26px 4px">'
     + (r.held.length ? '<div style="font-size:15px;font-weight:800;margin:6px 0 8px">Events this year <span style="color:#64748b;font-weight:600">(' + n + ')</span></div><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px">' + r.held.map(row).join('') + '</table>' : '')
-    + '</td></tr>';
+    + '</td></tr>'
+    + fixBlock_(r);
   const text = [H0.hook.replace(/<[^>]+>/g, ''), '', 'Events so far: ' + n, 'Odd semester: ' + r.odd].concat(S.inEven ? ['Even semester: ' + r.even] : [])
     .concat(['Same time last year (to ' + fd_(S.lyCut) + '): ' + p + ' (' + H0.cmp + ')', ''])
     .concat(r.sems.map((sm) => (sm.k === 'odd' ? 'Odd semester (Jul – Nov)' : 'Even semester (Dec – Jun)') + ': events ' + sm.n + ' / ' + S.tg.events + ', weekend events ' + sm.wk + ' / ' + S.tg.weekend + ' (' + ST_TXT_[sm.st] + ')')).concat([''])
-    .concat(r.held.length ? ['Events this year (' + n + ')'].concat(r.held.map((e) => fd_(e.d) + ': ' + e.t)).concat(['']) : []);
+    .concat(r.held.length ? ['Events this year (' + n + ')'].concat(r.held.map((e) => fd_(e.d) + ': ' + e.t)).concat(['']) : [])
+    .concat(r.fix.length ? ['Event entries to correct (' + r.fix.length + ') – please update these in RSMS so they are counted correctly:'].concat(r.fix.map((x) => fd_(x.e.d) + ': ' + x.e.t + ' – ' + x.list.join('; '))).concat(['']) : []);
   return { html, text, H: H0 };
+}
+/** "Event entries to correct" box – shown only when an organisation has entries to fix. */
+function fixBlock_(r) {
+  if (!r.fix || !r.fix.length) return '';
+  const row = (x) => '<tr><td style="padding:6px 8px;border-bottom:1px solid #fde68a;font-size:12px;white-space:nowrap;vertical-align:top"><b>' + fd_(x.e.d) + '</b></td><td style="padding:6px 8px;border-bottom:1px solid #fde68a;font-size:13px">' + h_(x.e.t || '(no title)') + '<div style="font-size:12px;color:#92400e;margin-top:2px">' + x.list.map(h_).join('<br>') + '</div></td></tr>';
+  return '<tr><td style="padding:12px 26px 4px"><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px">'
+    + '<div style="font-size:15px;font-weight:800;margin:0 0 4px">Event entries to correct <span style="color:#92400e;font-weight:600">(' + r.fix.length + ')</span></div>'
+    + '<div style="font-size:12.5px;color:#334155;margin-bottom:8px">Please update these in RSMS so that they are counted correctly.</div>'
+    + '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' + r.fix.map(row).join('') + '</table></div></td></tr>';
 }
 const logoImgs_ = (logoSrc) => logoSrc.map((src, i) => '<img src="' + src.src + '" alt="" width="' + src.w + '" height="' + src.h + '" style="display:block;margin:0 auto ' + (i < logoSrc.length - 1 ? 4 : 0) + 'px;width:' + src.w + 'px;height:' + src.h + 'px">').join('');
 /** Standard email frame: gradient header (optional logo box), accent bar, body rows, sign-off and footer. */

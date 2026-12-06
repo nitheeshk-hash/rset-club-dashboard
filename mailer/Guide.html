@@ -33,12 +33,12 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
 <body>
 <header><div class="hw">
   <img src="https://nitheeshk-hash.github.io/rset-club-dashboard/rset-logo.png" alt="RSET">
-  <div><h1>Admin Guide</h1><div class="sub">RSET Event Analytics · Admin’s Corner · updated 4 December 2026</div></div>
+  <div><h1>Admin Guide</h1><div class="sub">RSET Event Analytics · Admin’s Corner · updated 6 December 2026</div></div>
   <button type="button" onclick="window.print()">Print / save as PDF</button>
 </div></header>
 <nav>
   <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#clubs" target="_self">Adding or hiding a club</a>
-  <a href="#targets" target="_self">Targets and emails</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
+  <a href="#targets" target="_self">Targets and emails</a><a href="#types" target="_self">Event types and data check</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
 </nav>
 <main>
 <section id="overview">
@@ -80,7 +80,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
     <li><b>Undo</b> either change from the list under the form.</li>
     <li><b>Coordinators</b> of a new club go into the next Excel upload (its name appears in the template after the 6 AM update).</li>
   </ul>
-  <p class="note">These need a code change (ask whoever maintains the dashboard): renaming a club, changing the event levels or impact points.</p>
+  <p class="note">These need a code change (ask whoever maintains the dashboard): renaming a club, changing the event levels or impact points, moving an event type to a different category.</p>
 </section>
 <section id="targets">
   <h2>Targets, reminders and summaries</h2>
@@ -98,11 +98,44 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
     <li>Test buttons (<b>Send summary to me</b>, <b>Reminder test to me</b>, <b>Appreciation test to me</b>, <b>Send test to me</b>) send only to you.</li>
   </ul>
 </section>
+<section id="types">
+  <h2>Event types, categories and the data check</h2>
+  <p class="lead">Every event carries the event type chosen in RSMS; the dashboard groups the 22 types into 9 broad categories and checks entries that need correcting.</p>
+  <div class="tw"><table>
+    <tr><th>Category</th><th>Event types in it</th></tr>
+    <tr><td>Club &amp; Cultural Activities</td><td>Club Activity, Extra Curricular</td></tr>
+    <tr><td>Workshops &amp; Training</td><td>Workshops, Training Programme, Faculty Development Programme</td></tr>
+    <tr><td>Talks &amp; Lectures</td><td>Talk, Lectures, Seminars, Conferences</td></tr>
+    <tr><td>Entrepreneurship &amp; Career</td><td>Entrepreneurship and Skill Development, Placement, MOU</td></tr>
+    <tr><td>Academic</td><td>Curricular, Co Curricular, Orientation, Examination</td></tr>
+    <tr><td>Competitions &amp; Projects</td><td>Hackathon, Project</td></tr>
+    <tr><td>Social Service</td><td>Social Work</td></tr>
+    <tr><td>Awards &amp; Recognition</td><td>Awards/Scholarships</td></tr>
+    <tr><td>Other</td><td>Others, Not stated (and any new type RSMS adds, until it is placed in a category)</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Event filter</b> (top of the dashboard): pick a single type, or a whole category such as <b>All Talks &amp; Lectures</b>. Every number, chart and report then counts only those events.</li>
+    <li><b>Event types tab:</b> the categories table, then each type with its number of events, share, change from last year, organisations, Friday, weekend and State-level-and-above events, and its most active organisations; below, types by organisation type and year by year. Click a category or type to filter the whole dashboard; click again to clear.</li>
+    <li><b>What kind of events</b> (Overview): switch between <b>Categories</b> and <b>Event types</b>.</li>
+    <li><b>Event entries to check</b> (bottom of the <b>Needs attention</b> tab): events whose entry should be corrected – event type not filled in, type “Others”, a possible duplicate (same title entered twice within 3 days by the same organisation), or a date problem (end date before the start, or longer than 30 days). Click the buttons to show one kind; click an event to open it on the RSET website. Venue is not checked, because the RSMS export has no venue field.</li>
+    <li><b>In the emails:</b> each organisation’s section of the coordinator emails ends with an <b>Event entries to correct</b> box when it has such entries this academic year, asking for them to be updated in RSMS. Organisations with nothing to correct see no box.</li>
+    <li>Corrections made in RSMS appear on the dashboard at the next 6 AM update.</li>
+  </ul>
+</section>
 <section id="reports">
   <h2>Reports and TV mode</h2>
   <p class="lead">Reports count only events already held, up to the day they are made, so they match the dashboard and the emails.</p>
   <ul>
-    <li><b>Consolidated report:</b> choose the year, semester and filters on the dashboard, click <b>Download report</b>, then <b>Download PDF</b> (one click, ready in about two seconds) or <b>Download for Excel</b>. It holds charts by month, top organisations (lead and in association), impact, event type, day of the week and weekends, plus the organisations needing attention and a table of all organisations.</li>
+    <li><b>Download report</b> (top of the dashboard) opens a menu. Every report uses the year, semester and filters chosen on the dashboard, and offers <b>Download PDF</b> (one click, ready in a few seconds), <b>Print</b> and <b>Download for Excel</b>:
+      <ul>
+        <li><b>Consolidated report</b> – charts by month, top organisations (lead and in association), impact, category, event type, day of the week and weekends, organisation types, organisations needing attention and a table of all organisations.</li>
+        <li><b>Event types report</b> – categories, each event type with its statistics, types by organisation type and by year, and the organisations behind each type.</li>
+        <li><b>Friday events report</b> and <b>Weekend events report</b> – counts by organisation (weekend report: with the weekend target), and a dated list of the events.</li>
+        <li><b>State, National &amp; International events</b> – events above college level, by organisation and as a list for each level.</li>
+        <li><b>Organisation type summary</b> – Clubs &amp; Cells, Professional Bodies and the others side by side, then each type’s organisations.</li>
+        <li><b>Full event list</b> – every event, month by month.</li>
+        <li><b>Event entries to check</b> – the data check grouped by organisation, ready to send to clubs.</li>
+      </ul></li>
     <li><b>Club report:</b> open any organisation, pick the year under <b>Club report for</b>, click <b>Club report (PDF)</b>, then <b>Download PDF</b>. This is the same PDF attached to the club emails.</li>
     <li><b>Safari:</b> always use <b>Download PDF</b>, not Print → Save as PDF – Safari’s print-to-PDF can save empty files.</li>
     <li><b>TV mode:</b> the <b>TV mode</b> button opens a full-screen slideshow for a notice-board screen; it changes slide every 12 seconds and refreshes its data every hour. Use <b>Full screen</b> and <b>Exit</b>, or the arrow keys.</li>
