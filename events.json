@@ -1864,6 +1864,20 @@
 "listed_day": "2026-12-11",
 "listed_org": "Dept CE",
 "organiser": "Dept CE • NIRMANA",
+"sdgc": {
+"per": {
+"3": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"3": [
+"healthy",
+"stress",
+"drug"
+]
+}
+},
 "sdgs": [
 "Good Health"
 ],
@@ -1903,6 +1917,42 @@
 "listed_day": "2026-12-07",
 "listed_org": "Dept ECE",
 "organiser": "Dept ECE • myGov, Government of India",
+"sdgc": {
+"bad": [
+16
+],
+"per": {
+"16": "no",
+"17": "fits",
+"8": "fits",
+"9": "fits"
+},
+"status": "mismatch",
+"suggest": [
+4
+],
+"v": 1,
+"why": {
+"17": [
+"government"
+],
+"4": [
+"session",
+"school"
+],
+"8": [
+"entrepreneurship",
+"startups",
+"industry"
+],
+"9": [
+"innovation",
+"technology",
+"engineering",
+"industry"
+]
+}
+},
 "sdgs": [
 "Decent Work",
 "Industry & Innovation",
@@ -2803,6 +2853,32 @@
 "listed_day": "2026-12-11",
 "listed_org": "Dept AEI",
 "organiser": "Dept AEI • APPTRONICS",
+"sdgc": {
+"per": {
+"4": "fits",
+"8": "weak",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+8
+],
+"why": {
+"4": [
+"workshop",
+"skills",
+"learning",
+"knowledge"
+],
+"9": [
+"innovation",
+"technical",
+"robot",
+"robotics"
+]
+}
+},
 "sdgs": [
 "Quality Education",
 "Decent Work",
@@ -2818,6 +2894,36 @@
 "listed_day": "2026-12-07",
 "listed_org": "Dept AEI",
 "organiser": "Dept AEI • AIU-AADC",
+"sdgc": {
+"per": {
+"17": "fits",
+"4": "fits",
+"8": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"17": [
+"collaboration"
+],
+"4": [
+"fdp",
+"faculty development",
+"knowledge",
+"awareness"
+],
+"8": [
+"industry"
+],
+"9": [
+"innovation",
+"research",
+"technology",
+"robotics"
+]
+}
+},
 "sdgs": [
 "Quality Education",
 "Decent Work",
@@ -2834,6 +2940,12 @@
 "listed_day": "2026-12-04",
 "listed_org": "RSET",
 "organiser": "RSET • College Chaplaincy",
+"sdgc": {
+"note": "No SDG has been mapped.",
+"status": "none",
+"suggest": [],
+"v": 1
+},
 "sdgs": [],
 "title": "First Friday Holy Mass",
 "venue": "College Chapel@ KE Block at 12.40pm"
@@ -2860,6 +2972,27 @@
 "listed_day": "2026-12-17",
 "listed_org": "RSET",
 "organiser": "RSET • APJ Abdul kalam Kerala Technological University",
+"sdgc": {
+"bad": [
+15
+],
+"per": {
+"15": "no",
+"3": "fits",
+"9": "fits"
+},
+"status": "mismatch",
+"suggest": [],
+"v": 1,
+"why": {
+"3": [
+"cancer"
+],
+"9": [
+"machine learning"
+]
+}
+},
 "sdgs": [
 "Good Health",
 "Industry & Innovation",
@@ -2875,6 +3008,28 @@
 "listed_day": "2026-12-04",
 "listed_org": "Dept AEI",
 "organiser": "Dept AEI • APPTRONICS",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"workshop",
+"skills",
+"learning",
+"knowledge"
+],
+"9": [
+"innovation",
+"technical",
+"robot",
+"robotics"
+]
+}
+},
 "sdgs": [
 "Quality Education",
 "Industry & Innovation"
@@ -2889,6 +3044,18 @@
 "listed_day": "2026-12-04",
 "listed_org": "CyberBlitz",
 "organiser": "CyberBlitz",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"session"
+]
+}
+},
 "sdgs": [
 "Quality Education"
 ],
@@ -2902,6 +3069,23 @@
 "listed_day": "2026-12-07",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institutions Innovation Council (IIC)",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"competition",
+"participants"
+],
+"9": [
+"innovation"
+]
+}
+},
 "sdgs": [
 "Quality Education",
 "Industry & Innovation"
@@ -2916,11 +3100,54 @@
 "listed_day": "2026-11-28",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution Innovation Council (IIC) and Eluxtra",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"training",
+"school"
+]
+}
+},
 "sdgs": [
 "Quality Education"
 ],
 "title": "Student Training & Enrichment Program (STEP)",
 "venue": "St. Francis Assisi EM High School, Athani"
+},
+"61635D6151": {
+"date_text": "7Dec2026",
+"id": "61635D6151",
+"level": "College",
+"listed_day": "2026-12-07",
+"listed_org": "MuLearn",
+"organiser": "MuLearn • RSET",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"skill",
+"skills",
+"learn",
+"competition"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "FrameIT",
+"venue": "Online"
 },
 "61635D6154": {
 "date_text": "8Dec2026",
@@ -2929,6 +3156,24 @@
 "listed_day": "2026-12-09",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"workshop",
+"participants",
+"hands-on"
+],
+"9": [
+"innovation"
+]
+}
+},
 "sdgs": [
 "Quality Education",
 "Industry & Innovation"
@@ -2943,6 +3188,19 @@
 "listed_day": "2026-12-07",
 "listed_org": "Placement Cell",
 "organiser": "Placement Cell • -",
+"sdgc": {
+"per": {
+"8": "fits"
+},
+"status": "aligned",
+"thin": 1,
+"v": 1,
+"why": {
+"8": [
+"placement"
+]
+}
+},
 "sdgs": [
 "Decent Work"
 ],
@@ -2956,6 +3214,39 @@
 "listed_day": "2026-12-07",
 "listed_org": "Dept EEE",
 "organiser": "Dept EEE",
+"sdgc": {
+"per": {
+"11": "weak",
+"4": "fits",
+"7": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+11
+],
+"why": {
+"4": [
+"teaching",
+"fdp",
+"faculty development",
+"knowledge"
+],
+"7": [
+"energy",
+"renewable",
+"power",
+"grid"
+],
+"9": [
+"innovation",
+"research",
+"ai",
+"artificial intelligence"
+]
+}
+},
 "sdgs": [
 "Quality Education",
 "Clean Energy",
@@ -2972,6 +3263,21 @@
 "listed_day": "2026-12-11",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council (IIC)",
+"sdgc": {
+"per": {
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"9": [
+"innovation",
+"innovative",
+"ideation",
+"ideas"
+]
+}
+},
 "sdgs": [
 "Industry & Innovation"
 ],
