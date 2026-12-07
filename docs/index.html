@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612062300">
+<meta name="build" content="202612071500">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -474,6 +474,33 @@ table.cm { width: 100%; border-collapse: collapse; font-size: 13px; }
 .dq-chips button { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 99px; padding: 6px 12px; font: 500 12.5px var(--body); cursor: pointer; }
 .dq-chips button b { font-family: var(--mono); margin-right: 4px; } .dq-chips button[aria-pressed="true"] { background: var(--a1); border-color: var(--a1); color: #fff; }
 .dq-issue { font-size: 12.5px; } .dq-issue div + div { margin-top: 3px; }
+/* SDGs */
+.sdg-n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 5px; color: #fff; font: 700 11px var(--mono); margin: 1px 3px 1px 0; vertical-align: middle; }
+.sdg-n.x { opacity: .5; text-decoration: line-through; box-shadow: 0 0 0 2px var(--bad); }
+.sdg-n.w { opacity: .55; }
+.sdg-n.s { background: transparent !important; color: var(--ink); box-shadow: inset 0 0 0 1.5px currentColor; }
+.sdg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sdg-tile { position: relative; border: 0; border-radius: 12px; padding: 12px; color: #fff; text-align: left; cursor: pointer; min-height: 112px; display: flex; flex-direction: column; gap: 4px; font: inherit; transition: transform .15s, box-shadow .15s, opacity .2s; }
+.sdg-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(11,22,48,.25); }
+.sdg-tile[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sdg-tile { text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.sdg-tile .no { font: 800 26px var(--display); line-height: 1; }
+.sdg-tile .nm { font-weight: 700; font-size: 13px; line-height: 1.2; }
+.sdg-tile .ct { margin-top: auto; font-size: 12px; }
+.sdg-tile .ct b { font: 800 19px var(--display); margin-right: 3px; }
+.sdg-tile.zero { opacity: .5; }
+.sdg-detail { margin-top: 16px; border-radius: 14px; padding: 16px 18px; background: var(--panel-2); border-left: 6px solid var(--a1); }
+.sdg-detail h3 { margin: 0 0 4px; font-family: var(--display); font-size: 18px; }
+.sdg-detail p { margin: 4px 0; font-size: 13.5px; line-height: 1.55; }
+.sdg-detail .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 12px; }
+.sdg-detail h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.sdg-detail ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.sdg-detail a { color: var(--ink); }
+@media (max-width: 760px) { .sdg-detail .cols { grid-template-columns: 1fr; } }
+table.heat.sdgo td.cell { min-width: 30px; padding: 6px 2px; }
+table.heat.sdgo th.n { color: #fff; border-radius: 5px; }
+.sdg-how ol { margin: 6px 0 0 18px; padding: 0; font-size: 13.5px; line-height: 1.65; }
+.sdg-how p { font-size: 13.5px; line-height: 1.6; margin: 8px 0 0; }
 .t tr.sel td { background: var(--a1-soft); } .t tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--a1); }
 .sbar { display: inline-flex; align-items: center; gap: 8px; min-width: 130px; } .sbar .tr { flex: 1; height: 8px; background: var(--line-2); border-radius: 99px; overflow: hidden; }
 .sbar .tr i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #a78bfa, var(--a1)); transition: width .9s cubic-bezier(.2,.8,.2,1); } .sbar em { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 3.2em; text-align: right; }
@@ -628,6 +655,7 @@ footer a { color: var(--a1); }
     <button type="button" role="tab" data-tab="types" aria-selected="false">Event types <span class="badge" id="b-types">—</span></button>
     <button type="button" role="tab" data-tab="collab" aria-selected="false">Partnerships <span class="badge" id="b-co">—</span></button>
     <button type="button" role="tab" data-tab="compare" aria-selected="false">Compare</button>
+    <button type="button" role="tab" data-tab="sdg" aria-selected="false">SDGs <span class="badge" id="b-sdg">—</span></button>
     <button type="button" role="tab" data-tab="attention" aria-selected="false">Needs attention <span class="badge" id="b-att">—</span></button>
     <button type="button" role="tab" data-tab="events" aria-selected="false">Event log <span class="badge" id="b-ev">—</span></button>
     <span class="ink" id="tab-ink"></span>
@@ -766,6 +794,37 @@ footer a { color: var(--a1); }
     </div>
   </section>
 
+  <section class="pane" id="p-sdg" role="tabpanel" hidden>
+    <div class="att-sum" id="sdg-sum"></div>
+    <div class="panel">
+      <div class="ph"><div><h2>The 17 Sustainable Development Goals</h2><p id="sdg-sub">—</p></div></div>
+      <div class="sdg-grid" id="sdg-grid"></div>
+      <div id="sdg-detail"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>SDG check – mappings to review</h2><p id="sdgc-sub">—</p></div></div>
+      <div class="dq-chips" id="sdgc-chips"></div>
+      <div class="tw" style="max-height:600px"><table class="t">
+        <thead><tr><th>Date</th><th>Event</th><th>Club / organisation</th><th>SDGs mapped</th><th>What the check found</th></tr></thead>
+        <tbody id="sdgc-rows"></tbody></table></div>
+      <p class="note">A crossed-out number is an SDG that does not seem to match the event's title, description and objective. "Mapping to review" and "No SDG mapped" are also listed in Needs attention → Event entries to check and in the coordinators' emails. The check is done by a computer and can be wrong – it is a prompt to look again, not a ruling.</p>
+    </div>
+    <div class="panel">
+      <div class="ph"><div><h2>SDGs by organisation</h2><p id="sdgo-sub">—</p></div></div>
+      <div class="heatwrap"><table class="heat sdgo" id="sdgo"></table></div>
+    </div>
+    <div class="panel sdg-how">
+      <div class="ph"><div><h2>How the SDG check works</h2></div></div>
+      <ol>
+        <li>Every event entered in RSMS can be mapped to one or more of the 17 SDGs. The dashboard reads those SDGs with the event's title, description and objective (or write-up).</li>
+        <li>A free AI language model (BAAI "bge-small", which runs on our own system – no event text is sent to any outside service) reads the event text and each goal's description, and measures how close their meanings are.</li>
+        <li>A list of words for each goal (for example "blood donation" for Good Health, "placement" for Decent Work) adds evidence that can be shown to the clubs.</li>
+        <li>Each mapped SDG is ranked against all 17. If a mapped goal is far down the list and none of its words appear, it is marked <b>Mapping to review</b>, with a closer goal suggested when there is one.</li>
+      </ol>
+      <p>Quality Education and Industry, Innovation &amp; Infrastructure fit most events in an engineering college, so they are flagged only when clearly unrelated. Events whose description just repeats the title are judged on the title. New events are checked every morning when the dashboard refreshes.</p>
+    </div>
+  </section>
+
   <section class="pane" id="p-attention" role="tabpanel" hidden>
     <div class="att-sum" id="att-sum"></div>
     <div class="panel">
@@ -796,8 +855,8 @@ footer a { color: var(--a1); }
     </div>
     <div class="count" id="e-count">—</div>
     <div class="tw" style="max-height:640px"><table class="t log">
-      <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club / organisation</th><th>Type</th><th>Level</th></tr></thead>
-      <tbody id="e-rows"><tr><td colspan="6" class="empty">Loading events…</td></tr></tbody></table></div>
+      <thead><tr><th>Date</th><th>Semester</th><th>Event</th><th>Club / organisation</th><th>Type</th><th>Level</th><th>SDGs</th></tr></thead>
+      <tbody id="e-rows"><tr><td colspan="7" class="empty">Loading events…</td></tr></tbody></table></div>
     <p class="note">Academic year: 1 July to 30 June. Odd semester: 1 July to 30 November. Even semester: 1 December to 30 June. Multi-day events count once, in the semester they start. An event run jointly by two organisations counts for each, and once in the totals. Sources: RSMS export from RSET IT (from July 2023) and the "Events @ RSET" listing on rajagiritech.ac.in for newer events.</p>
   </section>
 </div>
@@ -839,7 +898,7 @@ footer a { color: var(--a1); }
   const catColor = (c) => css(`--cat-${Math.max(0, CAT_ORDER.indexOf(c)) + 1}`) || '#94a3b8';
   const eventUrl = (id) => `https://www.rajagiritech.ac.in/home/newsevents/Event.asp?EID=${encodeURIComponent(id)}`;
 
-  const S = { otm: 0, cmpOrgs: [], bal: 'n', dq: '', kind: 'groups', board: 'events', ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
+  const S = { sdg: 0, sdgf: '', otm: 0, cmpOrgs: [], bal: 'n', dq: '', kind: 'groups', board: 'events', ay: null, sem: 'all', cat: '', etype: '', cmp: true, tab: 'overview', sort: 'most', view: 'cards', cq: '', thr: 2, eq: '', eclub: '', elevel: '', club: '' };
   let cardTargets = null, cardImpact = new Map(), cardBadges = new Map();
   let COORD = {}, DATA_UPDATED = '—', TARGETS = { events: 15, weekend: 4 };
   const CAL = { y: 0, m: 0, sel: '' };
@@ -957,6 +1016,7 @@ footer a { color: var(--a1); }
     $('b-att').textContent = low;
     $('b-types').textContent = new Set(catHeld().filter((e) => inP(e, S.ay, S.sem)).map(typeName)).size;
     $('b-ev').textContent = fmtN(X.cur.events);
+    $('b-sdg').textContent = X.cur.evs.filter((e) => e.sdgc && SDG_FLAG.has(e.sdgc.status)).length;
 
     if (S.tab === 'overview') { drawTrend(X); drawDonut(); drawBoard(X); drawYears(); drawTypes(X); }
     if (S.tab === 'overview') { drawTargets(X); drawFW(X); drawOtm(); drawNew(); }
@@ -965,6 +1025,7 @@ footer a { color: var(--a1); }
     if (S.tab === 'calendar') drawCalendar();
     if (S.tab === 'clubs') drawClubs(X);
     if (S.tab === 'attention') { drawAttention(X); drawQuality(); }
+    if (S.tab === 'sdg') drawSdg();
     if (S.tab === 'types') { drawTypeStats(X); drawBalance(); }
     if (S.tab === 'events') drawLog();
     if (S.club) drawDrawer();
@@ -1376,7 +1437,7 @@ footer a { color: var(--a1); }
   }
 
   // ---------- Data check: event entries that need correcting ----------
-  const DQ_KINDS = { notype: 'Event type not filled in', others: 'Event type "Others"', dup: 'Possible duplicate', dates: 'Date problem', title: 'Title missing' };
+  const DQ_KINDS = { notype: 'Event type not filled in', others: 'Event type "Others"', dup: 'Possible duplicate', dates: 'Date problem', title: 'Title missing', sdg: 'SDG mapping to review', sdgnone: 'No SDG mapped' };
   /** [{ e, issues: [{ k, text }] }] for events held in the selected period (organisation-type filter applies, event-type filter does not). */
   function qualityList() {
     const all = catHeld().slice().sort((a, b) => a.date.localeCompare(b.date));
@@ -1387,6 +1448,8 @@ footer a { color: var(--a1); }
       if (!t || /^not stated$/i.test(t)) add(e, 'notype', 'Event type is not filled in');
       else if (/^others?$/i.test(t)) add(e, 'others', 'Event type is "Others" – choose a more specific type if one fits');
       if (title.length < 3) add(e, 'title', 'Event title is missing');
+      if (e.sdgc && e.sdgc.status === 'mismatch') add(e, 'sdg', 'SDG mapping: ' + sdgFinding(e));
+      else if (e.sdgc && e.sdgc.status === 'none') add(e, 'sdgnone', sdgFinding(e) + ' Please map the SDG(s) this event supports.');
       if (e.end && e.end < e.date) add(e, 'dates', `End date (${fmtDate(e.end)}) is before the start date`);
       else if (e.end) { const days = Math.round((Date.parse(e.end) - Date.parse(e.date)) / 864e5) + 1; if (days > 30) add(e, 'dates', `Runs for ${days} days – please check the dates`); }
       const n = norm(title); if (n.length < 4) return;
@@ -1420,6 +1483,116 @@ footer a { color: var(--a1); }
     }));
   }
 
+  // ---------- SDGs ----------
+  let SDG = []; const SDG_BY = new Map();   // the 17 goals, from sdgs.json
+  const sdgName = (n) => (SDG_BY.get(+n) || {}).name || 'SDG ' + n;
+  const sdgList = (a) => a.map((n) => `SDG ${n} ${sdgName(n)}`).join(', ');
+  const SDG_FLAG = new Set(['mismatch', 'none']);   // what is passed on to clubs (Event entries to check, emails)
+  const SDGC = { mismatch: 'Mapping to review', none: 'No SDG mapped', weak: 'Weak link', notconnected: 'Marked "not connected"', unclear: 'Too little text to check' };
+  const hasSdg = (e) => (e.sdgs || []).some((n) => n !== 'none');
+  function sdgChip(n, cls) {
+    const g = SDG_BY.get(+n), s = el('span', 'sdg-n' + (cls ? ' ' + cls : ''), String(n));
+    s.style.background = g ? g.colour : '#64748b';
+    s.title = `SDG ${n}: ${sdgName(n)}` + (cls === 'x' ? ' – does not seem to match the description' : cls === 'w' ? ' – weak link' : cls === 's' ? ' – suggested' : '');
+    return s;
+  }
+  function sdgChips(e) {
+    const box = el('span'), c = e.sdgc || {};
+    (e.sdgs || []).filter((n) => n !== 'none').forEach((n) => box.append(sdgChip(n, (c.bad || []).includes(n) ? 'x' : (c.weak || []).includes(n) ? 'w' : '')));
+    if ((e.sdgs || [])[0] === 'none') box.append(el('span', 'sub', 'Not connected'));
+    if (!box.children.length && !box.textContent) box.append(el('span', 'sub', '—'));
+    return box;
+  }
+  /** The check's finding for one event, in plain words. */
+  function sdgFinding(e) {
+    const c = e.sdgc; if (!c) return '';
+    const sug = (c.suggest || []).length ? ` Closer match: ${sdgList(c.suggest)}.` : '';
+    if (c.status === 'mismatch') return `${sdgList(c.bad)} ${c.bad.length > 1 ? 'do' : 'does'} not seem to match the event's description.${sug}`;
+    if (c.status === 'weak') return `Only a weak link with ${sdgList(c.weak)} in the description.${sug}`;
+    if (c.status === 'none') return 'No SDG is mapped.' + ((c.suggest || []).length ? ` It may relate to ${sdgList(c.suggest)}.` : '');
+    if (c.status === 'notconnected') return 'Marked "Not connected with SDG".' + ((c.suggest || []).length ? ` It may relate to ${sdgList(c.suggest)}.` : '');
+    if (c.status === 'unclear') return 'The title and description are too short to check.';
+    return 'The mapped SDGs match the description.';
+  }
+  function drawSdg() {
+    const base = EVENTS.filter((e) => inP(e, S.ay, S.sem)), n = base.length;
+    const st = (k) => base.filter((e) => e.sdgc && e.sdgc.status === k).length;
+    const mapped = base.filter(hasSdg);
+    const box = (cls, v, t) => { const d = el('div', cls); const b = el('b', null, '0'); d.append(b, el('span', null, t)); countUp(b, v); return d; };
+    $('sdg-sum').replaceChildren(box('q', mapped.length, `events mapped to SDGs (${n ? Math.round(mapped.length / n * 100) : 0}% of ${fmtN(n)})`), box('ok', st('aligned'), 'mappings match the description'),
+      box('bad', st('mismatch'), 'mappings to review'), box('warn', st('none'), 'events with no SDG mapped'), box('', new Set(mapped.flatMap((e) => e.sdgs)).size, 'of the 17 goals covered'));
+    // goal tiles
+    const cnt = new Map(); mapped.forEach((e) => e.sdgs.forEach((g) => cnt.set(g, (cnt.get(g) || 0) + 1)));
+    $('sdg-sub').textContent = `${pname(S.ay, S.sem)} · events mapped to each goal (an event can support several). Click a goal to see what it means and which events support it.`;
+    $('sdg-grid').replaceChildren(...SDG.map((g) => {
+      const v = cnt.get(g.n) || 0, b = el('button', 'sdg-tile' + (v ? '' : ' zero')); b.type = 'button'; b.style.background = g.colour;
+      b.setAttribute('aria-pressed', String(S.sdg === g.n));
+      const ct = el('div', 'ct'); ct.append(el('b', null, String(v)), v === 1 ? 'event' : 'events');
+      b.append(el('div', 'no', String(g.n)), el('div', 'nm', g.name), ct);
+      b.title = g.about;
+      b.addEventListener('click', () => { S.sdg = S.sdg === g.n ? 0 : g.n; drawSdg(); saveView(); });
+      return b;
+    }));
+    const det = $('sdg-detail'); det.replaceChildren();
+    const g = SDG_BY.get(S.sdg);
+    if (g) {
+      const evs = mapped.filter((e) => e.sdgs.includes(g.n)).sort((a, b) => b.date.localeCompare(a.date));
+      const d = el('div', 'sdg-detail'); d.style.borderLeftColor = g.colour;
+      d.append(el('h3', null, `Goal ${g.n}: ${g.name}`), el('p', null, g.about));
+      const fit = el('p'); fit.append(el('b', null, 'Events that fit this goal: '), g.fits); d.append(fit);
+      const cols = el('div', 'cols');
+      const orgs = d3.rollups(evs.flatMap((e) => e.clubs.filter((c) => CLUBS.includes(c))), (v) => v.length, (c) => c).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const c1 = el('div'); c1.append(el('h4', null, `Organisations (${pname(S.ay, S.sem)})`));
+      const ul1 = el('ul'); orgs.forEach(([c, k]) => { const li = el('li'); const a = el('button', 'tag', c); a.type = 'button'; a.addEventListener('click', () => openClub(c)); li.append(a, ` ${k} event${k === 1 ? '' : 's'}`); ul1.append(li); });
+      c1.append(orgs.length ? ul1 : el('p', 'sub', 'No events mapped to this goal in this period.'));
+      const c2 = el('div'); c2.append(el('h4', null, `Latest events (${evs.length})`));
+      const ul2 = el('ul'); evs.slice(0, 8).forEach((e) => { const li = el('li'); const a = el('a', null, e.title || '(no title)'); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener'; li.append(a, el('span', 'sub', ' · ' + fmtDate(e.date) + (e.sdgc && (e.sdgc.bad || []).includes(g.n) ? ' · mapping to review' : ''))); ul2.append(li); });
+      if (evs.length) c2.append(ul2);
+      cols.append(c1, c2); d.append(cols); det.append(d);
+    }
+    // check list
+    const list = base.filter((e) => e.sdgc && SDGC[e.sdgc.status] && (e.sdgc.status !== 'notconnected' || (e.sdgc.suggest || []).length)).sort((a, b) => b.date.localeCompare(a.date));
+    const kc = {}; list.forEach((e) => { kc[e.sdgc.status] = (kc[e.sdgc.status] || 0) + 1; });
+    if (S.sdgf && !kc[S.sdgf]) S.sdgf = '';
+    const chip = (k, label, v) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(S.sdgf === k)); b.append(el('b', null, String(v)), label); b.addEventListener('click', () => { S.sdgf = S.sdgf === k ? '' : k; drawSdg(); }); return b; };
+    $('sdgc-chips').replaceChildren(...(list.length ? [chip('', 'All', list.length)] : []), ...Object.keys(SDGC).filter((k) => kc[k]).map((k) => chip(k, SDGC[k], kc[k])));
+    const checked = base.filter((e) => e.sdgc).length;
+    $('sdgc-sub').textContent = `${pname(S.ay, S.sem)} · ${fmtN(checked)} events checked by the AI. ${kc.mismatch || 0} mapping${kc.mismatch === 1 ? '' : 's'} to review and ${kc.none || 0} with no SDG – these are passed on to the clubs. Weak links are shown here only.`;
+    const rows = list.filter((e) => !S.sdgf || e.sdgc.status === S.sdgf);
+    const tb = $('sdgc-rows');
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', checked ? 'Every SDG mapping in this period matches its event.' : 'No events checked in this period.'); td.colSpan = 5; tr.append(td); tb.replaceChildren(tr); }
+    else tb.replaceChildren(...rows.slice(0, 600).map((e) => {
+      const tr = el('tr');
+      const d = el('td', 'mono', fmtDate(e.date)); d.style.cssText = 'white-space:nowrap;font-size:12px';
+      const t = el('td'); const a = el('a', null, e.title || '(no title)'); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'color:var(--ink);font-weight:500'; t.append(a, el('div', 'sub', (e.type || 'No type') + ' · ' + (e.level || 'No level')));
+      const c = el('td'); e.clubs.forEach((k) => { const b = el('button', 'tag', k); b.type = 'button'; b.addEventListener('click', () => openClub(k)); c.append(b); });
+      const m = el('td'); m.style.whiteSpace = 'nowrap'; m.append(sdgChips(e));
+      if ((e.sdgc.suggest || []).length) { const sg = el('div', 'sub', 'Suggested '); e.sdgc.suggest.forEach((k) => sg.append(sdgChip(k, ''))); m.append(sg); }
+      const w = el('td', 'dq-issue'); w.append(el('div', null, sdgFinding(e)));
+      const ev = e.sdgc.why && Object.entries(e.sdgc.why).map(([k, ws]) => `SDG ${k}: ${ws.filter((x) => x !== 'joint organiser').join(', ')}`).filter((x) => !/: $/.test(x));
+      if (ev && ev.length) w.append(el('div', 'sub', 'Words found – ' + ev.join(' · ')));
+      if (e.sdgc.thin) w.append(el('div', 'sub', 'The description adds little to the title.'));
+      tr.append(d, t, c, m, w); return tr;
+    }));
+    // organisation × goal
+    const byOrg = new Map(CLUBS.map((c) => [c, new Map()]));
+    mapped.forEach((e) => e.clubs.forEach((c) => { const r = byOrg.get(c); if (r) e.sdgs.forEach((k) => r.set(k, (r.get(k) || 0) + 1)); }));
+    const orgRows = [...byOrg.entries()].filter(([, r]) => r.size).sort((a, b) => b[1].size - a[1].size || d3.sum([...b[1].values()]) - d3.sum([...a[1].values()]) || a[0].localeCompare(b[0]));
+    $('sdgo-sub').textContent = `${pname(S.ay, S.sem)} · events per goal for each organisation, most goals covered first. ${CLUBS.length - orgRows.length} organisation${CLUBS.length - orgRows.length === 1 ? ' has' : 's have'} no SDG-mapped events in this period. Click a name for details.`;
+    const T = $('sdgo'); T.replaceChildren();
+    const hr = el('tr'); hr.append(el('th', 'l', 'Organisation'));
+    SDG.forEach((g) => { const th = el('th', 'n', String(g.n)); th.style.background = g.colour; th.title = g.name; hr.append(th); });
+    hr.append(el('th', null, 'Goals')); const th0 = el('thead'); th0.append(hr); T.append(th0);
+    const mx = Math.max(1, ...orgRows.flatMap(([, r]) => [...r.values()]));
+    const tbody = el('tbody');
+    orgRows.forEach(([c, r]) => {
+      const tr = el('tr'); const nm = el('td', 'l', c); nm.title = c; nm.addEventListener('click', () => openClub(c)); tr.append(nm);
+      SDG.forEach((g) => { const v = r.get(g.n) || 0, td = el('td', 'cell', v ? String(v) : ''); if (v) { td.style.background = `color-mix(in srgb, ${g.colour} ${Math.round(25 + 75 * v / mx)}%, transparent)`; td.style.color = v / mx > 0.45 ? '#fff' : 'var(--ink)'; } td.title = `${c} · SDG ${g.n} ${g.name}: ${v} event${v === 1 ? '' : 's'}`; td.style.cursor = 'default'; tr.append(td); });
+      tr.append(el('td', 't', String(r.size))); tbody.append(tr);
+    });
+    T.append(tbody);
+  }
+
   // ---------- Event log ----------
   function logRows() {
     const q = S.eq;
@@ -1435,7 +1608,7 @@ footer a { color: var(--a1); }
     const rows = logRows();
     $('e-count').textContent = `${fmtN(rows.length)} event${rows.length === 1 ? '' : 's'} · ${pname(S.ay, S.sem)}${S.eclub ? ' · ' + S.eclub : ''}${rows.length > 1500 ? ' · showing latest 1,500 (download CSV for all)' : ''}`;
     const tb = $('e-rows');
-    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events match these filters.'); td.colSpan = 6; tr.append(td); tb.replaceChildren(tr); return; }
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No events match these filters.'); td.colSpan = 7; tr.append(td); tb.replaceChildren(tr); return; }
     tb.replaceChildren(...rows.slice(0, 1500).map((e) => {
       const tr = el('tr');
       const d = el('td', 'd', fmtDate(e.date)); if (e.end && e.end !== e.date) d.append(el('div', 'sub', 'to ' + fmtDate(e.end)));
@@ -1444,14 +1617,15 @@ footer a { color: var(--a1); }
       if (e.date === TODAY) t.append(el('span', 'up', 'TODAY'));
       if (e.venue) t.append(el('div', 'sub', e.venue));
       const c = el('td'); e.clubs.forEach((k) => { const g = el('button', 'tag', k); g.type = 'button'; g.addEventListener('click', () => openClub(k)); c.append(g); });
-      tr.append(d, s, t, c, el('td', null, e.type || '—'), el('td', null, e.level || '—'));
+      const sg = el('td'); sg.style.whiteSpace = 'nowrap'; sg.append(sdgChips(e)); if (e.sdgc && SDG_FLAG.has(e.sdgc.status)) sg.title = sdgFinding(e);
+      tr.append(d, s, t, c, el('td', null, e.type || '—'), el('td', null, e.level || '—'), sg);
       return tr;
     }));
   }
   function csv() {
     const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Organisation type', 'Organiser', 'Venue', 'Level', 'Link'].map(esc).join(',')]
-      .concat(logRows().map((e) => [e.date, e.end || e.date, ayLabel(e.ay), e.sem, e.title, e.type, e.clubs.join('; '), [...new Set(e.clubs.map((c) => CATS[c] || 'Other'))].join('; '), e.organiser, e.venue, e.level, eventUrl(e.id)].map(esc).join(',')));
+    const lines = [['Date', 'End date', 'Academic year', 'Semester', 'Event', 'Event type', 'Clubs', 'Organisation type', 'Organiser', 'Venue', 'Level', 'SDGs', 'SDG check', 'Link'].map(esc).join(',')]
+      .concat(logRows().map((e) => [e.date, e.end || e.date, ayLabel(e.ay), e.sem, e.title, e.type, e.clubs.join('; '), [...new Set(e.clubs.map((c) => CATS[c] || 'Other'))].join('; '), e.organiser, e.venue, e.level, (e.sdgs || []).map((n) => (n === 'none' ? 'Not connected' : 'SDG ' + n)).join('; '), e.sdgc && e.sdgc.status !== 'aligned' ? sdgFinding(e) : e.sdgc ? 'Matches' : '', eventUrl(e.id)].map(esc).join(',')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = `rset-club-events_${S.ay === 'all' ? 'all-years' : ayLabel(S.ay)}_${S.sem}${S.eclub ? '_' + S.eclub.replace(/\W+/g, '-') : ''}.csv`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -1865,10 +2039,10 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
       const ql = qualityList().sort((a, b) => a.e.date.localeCompare(b.e.date)), by = new Map();
       ql.forEach((r) => r.e.clubs.forEach((c) => { if (!by.has(c)) by.set(c, []); by.get(c).push(r); }));
       const kc = (k) => ql.filter((r) => r.issues.some((x) => x.k === k)).length;
-      kpis = [['Entries to check', ql.length, `of ${fmtN(evs.length)} events`], ['Organisations', by.size, 'with entries to check'], ['Unclear type', kc('notype') + kc('others'), 'missing or "Others"'], ['Possible duplicates', kc('dup'), ''], ['Date problems', kc('dates'), '']];
+      kpis = [['Entries to check', ql.length, `of ${fmtN(evs.length)} events`], ['Organisations', by.size, 'with entries to check'], ['Unclear type', kc('notype') + kc('others'), 'missing or "Others"'], ['Possible duplicates', kc('dup'), ''], ['Date problems', kc('dates'), ''], ['SDG mapping', kc('sdg') + kc('sdgnone'), 'to review or missing']];
       const orgs = [...by.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
       const k2 = (l, ks) => l.filter((r) => r.issues.some((x) => ks.includes(x.k))).length;
-      blocks.push({ h: 'By organisation', table: { head: ['Organisation', 'Type missing / Others', 'Possible duplicates', 'Date problems', 'Total'], rows: orgs.map(([c, l]) => [c, k2(l, ['notype', 'others']), k2(l, ['dup']), k2(l, ['dates', 'title']), l.length]), num: [1, 2, 3, 4], bold: [4], club: 0 }, note: ql.length ? 'An event run jointly appears under each organisation named on it.' : 'Every event entry looks complete.' });
+      blocks.push({ h: 'By organisation', table: { head: ['Organisation', 'Type missing / Others', 'Possible duplicates', 'Date problems', 'SDG mapping', 'Total'], rows: orgs.map(([c, l]) => [c, k2(l, ['notype', 'others']), k2(l, ['dup']), k2(l, ['dates', 'title']), k2(l, ['sdg', 'sdgnone']), l.length]), num: [1, 2, 3, 4, 5], bold: [5], club: 0 }, note: ql.length ? 'An event run jointly appears under each organisation named on it.' : 'Every event entry looks complete.' });
       if (orgs.length) blocks.push({ pb: true });
       orgs.forEach(([c, l]) => blocks.push({ h: `${c} · ${l.length} entr${l.length === 1 ? 'y' : 'ies'}`, table: { head: ['Date', 'Event', 'Event type', 'What to check'], rows: l.map((r) => [fmtDate(r.e.date), r.e.title || '(no title)', r.e.type || '–', r.issues.map((x) => x.text).join('\n')]), w: { 0: 22, 2: 30, 3: 62 }, small: true } }));
     } else if (kind === 'list') {
@@ -2205,6 +2379,7 @@ ${sp.blocks.map(block).join('\n')}
       const a = el('a', 'ditem'); a.href = eventUrl(e.id); a.target = '_blank'; a.rel = 'noopener';
       const dd = el('div', 'dd'); dd.append(el('b', null, e.date.slice(8, 10)), d3.utcFormat('%b %Y')(new Date(e.date + 'T00:00:00Z')));
       const t = el('div'); t.append(el('div', 'dt', e.title), el('div', 'sub', [e.type, e.level, e.venue].filter(Boolean).join(' · ')));
+      if ((e.sdgs || []).some((n) => n !== 'none')) { const sd = sdgChips(e); sd.style.display = 'block'; sd.style.marginTop = '3px'; t.append(sd); }
       a.append(dd, t); return a;
     }) : [el('p', 'empty', 'No events in the selected period.')]));
   }
@@ -2464,7 +2639,7 @@ ${sp.blocks.map(block).join('\n')}
   const ACAD_LABEL = { exam: 'Exams', holiday: 'Holiday', break: 'Vacation', other: 'Note' };
 
   // ---------- Shareable views ----------
-  const VIEW_TABS = ['overview', 'calendar', 'clubs', 'types', 'collab', 'compare', 'attention', 'events'];
+  const VIEW_TABS = ['overview', 'calendar', 'clubs', 'types', 'collab', 'compare', 'sdg', 'attention', 'events'];
   function viewHash() {
     const p = new URLSearchParams();
     if (S.ay !== CUR_AY) p.set('ay', String(S.ay)); if (S.sem !== 'all') p.set('sem', S.sem);
@@ -2472,6 +2647,7 @@ ${sp.blocks.map(block).join('\n')}
     if (S.tab === 'compare' && S.cmpOrgs.length) p.set('orgs', S.cmpOrgs.join('|'));
     if (S.tab === 'calendar' && CAL.sel && CAL.sel !== TODAY) p.set('day', CAL.sel);
     if (S.club) p.set('club', S.club);
+    if (S.tab === 'sdg' && S.sdg) p.set('goal', String(S.sdg));
     const q = p.toString().replace(/\+/g, '%20');
     return '#' + S.tab + (q ? '&' + q : '');
   }
@@ -2486,6 +2662,7 @@ ${sp.blocks.map(block).join('\n')}
     if (p.get('orgs')) v.orgs = p.get('orgs').split('|').filter((c) => ALL_CLUBS.includes(c)).slice(0, 3);
     if (/^\d{4}-\d\d-\d\d$/.test(p.get('day') || '')) v.day = p.get('day');
     if (p.get('club') && ALL_CLUBS.includes(p.get('club'))) v.club = p.get('club');
+    if (+p.get('goal') >= 1 && +p.get('goal') <= 17) v.goal = +p.get('goal');
     return v;
   }
   function toast(msg) { let t = $('toast'); if (!t) { t = el('div', 'toast'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -2607,6 +2784,7 @@ ${sp.blocks.map(block).join('\n')}
       if (v.etype && [...fet.options].some((o) => o.value === v.etype)) { S.etype = v.etype; fet.value = v.etype; }
       if (v.cmp === false) { S.cmp = false; $('f-cmp').checked = false; }
       if (v.orgs && v.orgs.length) S.cmpOrgs = v.orgs;
+      if (v.goal) S.sdg = v.goal;
       if (v.day) { CAL.sel = v.day; CAL.y = +v.day.slice(0, 4); CAL.m = +v.day.slice(5, 7) - 1; }
     }
     if (v && v.tab !== 'overview') setTab(v.tab); else { placeInk(); render(); }
@@ -2620,6 +2798,7 @@ ${sp.blocks.map(block).join('\n')}
   }
 
   const coordP = Promise.all([
+    fetch('sdgs.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.goals) { SDG = j.goals; SDG.forEach((g) => SDG_BY.set(g.n, g)); } }).catch(() => {}),
     fetch('coordinators.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { COORD = (j && j.clubs) || {}; }).catch(() => {}),
     fetch('logos.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) Object.keys(j).forEach((c) => { if (/^custom-[a-z0-9-]+$/.test(j[c])) LOGOS[c] = [j[c]]; }); }).catch(() => {}),
     fetch('settings.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.targets) TARGETS = { events: +j.targets.events || 15, weekend: +j.targets.weekend || 4 }; if (j && Array.isArray(j.dates)) ACAD = j.dates.filter((a) => a && /^\d{4}-\d\d-\d\d$/.test(a.from || '')).map((a) => ({ from: a.from, to: a.to || a.from, title: String(a.title || ''), kind: ['exam', 'holiday', 'break'].includes(a.kind) ? a.kind : 'other' })); }).catch(() => {}),

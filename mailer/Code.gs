@@ -109,7 +109,7 @@ function data_() {
   if (hit) return JSON.parse(hit);
   const txt = UrlFetchApp.fetch(DATA_URL + '?v=' + Date.now(), { muteHttpExceptions: false }).getContentText();
   const d = JSON.parse(txt);
-  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '', ld: e.lead || [] })) };
+  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '', ld: e.lead || [], sg: e.sdgs || [], sc: e.sdgc || null })) };
   try { cache.put('data', JSON.stringify(slim), 600); } catch (e) { /* too big for cache – fine */ }
   return slim;
 }
@@ -159,6 +159,7 @@ function stats_() {
     if (!ty || /^not stated$/i.test(ty)) add(e, 'Event type is not filled in');
     else if (/^others?$/i.test(ty)) add(e, 'Event type is "Others" – please choose a more specific type if one fits');
     if (title.length < 3) add(e, 'Event title is missing');
+    const sdg = sdgIssue_(e); if (sdg) add(e, sdg);
     if (e.e && e.e < e.d) add(e, 'End date is before the start date');
     else if (e.e) { const days = Math.round((Date.parse(e.e) - Date.parse(e.d)) / 864e5) + 1; if (days > 30) add(e, 'Runs for ' + days + ' days – please check the dates'); }
     const n = norm(title); if (n.length < 4) return;
@@ -231,13 +232,22 @@ function clubRows_(S, club) {
     .concat(r.fix.length ? ['Event entries to correct (' + r.fix.length + ') – please update these in RSMS so they are counted correctly:'].concat(r.fix.map((x) => fd_(x.e.d) + ': ' + x.e.t + ' – ' + x.list.join('; '))).concat(['']) : []);
   return { html, text, H: H0 };
 }
+// SDG alignment check (made by sdg_check.py in the dashboard repo; see the dashboard's SDGs tab)
+const SDG_NAMES_ = ['', 'No Poverty', 'Zero Hunger', 'Good Health and Well-being', 'Quality Education', 'Gender Equality', 'Clean Water and Sanitation', 'Affordable and Clean Energy', 'Decent Work and Economic Growth', 'Industry, Innovation and Infrastructure', 'Reduced Inequalities', 'Sustainable Cities and Communities', 'Responsible Consumption and Production', 'Climate Action', 'Life Below Water', 'Life on Land', 'Peace, Justice and Strong Institutions', 'Partnerships for the Goals'];
+function sdgIssue_(e) {
+  const c = e.sc; if (!c) return '';
+  const list = (a) => (a || []).map((n) => 'SDG ' + n + ' ' + (SDG_NAMES_[n] || '')).join(', ');
+  if (c.status === 'mismatch') return 'SDG mapping: ' + list(c.bad) + ((c.bad || []).length > 1 ? ' do' : ' does') + ' not seem to match the event description – please check the SDGs mapped' + ((c.suggest || []).length ? ' (a closer match may be ' + list(c.suggest) + ')' : '') + ', or add a clearer description and objective';
+  if (c.status === 'none') return 'No SDG is mapped – please map the SDG(s) this event supports' + ((c.suggest || []).length ? ' (for example ' + list(c.suggest) + ')' : '');
+  return '';
+}
 /** "Event entries to correct" box – shown only when an organisation has entries to fix. */
 function fixBlock_(r) {
   if (!r.fix || !r.fix.length) return '';
   const row = (x) => '<tr><td style="padding:6px 8px;border-bottom:1px solid #fde68a;font-size:12px;white-space:nowrap;vertical-align:top"><b>' + fd_(x.e.d) + '</b></td><td style="padding:6px 8px;border-bottom:1px solid #fde68a;font-size:13px">' + h_(x.e.t || '(no title)') + '<div style="font-size:12px;color:#92400e;margin-top:2px">' + x.list.map(h_).join('<br>') + '</div></td></tr>';
   return '<tr><td style="padding:12px 26px 4px"><div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px">'
     + '<div style="font-size:15px;font-weight:800;margin:0 0 4px">Event entries to correct <span style="color:#92400e;font-weight:600">(' + r.fix.length + ')</span></div>'
-    + '<div style="font-size:12.5px;color:#334155;margin-bottom:8px">Please update these in RSMS so that they are counted correctly.</div>'
+    + '<div style="font-size:12.5px;color:#334155;margin-bottom:8px">Please update these in RSMS so that they are counted correctly.' + (r.fix.some((x) => x.list.some((t) => /SDG/.test(t))) ? ' SDG notes come from an automatic check of the event description against the 17 goals; if the mapping is right, a fuller description and objective will clear the note.' : '') + '</div>'
     + '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">' + r.fix.map(row).join('') + '</table></div></td></tr>';
 }
 const logoImgs_ = (logoSrc) => logoSrc.map((src, i) => '<img src="' + src.src + '" alt="" width="' + src.w + '" height="' + src.h + '" style="display:block;margin:0 auto ' + (i < logoSrc.length - 1 ? 4 : 0) + 'px;width:' + src.w + 'px;height:' + src.h + 'px">').join('');

@@ -38,7 +38,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
 </div></header>
 <nav>
   <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#clubs" target="_self">Adding or hiding a club</a>
-  <a href="#targets" target="_self">Targets and emails</a><a href="#types" target="_self">Event types and data check</a><a href="#views" target="_self">More dashboard views</a><a href="#dates" target="_self">Exam and holiday dates</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
+  <a href="#targets" target="_self">Targets and emails</a><a href="#types" target="_self">Event types and data check</a><a href="#sdg" target="_self">SDGs and the SDG check</a><a href="#views" target="_self">More dashboard views</a><a href="#dates" target="_self">Exam and holiday dates</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
 </nav>
 <main>
 <section id="overview">
@@ -117,9 +117,21 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
     <li><b>Event filter</b> (top of the dashboard): pick a single type, or a whole category such as <b>All Talks &amp; Lectures</b>. Every number, chart and report then counts only those events.</li>
     <li><b>Event types tab:</b> the categories table, then each type with its number of events, share, change from last year, organisations, Friday, weekend and State-level-and-above events, and its most active organisations; below, types by organisation type and year by year. Click a category or type to filter the whole dashboard; click again to clear.</li>
     <li><b>What kind of events</b> (Overview): switch between <b>Categories</b> and <b>Event types</b>.</li>
-    <li><b>Event entries to check</b> (bottom of the <b>Needs attention</b> tab): events whose entry should be corrected – event type not filled in, type “Others”, a possible duplicate (same title entered twice within 3 days by the same organisation), or a date problem (end date before the start, or longer than 30 days). Click the buttons to show one kind; click an event to open it on the RSET website. Venue is not checked, because the RSMS export has no venue field.</li>
+    <li><b>Event entries to check</b> (bottom of the <b>Needs attention</b> tab): events whose entry should be corrected – event type not filled in, type “Others”, a possible duplicate (same title entered twice within 3 days by the same organisation), a date problem (end date before the start, or longer than 30 days), an SDG mapping to review, or no SDG mapped (see “SDGs and the SDG check”). Click the buttons to show one kind; click an event to open it on the RSET website. Venue is not checked, because the RSMS export has no venue field.</li>
     <li><b>In the emails:</b> each organisation’s section of the coordinator emails ends with an <b>Event entries to correct</b> box when it has such entries this academic year, asking for them to be updated in RSMS. Organisations with nothing to correct see no box.</li>
     <li>Corrections made in RSMS appear on the dashboard at the next 6 AM update.</li>
+  </ul>
+</section>
+<section id="sdg">
+  <h2>SDGs and the SDG check</h2>
+  <p class="lead">Each event in RSMS can be mapped to one or more of the 17 UN Sustainable Development Goals (SDGs). The dashboard shows these, and an automatic check flags mappings that do not seem to fit the event.</p>
+  <ul>
+    <li><b>SDGs tab:</b> the 17 goals as coloured tiles with the number of events mapped to each. Click a goal to see what it means, what kind of college events fit it, which organisations support it and the latest events. Below: the <b>SDG check</b> list and <b>SDGs by organisation</b> (events per goal for each organisation, and how many goals each one covers).</li>
+    <li><b>How the check works:</b> a free AI language model that runs on our own system (no event text goes to any outside service) compares each event's title, description and objective with a description of each goal, helped by a list of words for each goal. A mapped goal that ranks far down, with none of its words in the text, is marked <b>Mapping to review</b>, with a closer goal suggested when there is one. Quality Education and Industry, Innovation &amp; Infrastructure are flagged only when clearly unrelated, because they fit most events in an engineering college.</li>
+    <li><b>What is sent to clubs:</b> only <b>Mapping to review</b> and <b>No SDG mapped</b>. These appear in <b>Needs attention → Event entries to check</b>, in the <b>Event entries to check</b> report, and in the <b>Event entries to correct</b> box of the coordinator emails. <b>Weak link</b> and <b>Marked “not connected”</b> are shown on the SDGs tab only.</li>
+    <li>The check can be wrong. If a mapping is right, a fuller description and objective in RSMS will usually clear the note at the next morning update.</li>
+    <li>The event log shows each event's SDGs as small coloured numbers (crossed out = mapping to review), and the CSV download has SDG columns.</li>
+    <li>The goal descriptions and word lists are in <b>docs/sdgs.json</b> in the dashboard repository; ask Claude to change them if the check is too strict or too loose.</li>
   </ul>
 </section>
 <section id="views">
@@ -156,7 +168,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
         <li><b>State, National &amp; International events</b> – events above college level, by organisation and as a list for each level.</li>
         <li><b>Organisation type summary</b> – Clubs &amp; Cells, Professional Bodies and the others side by side, then each type’s organisations.</li>
         <li><b>Full event list</b> – every event, month by month.</li>
-        <li><b>Event entries to check</b> – the data check grouped by organisation, ready to send to clubs.</li>
+        <li><b>Event entries to check</b> – the data check (including SDG mappings to review) grouped by organisation, ready to send to clubs.</li>
       </ul></li>
     <li><b>Club report:</b> open any organisation, pick the year under <b>Club report for</b>, click <b>Club report (PDF)</b>, then <b>Download PDF</b>. This is the same PDF attached to the club emails.</li>
     <li><b>Safari:</b> always use <b>Download PDF</b>, not Print → Save as PDF – Safari’s print-to-PDF can save empty files.</li>

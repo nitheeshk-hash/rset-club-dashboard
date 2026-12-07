@@ -172,8 +172,13 @@ def parse_detail(page):
     org = clean(org.group(1)).replace("Organized by", "", 1).strip() if org else ""
     raw_date = field("Date")
     sdgs = [clean(x) for x in re.findall(r"class='sdg-text'>(.*?)</span>", page)]
+
+    def para(label):  # Description / Objective paragraphs (have style attributes)
+        m = re.search(label + r'</span>\s*<p[^>]*>(.*?)</p>', page, re.S)
+        return " ".join(clean(m.group(1)).split()) if m else ""
+    # "_details" is used only for the SDG check below and is not saved
     return {"organiser": org, "date_text": raw_date, "venue": field("Venue"),
-            "level": field("Level"), "sdgs": sdgs}
+            "level": field("Level"), "sdgs": sdgs, "_details": para("Description") + " " + para("Objective")}
 
 
 def parse_date(s):
@@ -233,11 +238,20 @@ def main():
             time.sleep(0.15)
     print(f"walked {len(seen)} event days back to {stop_at}", flush=True)
 
-    # Fetch detail pages we don't have yet (and refresh upcoming ones)
-    fetched = 0
+    export_file = HERE / "export_events.json"
+    export = json.loads(export_file.read_text()) if export_file.exists() else {}
+
+    # Fetch detail pages we don't have yet (and refresh upcoming ones). Past events that
+    # are not in the RSMS export and have no SDG check yet are re-read a few per day.
+    fetched, backfill = 0, 15
     for eid, ev in cache.items():
-        if offline or "organiser" in ev and ev["listed_day"] < today.isoformat():
+        if offline:
             continue
+        if "organiser" in ev and ev["listed_day"] < today.isoformat():
+            if "sdgc" in ev or eid in export or backfill <= 0:
+                continue
+            backfill -= 1
+            time.sleep(1)
         try:
             ev.update(parse_detail(get(DETAIL.format(eid))))
         except Exception as e:
@@ -248,18 +262,39 @@ def main():
             print(f"details: {fetched}", flush=True)
         time.sleep(0.15)
 
+    # SDG alignment check for events just read from the website (text is not kept)
+    todo = [eid for eid, ev in cache.items() if "_details" in ev]
+    if todo:
+        import sdg_check
+        verdicts = sdg_check.check_many([{"title": cache[e]["title"], "details": cache[e]["_details"],
+                                          "organiser": cache[e].get("organiser", ""),
+                                          "sdgs": sdg_check.parse_sdgs(cache[e].get("sdgs", []))} for e in todo])
+        for eid, v in zip(todo, verdicts):
+            cache[eid]["sdgc"] = v
+            cache[eid].pop("_details")
+        print(f"SDG check: {len(todo)} events")
+
     cache_file.write_text(json.dumps(cache, indent=0, ensure_ascii=False, sort_keys=True))
 
     # Merge: the RSET IT export (export_events.json) is the main record; the website
     # cache adds venues and fills in events newer than the export.
-    export_file = HERE / "export_events.json"
-    export = json.loads(export_file.read_text()) if export_file.exists() else {}
+    from sdg_check import parse_sdgs
+
+    def sdg_fields(x, c):
+        # the website copy is read later than the export (upcoming events are re-read daily), so prefer it
+        src = c if "sdgc" in c else x
+        out = {}
+        if "sdgc" in src:
+            out["sdgs"] = parse_sdgs(src.get("sdgs", [])) if src is c else src.get("sdgs", [])
+            out["sdgc"] = src["sdgc"]
+        return out
     merged = {}
     for eid, x in export.items():
         c = cache.get(eid, {})
         merged[eid] = {"id": eid, "title": x["title"] or c.get("title", ""), "date": x["date"], "end": x.get("end", x["date"]),
                        "type": x.get("type", ""), "level": x.get("level") or c.get("level", ""), "venue": c.get("venue", ""),
-                       "organiser": x["organiser"], "match": x["organiser"] + " | " + c.get("organiser", "") + " | " + c.get("listed_org", "")}
+                       "organiser": x["organiser"], "match": x["organiser"] + " | " + c.get("organiser", "") + " | " + c.get("listed_org", ""),
+                       **sdg_fields(x, c)}
     for eid, ev in cache.items():
         if eid in merged:
             continue
@@ -267,7 +302,7 @@ def main():
         merged[eid] = {"id": eid, "title": ev["title"], "date": d.isoformat(), "end": d.isoformat(), "type": "",
                        "level": ev.get("level", ""), "venue": ev.get("venue", ""),
                        "organiser": ev.get("organiser") or ev["listed_org"],
-                       "match": ev.get("organiser", "") + " | " + ev["listed_org"]}
+                       "match": ev.get("organiser", "") + " | " + ev["listed_org"], **sdg_fields({}, ev)}
     out = []
     for ev in merged.values():
         if ev["date"] < START_DATE.isoformat():
