@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612071500">
+<meta name="build" content="202612072130">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -627,6 +627,7 @@ footer a { color: var(--a1); }
           <button type="button" role="menuitem" data-r="level"><b>State, National &amp; International events</b><span>Events above college level</span></button>
           <button type="button" role="menuitem" data-r="cats"><b>Organisation type summary</b><span>Clubs &amp; Cells, Professional Bodies and others, side by side</span></button>
           <button type="button" role="menuitem" data-r="list"><b>Full event list</b><span>Every event, month by month</span></button>
+          <button type="button" role="menuitem" data-r="sdg"><b>SDG report</b><span>Events by Sustainable Development Goal, by organisation, and mappings to review</span></button>
           <button type="button" role="menuitem" data-r="check"><b>Event entries to check</b><span>Missing or unclear details, by organisation – to send to clubs</span></button>
           <p class="hint">Each report uses the year, semester and filters selected above, and counts events held up to today.</p>
         </div></div>
@@ -1951,6 +1952,7 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
     cats: { title: 'Organisation Type Summary', file: 'organisation-types' },
     list: { title: 'Full Event List', file: 'event-list' },
     check: { title: 'Event Entries to Check', file: 'entries-to-check' },
+    sdg: { title: 'SDG Report', file: 'sdg-report' },
   };
   function specReport(kind) {
     const R = REPORTS[kind]; if (!R) return null;
@@ -2045,6 +2047,34 @@ ${rows.map((r, i) => `<tr><td>${i + 1}</td><td><span class="cw">${logo(r.club)}<
       blocks.push({ h: 'By organisation', table: { head: ['Organisation', 'Type missing / Others', 'Possible duplicates', 'Date problems', 'SDG mapping', 'Total'], rows: orgs.map(([c, l]) => [c, k2(l, ['notype', 'others']), k2(l, ['dup']), k2(l, ['dates', 'title']), k2(l, ['sdg', 'sdgnone']), l.length]), num: [1, 2, 3, 4, 5], bold: [5], club: 0 }, note: ql.length ? 'An event run jointly appears under each organisation named on it.' : 'Every event entry looks complete.' });
       if (orgs.length) blocks.push({ pb: true });
       orgs.forEach(([c, l]) => blocks.push({ h: `${c} · ${l.length} entr${l.length === 1 ? 'y' : 'ies'}`, table: { head: ['Date', 'Event', 'Event type', 'What to check'], rows: l.map((r) => [fmtDate(r.e.date), r.e.title || '(no title)', r.e.type || '–', r.issues.map((x) => x.text).join('\n')]), w: { 0: 22, 2: 30, 3: 62 }, small: true } }));
+    } else if (kind === 'sdg') {
+      const gl = (e) => (e.sdgs || []).filter((n) => n !== 'none').map(Number);
+      const goals = SDG.length ? SDG.map((g) => g.n) : d3.range(1, 18);
+      const gname = (n) => `SDG ${n} ${sdgName(n)}`;
+      const mapped = evs.filter((e) => gl(e).length), pm = prevEvs ? prevEvs.filter((e) => gl(e).length) : null;
+      const st = (k) => evs.filter((e) => (e.sdgc || {}).status === k);
+      const review = st('mismatch'), noneL = st('none'), notc = st('notconnected');
+      const gRows = goals.map((n) => { const l = mapped.filter((e) => gl(e).includes(n)); return { n, l, orgs: new Set(l.flatMap((e) => e.clubs)), prev: pm ? pm.filter((e) => gl(e).includes(n)).length : null }; });
+      const covered = gRows.filter((r) => r.l.length), top = gRows.slice().sort((a, b) => b.l.length - a.l.length)[0];
+      kpis = [['Events with SDGs', `${mapped.length} of ${fmtN(evs.length)}`, pct(mapped.length, evs.length) + ' of events held' + (pm ? ` · ${chg(mapped.length, pm.length)} vs last year` : '')],
+        ['Goals covered', `${covered.length} of 17`, covered.length < 17 ? 'goals with at least one event' : 'every goal has an event'],
+        ['Most supported', top && top.l.length ? gname(top.n) : '–', top && top.l.length ? top.l.length + ' events' : ''],
+        ['Mappings to review', review.length, 'SDG does not seem to match the event'],
+        ['No SDG mapped', noneL.length, notc.length ? `${notc.length} more marked "not connected"` : '']];
+      blocks.push({ h: 'Events by goal', bars: gRows.map((r) => ({ label: gname(r.n), n: r.l.length, sub: pct(r.l.length, mapped.length) })), note: 'Share = of the events with SDGs mapped. An event can support more than one goal, so the numbers add up to more than the total.' });
+      blocks.push({ h: 'Goals', table: { head: ['Goal', 'Events', 'Share'].concat(prevEvs ? ['Last year', 'Change'] : []).concat(['Organisations', 'Organisations with the most events']),
+        rows: gRows.map((r) => { const po = perOrg(r.l).slice(0, 3).map(([c, n]) => `${c} (${n})`).join(', '); return [gname(r.n), r.l.length, pct(r.l.length, mapped.length)].concat(prevEvs ? [r.prev, chg(r.l.length, r.prev)] : []).concat([r.orgs.size, po || '–']); }),
+        num: prevEvs ? [1, 2, 3, 4, 5] : [1, 2, 3], bold: [1], small: true, w: { 0: 48 } }, note: cmpNote });
+      const orgRows = CLUBS.map((c) => { const l = evs.filter((e) => e.clubs.includes(c)), m = l.filter((e) => gl(e).length), gs = d3.rollups(m.flatMap(gl), (v) => v.length, (n) => n).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+        return [c, l.length, m.length, pct(m.length, l.length), gs.length, gs.slice(0, 4).map(([n, k]) => `${n} (${k})`).join(', ') || '–', l.filter((e) => (e.sdgc || {}).status === 'mismatch').length]; })
+        .filter((r) => r[1]).sort((a, b) => b[2] - a[2] || b[1] - a[1] || a[0].localeCompare(b[0]));
+      blocks.push({ pb: true });
+      blocks.push({ h: 'By organisation', table: { head: ['Organisation', 'Events', 'With SDGs', 'Share', 'Goals', 'Main goals (events)', 'To review'], rows: orgRows, num: [1, 2, 3, 4, 6], bold: [2], club: 0, small: true, w: { 5: 36 } }, note: 'Main goals are shown by number, e.g. "4 (6)" = SDG 4, six events. Only organisations that held events in the period are listed.' });
+      const why = (e) => { const c = e.sdgc || {}; return (c.bad || []).map((n) => 'SDG ' + n).join(', ') + ((c.suggest || []).length ? '\nCloser match may be: ' + c.suggest.map(gname).join(', ') : ''); };
+      blocks.push({ pb: true });
+      blocks.push({ h: `Mappings to review (${review.length})`, table: { head: ['Date', 'Event', 'Organised by', 'SDGs mapped', 'Does not seem to fit'], rows: review.map((e) => [dateTxt(e), e.title, e.clubs.join(', '), gl(e).join(', '), why(e)]), w: { 0: 22, 2: 36, 3: 22, 4: 44 }, small: true },
+        note: 'Found by an automatic check that compares each event\'s title, description and objective with the 17 goals. It is a prompt to look again, not a final judgement.' });
+      covered.forEach((r) => blocks.push({ h: `${gname(r.n)} · ${r.l.length} event${r.l.length === 1 ? '' : 's'}`, table: { head: ['Date', 'Event', 'Organised by', 'Event type'], rows: r.l.map((e) => [dateTxt(e), e.title, e.clubs.join(', '), typeName(e)]), w: { 0: 25, 2: 44, 3: 30 }, small: true } }));
     } else if (kind === 'list') {
       const months = d3.groups(evs, (e) => e.date.slice(0, 7));
       kpis = [['Events', fmtN(evs.length), 'held in the period'], ['Organisations', new Set(evs.flatMap((e) => e.clubs)).size, 'held at least one event'], ['Months', months.length, 'with events'], ['Busiest month', months.length ? d3.utcFormat('%B %Y')(new Date(d3.greatest(months, (m) => m[1].length)[0] + '-01T00:00:00Z')) : '–', months.length ? d3.greatest(months, (m) => m[1].length)[1].length + ' events' : '']];
