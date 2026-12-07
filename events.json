@@ -2921,5 +2921,61 @@
 ],
 "title": "Student Training & Enrichment Program (STEP)",
 "venue": "St. Francis Assisi EM High School, Athani"
+},
+"61635D6154": {
+"date_text": "8Dec2026",
+"id": "61635D6154",
+"level": "College",
+"listed_day": "2026-12-09",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
+"organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "StopVerse - Make A Difference (MAD) Day 3 and 4",
+"venue": "KE Block LH1"
+},
+"61635D6155": {
+"date_text": "7Dec2026",
+"id": "61635D6155",
+"level": "College",
+"listed_day": "2026-12-07",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgs": [
+"Decent Work"
+],
+"title": "Karamtara Placement Drive",
+"venue": "multimedia hall"
+},
+"61635D6156": {
+"date_text": "7Dec2026",
+"id": "61635D6156",
+"level": "Department",
+"listed_day": "2026-12-07",
+"listed_org": "Dept EEE",
+"organiser": "Dept EEE",
+"sdgs": [
+"Quality Education",
+"Clean Energy",
+"Industry & Innovation",
+"Sustainable Cities"
+],
+"title": "FDP on AI-Driven Futuristic Smart Grid for Sustainable Energy",
+"venue": "Virtual"
+},
+"61635D6157": {
+"date_text": "11Dec2026",
+"id": "61635D6157",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
+"organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council (IIC)",
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Startup Cocktail - Make A Difference (MAD) Day 5",
+"venue": "Lecture Auditorium 1, KE Block 4th Floor"
 }
 }
