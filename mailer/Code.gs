@@ -426,7 +426,36 @@ function writePublic_() {
 }
 
 /** Add a new club/body to the dashboard (applied at the dashboard's next daily update). */
-function api_addClub(name, type, aliases, logo) {
+const MAIL_OK_ = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+/** Clean a club's contacts: faculty [{name,email}] + club email. Throws on a bad email. */
+function cleanContacts_(faculty, clubEmail) {
+  const fac = (faculty || []).map((f) => ({ name: String((f && f.name) || '').replace(/\s+/g, ' ').trim().slice(0, 80), email: String((f && f.email) || '').trim().toLowerCase() }))
+    .filter((f) => f.name || f.email).slice(0, 6);
+  fac.forEach((f) => { if (!MAIL_OK_(f.email)) throw new Error('Please enter a valid email ID for ' + (f.name || 'each faculty coordinator') + '.'); if (!f.name) throw new Error('Please enter the name of the coordinator with email ' + f.email + '.'); });
+  const ce = String(clubEmail || '').trim().toLowerCase();
+  if (ce && !MAIL_OK_(ce)) throw new Error('Please enter a valid club email ID.');
+  return { fac, ce };
+}
+/** Replace one club's rows in the Coordinators tab (other clubs are untouched). */
+function writeContacts_(club, c) {
+  const sh = sheet_().getSheetByName('Coordinators'); const n = sh.getLastRow();
+  const keep = n > 1 ? sh.getRange(2, 1, n - 1, 5).getValues().filter((r) => String(r[0]).trim() && rn_(String(r[0]).trim()) !== club) : [];
+  c.fac.forEach((f) => keep.push([club, 'Faculty', f.name, f.email, new Date()]));
+  if (c.ce) keep.push([club, 'Club', '', c.ce, new Date()]);
+  if (n > 1) sh.getRange(2, 1, n - 1, 5).clearContent();
+  if (keep.length) sh.getRange(2, 1, keep.length, 5).setValues(keep);
+}
+/** Set the faculty coordinators and club email ID of one club. */
+function api_setClubContacts(club, faculty, clubEmail) {
+  const me = guard_();
+  club = String(club || '').trim(); if (!club) throw new Error('Choose a club.');
+  const c = cleanContacts_(faculty, clubEmail);
+  writeContacts_(club, c);
+  log_([[new Date(), me, club, '—', '—', '—', 'Contacts updated (' + c.fac.length + ' faculty' + (c.ce ? ' + club email' : '') + ')', 'EDIT']]);
+  writePublic_();
+  return readCoordinators_();
+}
+function api_addClub(name, type, aliases, logo, faculty, clubEmail) {
   const me = guard_();
   name = String(name || '').replace(/\s+/g, ' ').trim();
   if (name.length < 2 || name.length > 80) throw new Error('Please enter the club name (2–80 characters).');
@@ -437,10 +466,12 @@ function api_addClub(name, type, aliases, logo) {
   const existing = readClubs_();
   if (existing.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.action === 'Add')) throw new Error(name + ' is already in the list of added clubs.');
   if (data_().clubs.some((c) => c.toLowerCase() === name.toLowerCase()) && !existing.some((c) => c.name.toLowerCase() === name.toLowerCase() && c.action === 'Hide')) throw new Error(name + ' is already on the dashboard.');
+  const contacts = cleanContacts_(faculty, clubEmail);
   if (logo) setLogo_(name, logo);
   sh.appendRow([name, 'Add', type, list.join('; '), me, new Date()]);
+  if (contacts.fac.length || contacts.ce) writeContacts_(name, contacts);
   writePublic_();
-  return readClubs_();
+  return { clubs: readClubs_(), coordinators: readCoordinators_() };
 }
 /** Hide an existing club from the dashboard (its past events stay in the data but it is no longer listed). */
 function api_hideClub(name) {

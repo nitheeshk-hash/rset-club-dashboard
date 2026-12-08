@@ -71,6 +71,14 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     </div>
     <p class="small muted" style="margin:10px 0 0">The sheet needs a <b>Club</b> column and one or more <b>email</b> columns. An email column whose heading mentions “club” (e.g. “Club email ID”) is the club’s own email; other email columns are faculty coordinators. Several rows per club are fine.</p>
     <div id="missing" class="small muted" style="margin-top:8px"></div>
+    <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px">
+      <b>Add or change one club’s contacts</b>
+      <p class="small muted" style="margin:4px 0 8px">No need to upload the whole sheet for one club. Pick the club, enter its faculty coordinators and the club’s own email ID, and save. Only this club’s contacts are replaced.</p>
+      <label class="small muted">Club / organisation</label>
+      <div class="row" style="margin-top:4px"><select id="ec-club" style="flex:1;min-width:200px"></select></div>
+      <div id="ec-box" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="ec-save">Save contacts</button></div>
+    </div>
     <div class="row" style="margin-top:12px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px">
       <label class="chk small"><input type="checkbox" id="sh-fac"> <b>Show faculty coordinator names on the public dashboard</b></label>
       <span class="small muted">Names only – email IDs (faculty or club) are never shown. The dashboard picks up changes at its next daily update.</span>
@@ -180,6 +188,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
         <p class="small muted" style="margin:6px 0 0">Events are counted for this club when the organiser on Events @ RSET contains one of these names (or the club name itself). Use the exact name the club uses – a general word like “Robotics” would also match other organisers.</p>
         <label class="small muted" style="display:block;margin-top:8px">Logo (optional – PNG or JPG; square, on a white or transparent background works best)</label>
         <div class="row" style="margin-top:4px"><input type="file" id="nc-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="nc-prev" alt="" style="display:none;height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff"></div>
+        <div style="margin-top:10px" id="nc-box"></div>
         <div class="row" style="margin-top:10px"><button class="pri" id="nc-add">Add club</button></div>
       </div>
       <div>
@@ -262,7 +271,7 @@ async function load() {
   renderDates();
   $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
-  renderCoord(); renderClubs();
+  renderCoord(); renderClubs(); renderEc();
 }
 // ---------- exam and holiday dates ----------
 const DT_KIND = { exam: 'Exams', holiday: 'Holiday', break: 'Vacation', other: 'Other note' };
@@ -516,11 +525,61 @@ $('lg-del').addEventListener('click', async () => {
   if (!confirm('Remove the uploaded logo of ' + club + '?')) return;
   try { ST.logos = await run('api_setLogo', club, ''); renderLogos(); $('lg-club').value = club; toast('Logo removed.'); } catch (e) { toast(e.message, 7000); }
 });
+// ---------- contacts editor (faculty coordinators + club email) ----------
+function contactEditor(box) {
+  box.innerHTML = '<label class="small muted">Faculty coordinators (optional) – name and email ID</label><div class="ce-rows"></div>'
+    + '<button type="button" class="ce-more" style="margin-top:6px;padding:5px 12px">+ Add another coordinator</button>'
+    + '<label class="small muted" style="display:block;margin-top:8px">Club email ID (optional)</label><input type="email" class="ce-club" placeholder="e.g. club@rajagiritech.edu.in">'
+    + '<p class="small muted" style="margin:6px 0 0">Kept in the private Google Sheet and used for status emails. Email IDs never appear on the public dashboard.</p>';
+  const rows = box.querySelector('.ce-rows');
+  const add = (f) => {
+    const r = el('div', 'row'); r.style.marginTop = '4px'; r.style.flexWrap = 'nowrap';
+    const n = el('input'); n.type = 'text'; n.placeholder = 'Name, e.g. Dr. A. B. Name'; n.value = (f && f.name) || ''; n.className = 'ce-n'; n.maxLength = 80; n.style.flex = '1';
+    const m = el('input'); m.type = 'email'; m.placeholder = 'name@rajagiritech.edu.in'; m.value = (f && f.email) || ''; m.className = 'ce-m'; m.style.flex = '1.2';
+    const x = el('button', 'danger', '×'); x.type = 'button'; x.title = 'Remove'; x.style.padding = '4px 10px';
+    x.addEventListener('click', () => { r.remove(); if (!rows.children.length) add(); });
+    r.append(n, m, x); rows.append(r);
+  };
+  box.querySelector('.ce-more').addEventListener('click', () => add());
+  return {
+    set(fac, clubEmail) { rows.innerHTML = ''; (fac && fac.length ? fac : [null]).forEach(add); box.querySelector('.ce-club').value = clubEmail || ''; },
+    get() {
+      const fac = [...rows.children].map((r) => ({ name: r.querySelector('.ce-n').value.trim(), email: fixEmail(r.querySelector('.ce-m').value).email })).filter((f) => f.name || f.email);
+      const bad = fac.find((f) => !f.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email));
+      if (bad) throw new Error(bad.name ? 'Check the email ID of ' + bad.name + '.' : 'Enter the name of the coordinator with email ' + bad.email + '.');
+      const ce = fixEmail(box.querySelector('.ce-club').value).email;
+      if (ce && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ce)) throw new Error('Check the club email ID.');
+      return { fac, ce };
+    },
+  };
+}
+const NC = contactEditor($('nc-box')); NC.set();
+const EC = contactEditor($('ec-box'));
+function contactClubs() { return [...new Set(ST.clubs.map((c) => c.club).concat((ST.customClubs || []).filter((c) => c.action === 'Add').map((c) => c.name)))].sort((a, b) => a.localeCompare(b)); }
+function renderEc(keep) {
+  const cur = keep || $('ec-club').value;
+  $('ec-club').replaceChildren(...contactClubs().map((c) => { const has = ST.coordinators.some((x) => x.club === c); return new Option(c + (has ? '' : '  (no contact yet)'), c); }));
+  if (cur && contactClubs().includes(cur)) $('ec-club').value = cur;
+  fillEc();
+}
+function fillEc() {
+  const c = $('ec-club').value, mine = ST.coordinators.filter((x) => x.club === c);
+  EC.set(mine.filter((x) => x.role === 'Faculty').map((x) => ({ name: x.name, email: x.email })), (mine.find((x) => x.role === 'Club') || {}).email);
+}
+$('ec-club').addEventListener('change', fillEc);
+$('ec-save').addEventListener('click', async () => {
+  const club = $('ec-club').value; let v; try { v = EC.get(); } catch (e) { toast(e.message, 6000); return; }
+  if (!v.fac.length && !v.ce && !confirm('Remove all contacts of ' + club + '?')) return;
+  $('ec-save').disabled = true;
+  try { ST.coordinators = await run('api_setClubContacts', club, v.fac, v.ce); renderCoord(); renderClubs(); renderEc(club); toast('Contacts saved for ' + club + '.', 5000); }
+  catch (e) { toast(e.message, 7000); }
+  $('ec-save').disabled = false;
+});
 function renderCustom() {
   const L = ST.customClubs || [];
   $('cc-list').replaceChildren(...(L.length ? L.map((c) => {
     const tr = el('tr'); const b = el('button', null, 'Undo'); b.style.padding = '4px 10px';
-    b.addEventListener('click', async () => { if (!confirm(`Undo "${c.action === 'Add' ? 'add' : 'hide'}" for ${c.name}?`)) return; try { ST.customClubs = await run('api_removeClubEntry', c.name, c.action); renderCustom(); toast('Done – the dashboard updates at 6 AM.'); } catch (e) { toast(e.message, 6000); } });
+    b.addEventListener('click', async () => { if (!confirm(`Undo "${c.action === 'Add' ? 'add' : 'hide'}" for ${c.name}?`)) return; try { ST.customClubs = await run('api_removeClubEntry', c.name, c.action); renderCustom(); renderEc(); toast('Done – the dashboard updates at 6 AM.'); } catch (e) { toast(e.message, 6000); } });
     const td = el('td'); td.append(b);
     tr.append(el('td', null, c.name), el('td', 'small', c.action === 'Add' ? `Added · ${c.type}${c.aliases ? ' · matches: ' + c.aliases : ''}` : 'Hidden'), td); return tr;
   }) : [(() => { const tr = el('tr'); const td = el('td', 'small muted', 'Nothing added or hidden yet.'); td.colSpan = 3; tr.append(td); return tr; })()]));
@@ -528,7 +587,8 @@ function renderCustom() {
 $('nc-add').addEventListener('click', async () => {
   const name = $('nc-name').value.trim(); if (!name) { toast('Enter the club name.'); return; }
   $('nc-add').disabled = true;
-  try { const logo = await logoToPng($('nc-logo').files[0]); ST.customClubs = await run('api_addClub', name, $('nc-type').value, $('nc-alias').value, logo); if (logo) ST.logos = (ST.logos || []).concat([name]); $('nc-name').value = ''; $('nc-alias').value = ''; $('nc-logo').value = ''; $('nc-prev').style.display = 'none'; renderCustom(); renderLogos(); toast(name + ' added' + (logo ? ' with its logo' : '') + ' – it appears on the dashboard after the 6 AM update.', 6000); }
+  let v; try { v = NC.get(); } catch (e) { toast(e.message, 6000); $('nc-add').disabled = false; return; }
+  try { const logo = await logoToPng($('nc-logo').files[0]); const res = await run('api_addClub', name, $('nc-type').value, $('nc-alias').value, logo, v.fac, v.ce); ST.customClubs = res.clubs; ST.coordinators = res.coordinators; if (logo) ST.logos = (ST.logos || []).concat([name]); $('nc-name').value = ''; $('nc-alias').value = ''; $('nc-logo').value = ''; $('nc-prev').style.display = 'none'; NC.set(); renderCustom(); renderLogos(); renderCoord(); renderClubs(); renderEc(); toast(name + ' added' + (logo ? ' with its logo' : '') + (v.fac.length || v.ce ? ' and its contacts' : '') + ' – it appears on the dashboard after the 6 AM update.', 6000); }
   catch (e) { toast(e.message, 6000); }
   $('nc-add').disabled = false;
 });
