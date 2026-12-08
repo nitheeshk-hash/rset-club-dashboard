@@ -42,7 +42,6 @@ CLUBS = {
                    "Institutions Innovation Council", "Institution's Innovation Council"],
     "IEEE": ["IEEE SB", "IEEE Student Branch"],
     "IEEE Computer Society": ["IEEE CS"],
-    "IEEE CSKS": [],
     "IEEE PES": ["IEEE Power & Energy Society", "IEEE Power and Energy Society"],
     "IEEE SPS": ["IEEE Signal Processing Society"],
     "IEEE WIE": ["IEEE Women in Engineering"],
@@ -90,7 +89,7 @@ for _c in ["NSS", "NCC", "Arts Club", "Music Club", "RSET Choir", "Literary Foru
     CATEGORY[_c] = "Clubs & Cells"
 for _c in ["ASME", "CSI", "ACM Student Chapter", "ICI RSET Student Chapter", "IEEE RAS", "IEEE Computer Society", "IEEE SPS",
            "IEEE IAS", "IEEE PES", "IEEE", "IEEE WIE", "IEI", "IETE", "IIW", "ISA", "ISTE", "SAE", "ISHRAE",
-           "Kerala Management Association", "BIS Students Chapter", "IEEE CSKS", "IIW India Cochin Branch",
+           "Kerala Management Association", "BIS Students Chapter", "IIW India Cochin Branch",
            "Bureau of Indian Standards (BIS)", "IMA"]:
     CATEGORY[_c] = "Professional Bodies"
 for _c in ["IEDC & IIC", "Rajagiri ORBIIT"]:
