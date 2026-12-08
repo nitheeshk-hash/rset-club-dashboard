@@ -3119,6 +3119,33 @@
 "title": "Student Training & Enrichment Program (STEP)",
 "venue": "St. Francis Assisi EM High School, Athani"
 },
+"61635D6150": {
+"date_text": "8Dec2026",
+"id": "61635D6150",
+"level": "College",
+"listed_day": "2026-12-08",
+"listed_org": "Dept AD",
+"organiser": "Dept AD",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"school",
+"research scholar",
+"phd"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "PhD viva-voce examination of Ms Anitha M A",
+"venue": "Sunya Lab"
+},
 "61635D6151": {
 "date_text": "7Dec2026",
 "id": "61635D6151",
@@ -3153,7 +3180,7 @@
 "date_text": "8Dec2026",
 "id": "61635D6154",
 "level": "College",
-"listed_day": "2026-12-09",
+"listed_day": "2026-12-08",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "sdgc": {
