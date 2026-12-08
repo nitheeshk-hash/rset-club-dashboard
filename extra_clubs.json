@@ -1,4 +1,10 @@
 {
- "add": [],
+ "add": [
+  {
+   "name": "MuLearn",
+   "category": "Clubs & Cells",
+   "aliases": []
+  }
+ ],
  "hide": []
 }

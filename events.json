@@ -3176,6 +3176,61 @@
 "title": "FrameIT",
 "venue": "Online"
 },
+"61635D6152": {
+"date_text": "11Dec2026",
+"id": "61635D6152",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "IEEE",
+"organiser": "IEEE • IAS",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Circuit Craft",
+"venue": "Signals & Systems Lab"
+},
+"61635D6153": {
+"date_text": "11Dec2026",
+"id": "61635D6153",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Literary Forum",
+"organiser": "Literary Forum",
+"sdgc": {
+"bad": [
+10
+],
+"per": {
+"10": "no",
+"3": "fits",
+"4": "fits"
+},
+"status": "mismatch",
+"suggest": [],
+"v": 1,
+"why": {
+"4": [
+"skills",
+"literary",
+"reading"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Quality Education",
+"Reduced Inequalities"
+],
+"title": "A Story Quest",
+"venue": "Riverine (Steag)"
+},
 "61635D6154": {
 "date_text": "8Dec2026",
 "id": "61635D6154",
