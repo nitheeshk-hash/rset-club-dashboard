@@ -4,7 +4,14 @@ on:
   schedule:
     - cron: "17 0 * * *"   # 5:47 AM India time (off the busy top of the hour)
     - cron: "17 7 * * *"   # 12:47 PM India time – backup in case GitHub skips the morning run
-  workflow_dispatch: {}     # lets you run it by hand from the Actions tab
+    - cron: "47 1 1 * *"   # 7:17 AM India time on the 1st of every month – re-checks the whole past year
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+    inputs:
+      mode:
+        description: "How far back to re-check the RSET website (daily = last 45 days, yearly = past year)"
+        default: daily
+        type: choice
+        options: [daily, yearly]
 
 permissions:
   contents: write
@@ -16,7 +23,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +39,7 @@ jobs:
       - name: Club list changes and coordinator names (from the Club Mailer's published names tab)
         run: python3 names.py || true
       - name: Collect events from the RSET website
-        run: python3 scrape.py   # last 45 days + upcoming only, to keep the load on the college site light
+        run: python3 scrape.py ${{ (inputs.mode == 'yearly' || github.event.schedule == '47 1 1 * *') && '--weekly' || '' }}   # daily: last 45 days + upcoming; monthly: past year
       - name: Publish new data to the website
         run: |
           cp data.json docs/data.json
