@@ -15571,6 +15571,40 @@
 "title": "Startup Cocktail - Make A Difference (MAD) Day 5",
 "venue": "Lecture Auditorium 1, KE Block 4th Floor"
 },
+"61635D615C": {
+"date_text": "14Dec2026",
+"id": "61635D615C",
+"level": "College",
+"listed_day": "2026-12-14",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
+"organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"participants",
+"hands-on"
+],
+"9": [
+"innovation",
+"technical",
+"engineering",
+"ai"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "The Matrix - Make A Difference (MAD) Day 6 & 7",
+"venue": "Signal Processing Lab"
+},
 "61635D615D": {
 "date_text": "7Sep2026",
 "id": "61635D615D",
@@ -15590,5 +15624,110 @@
 ],
 "title": "From Classroom to Career",
 "venue": "Online"
+},
+"61635D6251": {
+"date_text": "11Dec2026",
+"id": "61635D6251",
+"level": "Department",
+"listed_day": "2026-12-11",
+"listed_org": "RSET",
+"organiser": "RSET • TEDxRSET",
+"sdgc": {
+"per": {
+"17": "fits",
+"4": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Quality Education",
+"Partnerships"
+],
+"title": "GPS: Guess, Play, Seek (Campus Treasure Hunt)",
+"venue": "RSET"
+},
+"61635D6253": {
+"date_text": "11Dec2026",
+"id": "61635D6253",
+"level": "Department",
+"listed_day": "2026-12-11",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • Career Guidance cell of ECE",
+"sdgc": {
+"per": {
+"4": "fits",
+"8": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"session",
+"skills"
+],
+"8": [
+"placement",
+"career"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Decent Work"
+],
+"title": "PLACEMENT EDGE Prepare. Practise. Perform. description",
+"venue": "GALLERY HALL"
+},
+"61635D6256": {
+"date_text": "11Dec2026",
+"id": "61635D6256",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgc": {
+"bad": [
+16
+],
+"per": {
+"16": "no"
+},
+"status": "mismatch",
+"suggest": [],
+"v": 1
+},
+"sdgs": [
+"Peace & Justice"
+],
+"title": "GPS: Guess, Play, Seek - TedX RSET Pre Event 1",
+"venue": "RSET Campus"
+},
+"61635D6257": {
+"date_text": "12Dec2026",
+"id": "61635D6257",
+"level": "Inter-College",
+"listed_day": "2026-12-12",
+"listed_org": "Institutions Innovation Council (IIC)",
+"organiser": "Institutions Innovation Council (IIC) • Innovation and Entrepreneurship Development Center (IEDC)",
+"sdgc": {
+"per": {
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"9": [
+"innovation",
+"idea",
+"ideas"
+]
+}
+},
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Spark The Idea - Session 1 - Start It Up Edition III",
+"venue": "KE Seminar Hall"
 }
 }
