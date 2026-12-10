@@ -15626,26 +15626,21 @@
 "venue": "Online"
 },
 "61635D6251": {
-"date_text": "11Dec2026",
+"date_text": "10Dec2026",
 "id": "61635D6251",
-"level": "Department",
+"level": "",
 "listed_day": "2026-12-11",
 "listed_org": "RSET",
-"organiser": "RSET • TEDxRSET",
+"organiser": "",
 "sdgc": {
-"per": {
-"17": "fits",
-"4": "fits"
-},
-"status": "aligned",
+"note": "No SDG has been mapped.",
+"status": "none",
+"suggest": [],
 "v": 1
 },
-"sdgs": [
-"Quality Education",
-"Partnerships"
-],
+"sdgs": [],
 "title": "GPS: Guess, Play, Seek (Campus Treasure Hunt)",
-"venue": "RSET"
+"venue": ""
 },
 "61635D6253": {
 "date_text": "11Dec2026",
