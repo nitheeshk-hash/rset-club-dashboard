@@ -15642,6 +15642,33 @@
 "title": "GPS: Guess, Play, Seek (Campus Treasure Hunt)",
 "venue": ""
 },
+"61635D6252": {
+"date_text": "11Dec2026",
+"id": "61635D6252",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Electronauts",
+"organiser": "Electronauts • ECE Department",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"skills",
+"competition",
+"participants"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Frame It!",
+"venue": "Basketball court"
+},
 "61635D6253": {
 "date_text": "11Dec2026",
 "id": "61635D6253",
@@ -15724,5 +15751,194 @@
 ],
 "title": "Spark The Idea - Session 1 - Start It Up Edition III",
 "venue": "KE Seminar Hall"
+},
+"61635D625C": {
+"date_text": "11Dec2026",
+"id": "61635D625C",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Film Club",
+"organiser": "Film Club • NA",
+"sdgc": {
+"per": {
+"10": "weak"
+},
+"status": "weak",
+"suggest": [
+4,
+11
+],
+"v": 1,
+"weak": [
+10
+],
+"why": {
+"11": [
+"film"
+],
+"4": [
+"knowledge",
+"puzzles"
+]
+}
+},
+"sdgs": [
+"Reduced Inequalities"
+],
+"title": "Latveria: The 616 Convergence",
+"venue": "Basketball Court"
+},
+"61635D625D": {
+"date_text": "11Dec2026",
+"id": "61635D625D",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Electronauts",
+"organiser": "Electronauts • ECE Department",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"competition",
+"participants",
+"awareness",
+"puzzles"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "CIRCUIT SLEUTH",
+"venue": "LH 19, S4 ECA"
+},
+"61635D6354": {
+"date_text": "11Dec2026",
+"id": "61635D6354",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Mathematics Club",
+"organiser": "Mathematics Club • Department of Mathematics, RSET",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"skills"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "NUMERUSH – A Race Against Numbers",
+"venue": "LH 26, Main Block"
+},
+"61635D6355": {
+"date_text": "10Dec2026",
+"id": "61635D6355",
+"level": "College",
+"listed_day": "2026-12-10",
+"listed_org": "NDLI Club",
+"organiser": "NDLI Club • IEEE",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"training",
+"session",
+"participants",
+"hands-on"
+],
+"9": [
+"research"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "IEEE Xplore & EBSCO eBooks – Academic Research Database Training",
+"venue": "Online- Zoom Platform"
+},
+"61635D6356": {
+"date_text": "11Dec2026",
+"id": "61635D6356",
+"level": "Department",
+"listed_day": "2026-12-11",
+"listed_org": "CyberBlitz",
+"organiser": "CyberBlitz",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"training",
+"session",
+"skills",
+"quiz"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "AptiQuest: Aptitude Training Session",
+"venue": "LH 1"
+},
+"61635D6357": {
+"date_text": "11Dec2026",
+"id": "61635D6357",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "IEEE",
+"organiser": "IEEE • Power and Energy Society (PES)",
+"sdgc": {
+"per": {
+"4": "fits",
+"8": "weak",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+8
+],
+"why": {
+"4": [
+"workshop",
+"learn",
+"hands-on",
+"awareness"
+],
+"9": [
+"ideas",
+"circuit"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation"
+],
+"title": "Hands-on workshop on PCB Design using KiCad",
+"venue": "Simulation Lab, 2nd Floor, KE Block"
 }
 }
