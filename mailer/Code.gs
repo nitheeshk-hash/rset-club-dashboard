@@ -109,7 +109,7 @@ function data_() {
   if (hit) return JSON.parse(hit);
   const txt = UrlFetchApp.fetch(DATA_URL + '?v=' + Date.now(), { muteHttpExceptions: false }).getContentText();
   const d = JSON.parse(txt);
-  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '', ld: e.lead || [], sg: e.sdgs || [], sc: e.sdgc || null })) };
+  const slim = { updated: d.updated, start: d.start, clubs: d.clubs, cats: d.categories || {}, events: d.events.map((e) => ({ i: e.id, d: e.date, t: e.title, c: e.clubs, y: e.type || '', l: e.level || '', v: e.venue || '', e: e.end || '', ld: e.lead || [], sg: e.sdgs || [], sc: e.sdgc || null })) };
   try { cache.put('data', JSON.stringify(slim), 600); } catch (e) { /* too big for cache – fine */ }
   return slim;
 }
@@ -380,6 +380,7 @@ function api_state() {
     attach: attach_(),
     lastRun: p.getProperty('LAST_RUN') ? JSON.parse(p.getProperty('LAST_RUN')) : null,
     quota: MailApp.getRemainingDailyQuota(),
+    clash: clashState_(),
     show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(), combine: combine_(), rem: remState_(), appreciate: appreciate_(),
     customClubs: readClubs_(), types: TYPES, logos: Object.keys(customLogos_()), dates: dates_(),
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
@@ -914,5 +915,101 @@ function sendAppreciations_(T) {
 function api_sendAppreciationTest(club) {
   const me = guard_(), S = stats_(), sm = S.per[club].sems[0];
   sendAppreciation_({ role: 'Faculty', name: 'Coordinator', clubs: [club] }, { label: 'Odd semester ' + S.ayLabel + ' (test)', winners: [{ club, n: sm.n, wk: sm.wk }] }, me);
+  return me;
+}
+
+
+// ---------------- venue clash emails ----------------
+// Twice a day (after the dashboard's 5:47 AM and 12:47 PM refresh) look at the next CLASH_DAYS days. When two or more
+// organisations list events at the same venue on the same day, email the faculty coordinators and club email IDs of all of
+// them once (copy to the Admin's Corner admins). Online venues never clash. A clash is emailed again only if it changes.
+const CLASH_DAYS = 30, CLASH_HOURS = [7, 13];
+function clashVenue_(v) { const n = String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); return !n || /\b(online|zoom|google meet|gmeet|meet|teams|webinar|virtual|youtube|live stream)\b/.test(n) ? '' : n; }
+function addDay_(d, n) { return Utilities.formatDate(new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5), 'UTC', 'yyyy-MM-dd'); }
+/** [{ key, venue, days: [..], evs: [{ i, d, e, t, c, v }] }] for the next CLASH_DAYS days. */
+function clashes_() {
+  const T = today_(), last = addDay_(T, CLASH_DAYS - 1), byDay = {};
+  data_().events.forEach((e) => {
+    const end = e.e && e.e > e.d ? (e.e < addDay_(e.d, 13) ? e.e : addDay_(e.d, 13)) : e.d;
+    for (let d = e.d; d <= end; d = addDay_(d, 1)) { if (d < T || d > last) continue; (byDay[d] = byDay[d] || []).push(e); }
+  });
+  const found = {};
+  Object.keys(byDay).sort().forEach((d) => {
+    const g = {};
+    byDay[d].forEach((e) => { const v = clashVenue_(e.v); if (v) (g[v] = g[v] || []).push(e); });
+    Object.keys(g).forEach((v) => {
+      const evs = g[v].filter((e, k, a) => a.findIndex((x) => (x.i || x.t + x.d) === (e.i || e.t + e.d)) === k);
+      if (evs.length < 2) return;
+      const clubs = {}; evs.forEach((e) => e.c.forEach((c) => { clubs[c] = 1; }));
+      if (Object.keys(clubs).length < 2) return;  // one organisation's own events – not a clash between organisations
+      const key = v + '|' + evs.map((e) => e.i || e.t).sort().join(',');
+      (found[key] = found[key] || { key: key, venue: evs[0].v, days: [], evs: evs }).days.push(d);
+    });
+  });
+  return Object.keys(found).map((k) => found[k]);
+}
+function clashState_() {
+  const p = props_();
+  return { on: ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'clashRun'), last: p.getProperty('CLASH_LAST') || '', upcoming: clashes_().length };
+}
+function api_setClashEmails(on) {
+  const me = guard_(), has = clashState_().on;
+  if (!!on !== has) {
+    if (me !== owner_()) throw new Error('Only ' + owner_() + ' can switch clash emails on or off, so that they are sent from that account.');
+    ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'clashRun').forEach((t) => ScriptApp.deleteTrigger(t));
+    if (on) CLASH_HOURS.forEach((h) => ScriptApp.newTrigger('clashRun').timeBased().everyDays(1).atHour(h).nearMinute(15).inTimezone('Asia/Kolkata').create());
+  }
+  return clashState_();
+}
+/** Faculty coordinators + club email IDs of the given organisations (always both, whatever the monthly-email roles are). */
+function clashRecipients_(clubs) {
+  const set = {}; clubs.forEach((c) => { set[rn_(c)] = 1; });
+  const out = [];
+  readCoordinators_().filter((c) => set[c.club] && (c.role === 'Faculty' || c.role === 'Club')).forEach((c) => { if (out.indexOf(c.email) < 0) out.push(c.email); });
+  return out;
+}
+function sendClash_(c, to, cc, test) {
+  const clubs = []; c.evs.forEach((e) => e.c.forEach((x) => { if (clubs.indexOf(x) < 0) clubs.push(x); }));
+  const when = fd_(c.days[0]) + (c.days.length > 1 ? ' (and ' + (c.days.length - 1) + ' more day' + (c.days.length > 2 ? 's' : '') + ')' : '');
+  const dates = (e) => fd_(e.d) + (e.e && e.e > e.d ? ' – ' + fd_(e.e) : '');
+  const rowsHtml = c.evs.map((e) => '<tr><td style="padding:10px 12px;border-bottom:1px solid #eef2f7;vertical-align:top"><b>' + h_(e.c.join(', ')) + '</b></td><td style="padding:10px 12px;border-bottom:1px solid #eef2f7">' + h_(e.t) + '<div style="font-size:12px;color:#64748b">' + h_(dates(e)) + '</div></td></tr>').join('');
+  const listTxt = c.evs.map((e) => '- ' + e.c.join(', ') + ': ' + e.t + ' (' + dates(e) + ')');
+  const html = frame_({ eyebrow: 'Venue clash', title: h_(c.venue), sub: when + ' · Events @ RSET', accent: '#dc2626',
+    rows: (test ? para_('<p style="margin:0;padding:10px 12px;background:#eef2ff;border-radius:10px;font-size:13px">Test copy – the real email goes to: ' + h_(to.join(', ') || 'no coordinators on record') + '</p>') : '')
+      + para_('<p style="margin:0 0 12px">Dear Coordinators,</p><p style="margin:0">The following events of ' + h_(clubs.join(' and ')) + ' are listed at the <b>same venue, ' + h_(c.venue) + '</b>, on <b>' + h_(when) + '</b>.</p>')
+      + '<tr><td style="padding:10px 26px"><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:12px;border-collapse:separate;font-size:14px">' + rowsHtml + '</table></td></tr>'
+      + para_('<p style="margin:0 0 10px">Please get in touch with each other (everyone concerned is copied on this email) and either agree on separate timings, or change the venue or date in RSMS so that Events @ RSET shows the correct details.</p><p style="margin:0;color:#64748b;font-size:13px">If the events are at different times and both can go ahead, no action is needed.</p>') });
+  const text = ['Dear Coordinators,', '', 'These events are listed at the same venue, ' + c.venue + ', on ' + when + ':', ''].concat(listTxt, ['', 'Please get in touch with each other and either agree on separate timings, or change the venue or date in RSMS so that Events @ RSET shows the correct details. If the events are at different times and both can go ahead, no action is needed.', '', props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF]);
+  const opts = { to: test ? test : to.join(','), subject: (test ? '[Test] ' : '') + 'Venue clash – ' + c.venue + ', ' + fd_(c.days[0]) + ': ' + clubs.join(' and '), body: text.join('\n'), htmlBody: html, name: props_().getProperty('SENDER_NAME') || SENDER_NAME };
+  if (!test && cc.length) opts.cc = cc.join(',');
+  MailApp.sendEmail(opts);
+  return clubs;
+}
+function clashRun() {
+  const p = props_(), T = today_();
+  CacheService.getScriptCache().remove('data');
+  const sent = JSON.parse(p.getProperty('CLASH_SENT') || '{}');
+  Object.keys(sent).forEach((k) => { if (sent[k].until < T) delete sent[k]; });
+  const admins = allowed_(), rows = []; let n = 0;
+  clashes_().forEach((c) => {
+    if (sent[c.key]) return;
+    const clubs = []; c.evs.forEach((e) => e.c.forEach((x) => { if (clubs.indexOf(x) < 0) clubs.push(x); }));
+    const to = clashRecipients_(clubs);
+    const cc = admins.filter((a) => to.indexOf(a) < 0);
+    if (!to.length) { rows.push([new Date(), 'Automatic (clash)', clubs.join(', '), '', '', '', 'Venue clash – ' + c.venue + ', ' + fd_(c.days[0]), 'NOT SENT: no coordinators on record']); if (cc.length) { try { sendClash_(c, [], [], cc.join(',')); } catch (e) { } } sent[c.key] = { until: c.days[c.days.length - 1] }; return; }
+    try { sendClash_(c, to, cc, ''); n++; sent[c.key] = { until: c.days[c.days.length - 1] };
+      rows.push([new Date(), 'Automatic (clash)', clubs.join(', '), '', '', to.join(', '), 'Venue clash – ' + c.venue + ', ' + fd_(c.days[0]), 'SENT']); }
+    catch (e) { rows.push([new Date(), 'Automatic (clash)', clubs.join(', '), '', '', to.join(', '), 'Venue clash – ' + c.venue, 'FAILED: ' + (e.message || e)]); }
+  });
+  p.setProperty('CLASH_SENT', JSON.stringify(sent));
+  if (rows.length) log_(rows);
+  if (n) p.setProperty('CLASH_LAST', Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, h:mm a') + ' – ' + n + ' clash email' + (n === 1 ? '' : 's'));
+}
+/** Test: the first upcoming clash, sent only to me (shows who would get it). */
+function api_sendClashTest() {
+  const me = guard_(), list = clashes_();
+  if (!list.length) throw new Error('No venue clashes in the next ' + CLASH_DAYS + ' days – nothing to test with.');
+  const c = list[0], clubs = []; c.evs.forEach((e) => e.c.forEach((x) => { if (clubs.indexOf(x) < 0) clubs.push(x); }));
+  sendClash_(c, clashRecipients_(clubs), [], me);
   return me;
 }

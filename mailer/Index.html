@@ -159,6 +159,11 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
       <div class="row" style="margin-top:10px"><button id="rm-save">Save reminder settings</button><button id="rm-test">Reminder test to me</button><button id="ap-test">Appreciation test to me</button><span class="small muted" id="rm-last"></span></div>
       <p class="small muted" style="margin:6px 0 0">Tests use the organisation picked under “Preview or test one club” above. Appreciation emails are sent with the automatic monthly run, so that needs to be switched on.</p>
     </div>
+    <div style="margin-top:16px;padding:12px 14px;background:var(--soft);border:1px solid var(--line);border-radius:12px">
+      <label class="chk"><input type="checkbox" id="cl-on"> <b>Send venue clash emails automatically</b></label>
+      <p class="small muted" style="margin:6px 0 0">Checked every day at about 7:15 AM and 1:15 PM for the next 30 days. When two or more organisations list events at the same venue on the same day, one email goes to the faculty coordinators and club email IDs of all of them, with the admins copied. Each clash is emailed once; online venues are ignored.</p>
+      <div class="row" style="margin-top:10px"><button id="cl-save">Save</button><button id="cl-test">Clash test to me</button><span class="small muted" id="cl-last"></span></div>
+    </div>
   </section>
 
   <section class="card">
@@ -268,6 +273,7 @@ async function load() {
   renderCustom();
   renderLogos();
   renderRem();
+  renderClash();
   renderDates();
   $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
@@ -472,6 +478,15 @@ $('au-save').addEventListener('click', async () => {
   catch (e) { toast(e.message, 7000); }
   $('au-save').disabled = false;
 });
+function renderClash() {
+  const C = ST.clash || { on: false, last: '', upcoming: 0 };
+  $('cl-on').checked = C.on;
+  $('cl-last').textContent = [C.upcoming ? C.upcoming + ' clash' + (C.upcoming === 1 ? '' : 'es') + ' in the next 30 days' : 'No clashes in the next 30 days', C.last ? 'Last sent: ' + C.last : ''].filter(Boolean).join(' · ');
+}
+$('cl-save').addEventListener('click', async () => {
+  try { ST.clash = await run('api_setClashEmails', $('cl-on').checked); renderClash(); toast(ST.clash.on ? 'Venue clash emails are on.' : 'Venue clash emails are off.', 6000); } catch (e) { toast(e.message, 7000); }
+});
+$('cl-test').addEventListener('click', async () => { try { toast('Clash test sent to ' + await run('api_sendClashTest')); } catch (e) { toast(e.message, 7000); } });
 function renderRem() {
   const R = ST.rem || { on: false, months: [10, 3] }, M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   $('rm-months').replaceChildren(...[8, 9, 10, 11, 1, 2, 3, 4, 5, 6].map((m) => { const l = el('label', 'chk'); const c = el('input'); c.type = 'checkbox'; c.value = m; c.checked = R.months.includes(m); l.append(c, ' ' + M[m - 1]); return l; }));
