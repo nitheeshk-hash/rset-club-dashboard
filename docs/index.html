@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612081605">
+<meta name="build" content="202612101601">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -136,6 +136,28 @@ button, input, select { font: inherit; color: inherit; }
 .rep-btn .caret { margin-left: 2px; transition: transform .2s; } .rep-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
 .rep-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 340px; max-width: calc(100vw - 24px); padding: 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(11,22,48,.28); display: grid; gap: 2px; }
 .rep-menu[hidden] { display: none; }
+.al-btn { position: relative; }
+.al-btn .al-n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ef4444; color: #fff; font: 700 11px/18px Inter, sans-serif; text-align: center; box-shadow: 0 0 0 2px #0b1630; }
+.al-btn .al-n[hidden] { display: none; }
+.al-btn.ring svg { animation: al-ring 1.2s ease 2; transform-origin: 50% 10%; }
+@keyframes al-ring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .al-btn.ring svg { animation: none; } }
+.al-panel { position: fixed; z-index: 80; width: 400px; max-width: calc(100vw - 24px); max-height: min(72vh, 640px); overflow: auto; border-radius: 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(11,22,48,.32); }
+.al-panel[hidden] { display: none; }
+.al-head { position: sticky; top: 0; background: var(--panel); display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+.al-head b { font-size: 14.5px; }
+.al-head small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+.al-sec { padding: 10px 14px 2px; font: 700 11px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.al-item { display: grid; grid-template-columns: 10px 1fr; gap: 10px; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 9px 14px; cursor: pointer; border-radius: 0; }
+.al-item:hover, .al-item:focus-visible { background: var(--a1-soft); outline: none; }
+.al-item i { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; }
+.al-item i.high { background: #ef4444; } .al-item i.warn { background: #f59e0b; } .al-item i.info { background: #3b82f6; }
+.al-item b { display: block; font-size: 13.5px; }
+.al-item b .new { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #ef4444; color: #fff; font-size: 10.5px; vertical-align: 1px; }
+.al-item span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.al-foot { position: sticky; bottom: 0; background: var(--panel); display: flex; gap: 8px; justify-content: space-between; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.al-foot button { border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 6px 10px; font: 600 12px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.al-empty { padding: 22px 14px; color: var(--muted); font-size: 13px; text-align: center; }
 .rep-menu button { display: grid; gap: 2px; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: var(--ink); font: inherit; }
 .rep-menu button:hover, .rep-menu button:focus-visible { background: var(--a1-soft); outline: none; }
 .rep-menu b { font-size: 13.5px; font-weight: 600; } .rep-menu span { font-size: 12px; color: var(--muted); line-height: 1.35; }
@@ -574,6 +596,7 @@ footer a { color: var(--a1); }
 </head>
 <body>
 
+<div class="al-panel" id="al-panel" role="dialog" aria-label="Alerts" hidden></div>
 <header class="hero">
   <div class="aurora"></div>
   <div class="wrap">
@@ -587,6 +610,7 @@ footer a { color: var(--a1); }
       </div>
       <div class="hero-actions">
         <span class="live"><span class="pulse"></span>Updated <b id="synced">—</b></span>
+        <button class="icon-btn theme-btn al-btn" id="alerts" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="al-panel" title="Alerts – venue clashes and other important information"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Alerts</span><b class="al-n" id="al-n" hidden>0</b></button>
         <a class="icon-btn theme-btn" id="mailer" href="https://script.google.com/a/macros/rajagiritech.edu.in/s/AKfycbxfm8hPrsA-vjgOXYVghxIZTsh34vTGnKqdrqiDMguaFg6JcJcsvet7VdLmzM4S3KKC4Q/exec" target="_blank" rel="noopener" title="Admin's Corner – coordinators, emails, targets and clubs (RSET sign-in required)" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Admin's Corner</span></a>
         <a class="icon-btn theme-btn" href="?tv=1" target="_blank" rel="noopener" title="Notice-board (TV) mode – full-screen slideshow for a display screen" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>TV mode</span></a>
         <button class="icon-btn theme-btn" id="theme" type="button" aria-label="Theme">
@@ -2226,6 +2250,8 @@ ${sp.blocks.map(block).join('\n')}
   // ---------- Week + calendar ----------
   const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const vnorm = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  /** Venue key for clash checks; online venues (Zoom, Meet, Teams…) never clash. */
+  const clashVenue = (v) => { const n = vnorm(v); return !n || /\b(online|zoom|google meet|gmeet|meet|teams|webinar|virtual|youtube|live stream)\b/.test(n) ? '' : n; };
   function dayIndex() {
     const idx = new Map();
     PLANNED.forEach((e) => { const last = e.end && e.end > e.date ? (e.end < addDays(e.date, 13) ? e.end : addDays(e.date, 13)) : e.date; for (let d = e.date; d <= last; d = addDays(d, 1)) { if (!idx.has(d)) idx.set(d, []); idx.get(d).push(e); } });
@@ -2233,7 +2259,7 @@ ${sp.blocks.map(block).join('\n')}
   }
   function dayFlags(list) {
     const seen = new Map(); let venue = false;
-    list.forEach((e) => { const v = vnorm(e.venue); if (!v) return; if (seen.has(v) && seen.get(v) !== e.id) venue = true; seen.set(v, e.id); });
+    list.forEach((e) => { const v = clashVenue(e.venue); if (!v) return; if (seen.has(v) && seen.get(v) !== e.id) venue = true; seen.set(v, e.id); });
     return { venue, busy: list.length >= 2 };
   }
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -2288,7 +2314,7 @@ ${sp.blocks.map(block).join('\n')}
     const out = [];
     for (let i = 0; i < 60; i++) { const d = addDays(TODAY, i), l = idx.get(d) || []; const fl = dayFlags(l); const A = (ac.get(d) || []).find((a) => a.kind === 'exam' || a.kind === 'holiday' || a.kind === 'break'); fl.acad = l.length && A ? A : null; if (fl.venue || l.length >= 3 || fl.acad) out.push([d, l, fl]); }
     $('clashes').replaceChildren(...(out.length ? out.map(([d, l, fl]) => { const r = el('div', 'clash'); const h = el('div'); h.append(el('b', null, fmtDate(d)), fl.venue ? el('span', 'flag v', 'Venue clash') : l.length >= 3 ? el('span', 'flag b', l.length + ' events') : el('span', ''), ...(fl.acad ? [el('span', 'flag ' + (fl.acad.kind === 'exam' ? 'x' : 'h'), (fl.acad.kind === 'exam' ? 'During exams: ' : 'On a holiday: ') + fl.acad.title)] : []));
-      const det = el('div', 'small', !fl.venue && l.length < 3 ? l.map((e) => `${e.title} (${e.clubs[0]})`).join(' · ') : fl.venue ? (() => { const g = new Map(); l.forEach((e) => { const v = vnorm(e.venue); if (v) g.set(v, (g.get(v) || []).concat(e)); }); return [...g.values()].filter((x) => x.length > 1).map((x) => `${x[0].venue}: ${x.map((e) => e.clubs[0]).join(' & ')}`).join(' · '); })() : l.map((e) => e.clubs[0]).join(', '));
+      const det = el('div', 'small', !fl.venue && l.length < 3 ? l.map((e) => `${e.title} (${e.clubs[0]})`).join(' · ') : fl.venue ? (() => { const g = new Map(); l.forEach((e) => { const v = clashVenue(e.venue); if (v) g.set(v, (g.get(v) || []).concat(e)); }); return [...g.values()].filter((x) => x.length > 1).map((x) => `${x[0].venue}: ${x.map((e) => e.clubs[0]).join(' & ')}`).join(' · '); })() : l.map((e) => e.clubs[0]).join(', '));
       r.append(h, det); r.style.cursor = 'pointer'; r.addEventListener('click', () => { CAL.y = +d.slice(0, 4); CAL.m = +d.slice(5, 7) - 1; CAL.sel = d; drawCalendar(); }); return r; }) : [el('p', 'empty', 'No clashes in the next 60 days.')]));
   }
 
@@ -2668,6 +2694,87 @@ ${sp.blocks.map(block).join('\n')}
   }
   const ACAD_LABEL = { exam: 'Exams', holiday: 'Holiday', break: 'Vacation', other: 'Note' };
 
+  // ---------- Alerts (bell in the header) ----------
+  const AL_SEEN = 'rset-alerts-seen', AL_TOLD = 'rset-alerts-told';
+  const alStore = (k, v) => { try { if (v === undefined) return new Set(JSON.parse(localStorage.getItem(k) || '[]')); localStorage.setItem(k, JSON.stringify([...v].slice(-600))); } catch (e) { return new Set(); } };
+  const clubOf = (e) => e.clubs[0] || e.organiser || 'An organisation';
+  /** All alerts, most important first: { key, level: high|warn|info, group, title, text, day?, tab? } */
+  function alertList() {
+    const idx = dayIndex(), ac = acadIndex(), out = [];
+    const clash = new Map();
+    for (let i = 0; i < 60; i++) {
+      const d = addDays(TODAY, i), l = idx.get(d) || [], g = new Map();
+      l.forEach((e) => { const v = clashVenue(e.venue); if (v) g.set(v, (g.get(v) || []).concat(e)); });
+      g.forEach((evs, v) => { const ids = [...new Set(evs.map((e) => e.id))]; if (ids.length < 2) return; const k = 'v|' + v + '|' + ids.sort().join(',');
+        if (!clash.has(k)) clash.set(k, { evs: ids.map((id) => evs.find((e) => e.id === id)), days: [] }); clash.get(k).days.push(d); });
+    }
+    clash.forEach(({ evs, days }, key) => out.push({ key, level: 'high', group: 'Venue clashes', day: days[0],
+      title: `${evs[0].venue} – ${fmtDate(days[0])}${days.length > 1 ? ` (+${days.length - 1} more day${days.length > 2 ? 's' : ''})` : ''}`,
+      text: evs.map((e) => `${clubOf(e)}: ${e.title}`).join('  ·  ') }));
+    const acSeen = new Set();
+    for (let i = 0; i < 60; i++) {
+      const d = addDays(TODAY, i), A = (ac.get(d) || []).find((a) => a.kind === 'exam' || a.kind === 'holiday' || a.kind === 'break'); if (!A) continue;
+      (idx.get(d) || []).forEach((e) => { if (acSeen.has(e.id)) return; acSeen.add(e.id);
+        out.push({ key: 'a|' + e.id + '|' + A.kind + '|' + d, level: 'warn', group: 'During exams or holidays', day: d,
+          title: `${A.kind === 'exam' ? 'During exams' : A.kind === 'break' ? 'During vacation' : 'On a holiday'}: ${fmtDate(d)}`, text: `${clubOf(e)}: ${e.title} (${A.title})` }); });
+    }
+    for (let i = 0; i < 14; i++) { const d = addDays(TODAY, i), l = idx.get(d) || []; if (l.length >= 3)
+      out.push({ key: 'b|' + d + '|' + l.length, level: 'warn', group: 'Busy days', day: d, title: `${l.length} events on ${fmtDate(d)}`, text: [...new Set(l.map(clubOf))].join(', ') }); }
+    [[0, 'Today'], [1, 'Tomorrow']].forEach(([n, w]) => { const d = addDays(TODAY, n), l = idx.get(d) || []; if (l.length)
+      out.push({ key: 't|' + d + '|' + l.map((e) => e.id).sort().join(','), level: 'info', group: 'Today and tomorrow', day: d, title: `${w}: ${l.length} event${l.length === 1 ? '' : 's'}`, text: l.slice(0, 4).map((e) => `${e.title} (${clubOf(e)})`).join('  ·  ') + (l.length > 4 ? `  ·  +${l.length - 4} more` : '') }); });
+    const recent = addDays(TODAY, -3);
+    PLANNED.filter((e) => e.added && e.added >= recent && e.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date)).forEach((e) =>
+      out.push({ key: 'n|' + e.id, level: 'info', group: 'Newly listed events', day: e.date, title: `${fmtDate(e.date)}: ${e.title}`, text: [e.clubs.join(', '), e.venue].filter(Boolean).join(' · ') }));
+    try { const q = qualityList().length; if (q) out.push({ key: 'q|' + CUR_AY + '|' + q, level: 'info', group: 'To correct', tab: 'attention', title: `${q} event entr${q === 1 ? 'y needs' : 'ies need'} correcting`, text: 'Missing event type, possible duplicates, date problems or SDG mapping – see Needs attention.' }); } catch (e) {}
+    return out;
+  }
+  function initAlerts() {
+    const btn = $('alerts'), panel = $('al-panel'), badge = $('al-n'); if (!btn) return;
+    const list = alertList(), seen = alStore(AL_SEEN);
+    const counted = list.filter((a) => a.level !== 'info' || a.group === 'Newly listed events');
+    const unseen = () => counted.filter((a) => !seen.has(a.key)).length;
+    const paint = () => { const n = unseen(); badge.hidden = !n; badge.textContent = n > 99 ? '99+' : String(n);
+      const hi = list.filter((a) => a.level === 'high').length; btn.title = list.length ? `Alerts – ${hi ? hi + ' venue clash' + (hi === 1 ? '' : 'es') + ', ' : ''}${list.length} item${list.length === 1 ? '' : 's'}` : 'Alerts – nothing needs attention'; };
+    paint(); if (unseen()) btn.classList.add('ring');
+    const go = (a) => { close(); if (a.tab) setTab(a.tab); else { CAL.y = +a.day.slice(0, 4); CAL.m = +a.day.slice(5, 7) - 1; CAL.sel = a.day; setTab('calendar'); } $('tabs').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); };
+    const draw = () => {
+      const head = el('div', 'al-head'), ht = el('div'); ht.append(el('b', null, 'Alerts'), el('small', null, list.length ? 'Next 60 days, from Events @ RSET. Click an item to open it.' : 'Nothing needs attention right now.'));
+      const x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.style.cssText = 'border:0;background:none;font-size:22px;line-height:1;color:inherit;cursor:pointer';
+      x.addEventListener('click', close); head.append(ht, x);
+      const body = [];
+      if (!list.length) body.push(el('div', 'al-empty', 'No venue clashes, busy days or exam-time events in the next 60 days.'));
+      [...new Set(list.map((a) => a.group))].forEach((g) => { body.push(el('div', 'al-sec', g));
+        list.filter((a) => a.group === g).forEach((a) => { const b = el('button', 'al-item'); b.type = 'button'; const t = el('div'), tt = el('b', null, a.title);
+          if (!seen.has(a.key) && counted.includes(a)) tt.append(el('em', 'new', 'New'));
+          t.append(tt, el('span', null, a.text)); b.append(el('i', a.level), t); b.addEventListener('click', () => go(a)); body.push(b); }); });
+      const foot = el('div', 'al-foot'); const note = el('span', null, 'Venue clash = same venue, same day (online venues are ignored).');
+      foot.append(note);
+      if ('Notification' in window) { const nb = el('button'); nb.type = 'button';
+        const setNb = () => { const p = Notification.permission; nb.textContent = p === 'granted' ? 'Desktop alerts on' : p === 'denied' ? 'Desktop alerts blocked' : 'Turn on desktop alerts'; nb.disabled = p !== 'default';
+          nb.title = p === 'denied' ? 'Allow notifications for this site in your browser settings' : 'Shows a pop-up on this computer when a new venue clash appears (while this page is open)'; };
+        setNb(); nb.addEventListener('click', () => { Promise.resolve(Notification.requestPermission()).then(() => { setNb(); notify(true); }); }); foot.append(nb); }
+      panel.replaceChildren(head, ...body, foot);
+    };
+    const place = () => { const r = btn.getBoundingClientRect(), w = Math.min(400, innerWidth - 24); panel.style.top = (r.bottom + 8) + 'px'; panel.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px'; };
+    const open = () => { draw(); place(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); btn.classList.remove('ring'); counted.forEach((a) => seen.add(a.key)); alStore(AL_SEEN, seen); setTimeout(paint, 1500); panel.querySelector('button')?.focus(); };
+    function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', (e) => { e.stopPropagation(); panel.hidden ? open() : close(); });
+    panel.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => close());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { close(); btn.focus(); } });
+    addEventListener('resize', () => { if (!panel.hidden) place(); }); addEventListener('scroll', () => { if (!panel.hidden) place(); }, { passive: true });
+    function notify(force) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const told = alStore(AL_TOLD), fresh = list.filter((a) => (a.level === 'high' || a.level === 'warn') && !told.has(a.key)); if (!fresh.length) return;
+      const v = fresh.filter((a) => a.level === 'high');
+      try { const n = new Notification(v.length ? `RSET Events: ${v.length} venue clash${v.length === 1 ? '' : 'es'}` : `RSET Events: ${fresh.length} alert${fresh.length === 1 ? '' : 's'}`,
+        { body: fresh.slice(0, 3).map((a) => a.title).join('\n') + (fresh.length > 3 ? `\n+${fresh.length - 3} more` : ''), icon: 'rset-icon.png', tag: 'rset-alerts' });
+        n.onclick = () => { window.focus(); open(); n.close(); }; } catch (e) { return; }
+      fresh.forEach((a) => told.add(a.key)); alStore(AL_TOLD, told);
+    }
+    notify();
+  }
+
   // ---------- Shareable views ----------
   const VIEW_TABS = ['overview', 'calendar', 'clubs', 'types', 'collab', 'compare', 'sdg', 'attention', 'events'];
   function viewHash() {
@@ -2823,6 +2930,7 @@ ${sp.blocks.map(block).join('\n')}
     if (new URLSearchParams(location.search).get('tv')) startTV();
     // a page left open past midnight reloads, so yesterday's events join the counts
     const dayNow = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+    initAlerts();
     const dayCheck = () => { if (dayNow() !== TODAY && !document.hidden) location.reload(); };
     setInterval(dayCheck, 5 * 60e3); document.addEventListener('visibilitychange', dayCheck);
   }
