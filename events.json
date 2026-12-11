@@ -3838,7 +3838,7 @@
 "date_text": "26Oct2026",
 "id": "6163526452",
 "level": "National",
-"listed_day": "2026-10-26",
+"listed_day": "2026-10-27",
 "listed_org": "RSET",
 "organiser": "RSET • AIU Delhi",
 "sdgs": [
@@ -4528,7 +4528,7 @@
 "venue": "Signal Processing Lab"
 },
 "6163526951": {
-"date_text": "11Dec2026",
+"date_text": "15Jan2027",
 "id": "6163526951",
 "level": "Department",
 "listed_day": "2026-12-11",
@@ -15626,7 +15626,7 @@
 "venue": "Online"
 },
 "61635D6251": {
-"date_text": "10Dec2026",
+"date_text": "11Dec2026",
 "id": "61635D6251",
 "level": "",
 "listed_day": "2026-12-11",
@@ -15816,6 +15816,133 @@
 "title": "CIRCUIT SLEUTH",
 "venue": "LH 19, S4 ECA"
 },
+"61635D6350": {
+"date_text": "1Dec2026",
+"id": "61635D6350",
+"level": "Department",
+"listed_day": "2026-12-01",
+"listed_org": "ICI RSET Student Chapter",
+"organiser": "ICI RSET Student Chapter • Department of Civil Engineering",
+"sdgc": {
+"per": {
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"9": [
+"engineering",
+"infrastructure",
+"construction",
+"structural"
+]
+}
+},
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Industrial Visit_S6 CE",
+"venue": "Azheekode, Ernakulam"
+},
+"61635D6351": {
+"date_text": "12Dec2026",
+"id": "61635D6351",
+"level": "Department",
+"listed_day": "2026-12-12",
+"listed_org": "CyberBlitz",
+"organiser": "CyberBlitz",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"workshop",
+"session",
+"hands-on"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Describe Me: HTML and Portfolio Development Workshop",
+"venue": "Heisenberg Lab"
+},
+"61635D6352": {
+"date_text": "11Dec2026",
+"id": "61635D6352",
+"level": "Department",
+"listed_day": "2026-12-11",
+"listed_org": "Quiz Club",
+"organiser": "Quiz Club • RSET FILM Society",
+"sdgc": {
+"bad": [
+17
+],
+"per": {
+"17": "no",
+"3": "weak"
+},
+"status": "mismatch",
+"suggest": [
+4,
+9
+],
+"v": 1,
+"why": {
+"4": [
+"quiz",
+"knowledge"
+],
+"9": [
+"test"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Partnerships"
+],
+"title": "Short film screening & Quiz",
+"venue": "Multimedia Hall"
+},
+"61635D6353": {
+"date_text": "11Dec2026",
+"id": "61635D6353",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Debate Club",
+"organiser": "Debate Club",
+"sdgc": {
+"per": {
+"15": "weak"
+},
+"status": "weak",
+"suggest": [
+4
+],
+"v": 1,
+"weak": [
+15
+],
+"why": {
+"4": [
+"workshop",
+"lecture",
+"skills",
+"debate"
+]
+}
+},
+"sdgs": [
+"Life on Land"
+],
+"title": "The Art of Argument",
+"venue": "KE LECTURE AUDITORIUM 2"
+},
 "61635D6354": {
 "date_text": "11Dec2026",
 "id": "61635D6354",
@@ -15940,5 +16067,38 @@
 ],
 "title": "Hands-on workshop on PCB Design using KiCad",
 "venue": "Simulation Lab, 2nd Floor, KE Block"
+},
+"61635D635D": {
+"date_text": "11Dec2026",
+"id": "61635D635D",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Student Council",
+"organiser": "Student Council • Pravaaha",
+"sdgc": {
+"per": {
+"10": "fits",
+"3": "weak",
+"5": "weak"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+3,
+5
+],
+"why": {
+"3": [
+"dance"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Gender Equality",
+"Reduced Inequalities"
+],
+"title": "First Year Dance Competition",
+"venue": "Amphitheatre"
 }
 }
