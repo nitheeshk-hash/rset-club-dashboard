@@ -16068,6 +16068,46 @@
 "title": "Hands-on workshop on PCB Design using KiCad",
 "venue": "Simulation Lab, 2nd Floor, KE Block"
 },
+"61635D635C": {
+"date_text": "11Dec2026",
+"id": "61635D635C",
+"level": "Department",
+"listed_day": "2026-12-11",
+"listed_org": "Dept ECE",
+"organiser": "Dept ECE • SOUL",
+"sdgc": {
+"bad": [
+5,
+10
+],
+"per": {
+"10": "no",
+"12": "weak",
+"5": "no"
+},
+"status": "mismatch",
+"suggest": [
+8,
+3
+],
+"v": 1,
+"why": {
+"3": [
+"art"
+],
+"8": [
+"marketing"
+]
+}
+},
+"sdgs": [
+"Gender Equality",
+"Reduced Inequalities",
+"Responsible Consumption"
+],
+"title": "SOULful December",
+"venue": "Chavara Hall"
+},
 "61635D635D": {
 "date_text": "11Dec2026",
 "id": "61635D635D",
@@ -16100,5 +16140,120 @@
 ],
 "title": "First Year Dance Competition",
 "venue": "Amphitheatre"
+},
+"61635D6454": {
+"date_text": "11Dec2026",
+"id": "61635D6454",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Music Club",
+"organiser": "Music Club",
+"sdgc": {
+"bad": [
+5
+],
+"per": {
+"10": "fits",
+"5": "no"
+},
+"status": "mismatch",
+"suggest": [
+4
+],
+"v": 1,
+"why": {
+"4": [
+"competition"
+]
+}
+},
+"sdgs": [
+"Gender Equality",
+"Reduced Inequalities"
+],
+"title": "Voice Hunt - 2027 (Western Quarter Final)",
+"venue": "KE Seminar Hall"
+},
+"61635D6455": {
+"date_text": "11Dec2026",
+"id": "61635D6455",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "Music Club",
+"organiser": "Music Club",
+"sdgc": {
+"per": {
+"10": "fits",
+"3": "fits",
+"5": "weak"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+5
+],
+"why": {
+"3": [
+"music"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Gender Equality",
+"Reduced Inequalities"
+],
+"title": "Voice Hunt(Eastern) Pre-semi Finals",
+"venue": "Steag Riverine"
+},
+"61635D6456": {
+"date_text": "14Dec2026",
+"id": "61635D6456",
+"level": "Department",
+"listed_day": "2026-12-14",
+"listed_org": "Dept CE",
+"organiser": "Dept CE",
+"sdgc": {
+"per": {
+"11": "fits",
+"7": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"7": [
+"energy"
+],
+"9": [
+"technology",
+"technical"
+]
+}
+},
+"sdgs": [
+"Clean Energy",
+"Industry & Innovation",
+"Sustainable Cities"
+],
+"title": "Lecture on Passive House - Session 1",
+"venue": "CAD Lab KE Block 1st Floor"
+},
+"61635D6457": {
+"date_text": "11Dec2026",
+"id": "61635D6457",
+"level": "College",
+"listed_day": "2026-12-11",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgc": {
+"note": "No SDG has been mapped.",
+"status": "none",
+"suggest": [],
+"v": 1
+},
+"sdgs": [],
+"title": "Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
 }
 }
