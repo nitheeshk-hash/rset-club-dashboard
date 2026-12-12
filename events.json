@@ -15575,7 +15575,7 @@
 "date_text": "14Dec2026",
 "id": "61635D615C",
 "level": "College",
-"listed_day": "2026-12-14",
+"listed_day": "2026-12-15",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "sdgc": {
@@ -15624,6 +15624,39 @@
 ],
 "title": "From Classroom to Career",
 "venue": "Online"
+},
+"61635D6250": {
+"date_text": "15Dec2026",
+"id": "61635D6250",
+"level": "College",
+"listed_day": "2026-12-15",
+"listed_org": "RSET",
+"organiser": "RSET • TEDxRSET",
+"sdgc": {
+"bad": [
+17
+],
+"per": {
+"17": "no",
+"4": "weak"
+},
+"status": "mismatch",
+"suggest": [
+9
+],
+"v": 1,
+"why": {
+"9": [
+"hackathon"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Partnerships"
+],
+"title": "Campus Uncharted (Web Decvelopment Hackathon)",
+"venue": "LH 1,2 and 3. - KE Block"
 },
 "61635D6251": {
 "date_text": "11Dec2026",
@@ -15700,6 +15733,57 @@
 ],
 "title": "PLACEMENT EDGE Prepare. Practise. Perform. description",
 "venue": "GALLERY HALL"
+},
+"61635D6254": {
+"date_text": "15Dec2026",
+"id": "61635D6254",
+"level": "College",
+"listed_day": "2026-12-15",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
+"organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"sdgc": {
+"per": {
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"9": [
+"innovation"
+]
+}
+},
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Case Closed? - Make A Difference (MAD) Day 8",
+"venue": "KE Seminar Hall"
+},
+"61635D6255": {
+"date_text": "17Dec2026",
+"id": "61635D6255",
+"level": "College",
+"listed_day": "2026-12-17",
+"listed_org": "Innovation and Entrepreneurship Development Centre",
+"organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
+"sdgc": {
+"per": {
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"9": [
+"innovation",
+"test"
+]
+}
+},
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Buzzed Out - Make A Difference (MAD) Day 9",
+"venue": "KE Seminar Hall"
 },
 "61635D6256": {
 "date_text": "11Dec2026",
@@ -16140,6 +16224,74 @@
 ],
 "title": "First Year Dance Competition",
 "venue": "Amphitheatre"
+},
+"61635D6451": {
+"date_text": "17Dec2026",
+"id": "61635D6451",
+"level": "Department",
+"listed_day": "2026-12-17",
+"listed_org": "Dept CE",
+"organiser": "Dept CE",
+"sdgc": {
+"per": {
+"11": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"9": [
+"technology",
+"technical"
+]
+}
+},
+"sdgs": [
+"Industry & Innovation",
+"Sustainable Cities"
+],
+"title": "Lecture on Passive House - Session 2",
+"venue": "CAD Lab KE Block 1st Floor"
+},
+"61635D6452": {
+"date_text": "12Dec2026",
+"id": "61635D6452",
+"level": "State",
+"listed_day": "2026-12-12",
+"listed_org": "IEEE",
+"organiser": "IEEE • IEEE ATII Local Group Kerala, IEEE CS and IEEE SPS",
+"sdgc": {
+"per": {
+"10": "fits",
+"3": "fits",
+"8": "weak",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+8
+],
+"why": {
+"10": [
+"inclusive"
+],
+"9": [
+"innovation",
+"technology",
+"engineering",
+"software"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Decent Work",
+"Industry & Innovation",
+"Reduced Inequalities"
+],
+"title": "Cognicraft 2026",
+"venue": "Gallery Hall"
 },
 "61635D6454": {
 "date_text": "11Dec2026",
