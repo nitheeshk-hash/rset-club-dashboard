@@ -15051,6 +15051,47 @@
 "title": "Project Expo 2026 - Department of ECE",
 "venue": "Signal Processing Lab, Project Lab, 1:00pm to 4:30pm"
 },
+"61635D6050": {
+"date_text": "18Dec2026",
+"id": "61635D6050",
+"level": "Department",
+"listed_day": "2026-12-18",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • APPTRONICS",
+"sdgc": {
+"per": {
+"4": "fits",
+"8": "weak",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+8
+],
+"why": {
+"4": [
+"workshop",
+"skills",
+"learning",
+"knowledge"
+],
+"9": [
+"innovation",
+"technical",
+"robot",
+"robotics"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation"
+],
+"title": "Hands-on Workshop on Mobile Robotics",
+"venue": "LH 11,Main block"
+},
 "61635D6051": {
 "date_text": "11Dec2026",
 "id": "61635D6051",
@@ -16225,6 +16266,53 @@
 "title": "First Year Dance Competition",
 "venue": "Amphitheatre"
 },
+"61635D6450": {
+"date_text": "8Jan2027",
+"id": "61635D6450",
+"level": "Inter-National",
+"listed_day": "2027-01-08",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgc": {
+"bad": [
+17
+],
+"per": {
+"17": "no",
+"4": "fits",
+"8": "fits",
+"9": "fits"
+},
+"status": "mismatch",
+"suggest": [],
+"v": 1,
+"why": {
+"4": [
+"school",
+"talks",
+"science"
+],
+"8": [
+"career",
+"careers",
+"business"
+],
+"9": [
+"technology",
+"engineering",
+"science"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Decent Work",
+"Industry & Innovation",
+"Partnerships"
+],
+"title": "TEDxRSET",
+"venue": "Gallery Hall"
+},
 "61635D6451": {
 "date_text": "17Dec2026",
 "id": "61635D6451",
@@ -16292,6 +16380,46 @@
 ],
 "title": "Cognicraft 2026",
 "venue": "Gallery Hall"
+},
+"61635D6453": {
+"date_text": "18Dec2026",
+"id": "61635D6453",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "Dept BSH",
+"organiser": "Dept BSH",
+"sdgc": {
+"bad": [
+15
+],
+"per": {
+"15": "no"
+},
+"status": "mismatch",
+"suggest": [
+4,
+11
+],
+"v": 1,
+"why": {
+"11": [
+"cultural",
+"christmas",
+"celebration"
+],
+"4": [
+"skills",
+"quiz",
+"literary",
+"awareness"
+]
+}
+},
+"sdgs": [
+"Life on Land"
+],
+"title": "Tinsel and Trivia",
+"venue": "Lecture Hall 25, Main Building"
 },
 "61635D6454": {
 "date_text": "11Dec2026",
@@ -16407,5 +16535,62 @@
 "sdgs": [],
 "title": "Friday Holy Mass",
 "venue": "College Chapel@ KE Block at 12.40pm"
+},
+"61635D6554": {
+"date_text": "16Dec2026",
+"id": "61635D6554",
+"level": "College",
+"listed_day": "2026-12-16",
+"listed_org": "Student Council",
+"organiser": "Student Council",
+"sdgc": {
+"per": {
+"10": "weak",
+"3": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+10
+],
+"why": {
+"3": [
+"dance",
+"music",
+"happiness"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Reduced Inequalities"
+],
+"title": "Christmas Celebration – FIESTA DE NOEL ’26",
+"venue": "Chavara Hall"
+},
+"61635D6557": {
+"date_text": "15Dec2026",
+"id": "61635D6557",
+"level": "Department",
+"listed_day": "2026-12-15",
+"listed_org": "Student Council",
+"organiser": "Student Council",
+"sdgc": {
+"per": {
+"10": "weak",
+"3": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+10
+]
+},
+"sdgs": [
+"Good Health",
+"Reduced Inequalities"
+],
+"title": "Merry Mystery - Christmas Treasure Hunt",
+"venue": "PG Block"
 }
 }
