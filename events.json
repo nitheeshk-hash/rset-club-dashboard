@@ -3838,7 +3838,7 @@
 "date_text": "26Oct2026",
 "id": "6163526452",
 "level": "National",
-"listed_day": "2026-10-29",
+"listed_day": "2026-10-30",
 "listed_org": "RSET",
 "organiser": "RSET • AIU Delhi",
 "sdgs": [
@@ -3947,7 +3947,7 @@
 "date_text": "28Oct2026",
 "id": "616352645D",
 "level": "State",
-"listed_day": "2026-10-29",
+"listed_day": "2026-10-30",
 "listed_org": "Dept MA",
 "organiser": "Dept MA • Dept AD",
 "sdgs": [
@@ -15616,7 +15616,7 @@
 "date_text": "14Dec2026",
 "id": "61635D615C",
 "level": "College",
-"listed_day": "2026-12-15",
+"listed_day": "2026-12-14",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "sdgc": {
@@ -16567,6 +16567,34 @@
 ],
 "title": "Christmas Celebration – FIESTA DE NOEL ’26",
 "venue": "Chavara Hall"
+},
+"61635D6556": {
+"date_text": "14Dec2026",
+"id": "61635D6556",
+"level": "College",
+"listed_day": "2026-12-14",
+"listed_org": "Quiz Club",
+"organiser": "Quiz Club",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"quiz",
+"knowledge",
+"competition",
+"awareness"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "AI COMPETITION-2027",
+"venue": "Gallery Hall"
 },
 "61635D6557": {
 "date_text": "15Dec2026",
