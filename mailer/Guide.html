@@ -37,7 +37,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
   <button type="button" onclick="window.print()">Print / save as PDF</button>
 </div></header>
 <nav>
-  <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#clubs" target="_self">Adding or hiding a club</a>
+  <a href="#overview" target="_self">Overview</a><a href="#semester" target="_self">Each semester</a><a href="#ownmail" target="_self">Your own email</a><a href="#clubs" target="_self">Adding or hiding a club</a>
   <a href="#targets" target="_self">Targets and emails</a><a href="#types" target="_self">Event types and data check</a><a href="#sdg" target="_self">SDGs and the SDG check</a><a href="#views" target="_self">More dashboard views</a><a href="#dates" target="_self">Exam and holiday dates</a><a href="#reports" target="_self">Reports and TV mode</a><a href="#update" target="_self">Updating Admin’s Corner</a><a href="#help" target="_self">If something goes wrong</a><a href="#running" target="_self">Keeping it running</a>
 </nav>
 <main>
@@ -71,9 +71,21 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
   </ol>
   <p class="note">Every email sent is recorded in the <b>Send log</b> tab of the Google Sheet. Google allows about 1,500 emails a day from the account; one round uses under 100.</p>
 </section>
+<section id="ownmail">
+  <h2>Writing your own email</h2>
+  <p class="lead">Section <b>3 · Write your own email</b> sends any message you write to the people you choose, from the Dean – Student Affairs account.</p>
+  <ol>
+    <li><b>Choose who gets it.</b> Each club is listed with its faculty coordinators and its club email ID. Tick a club to select all its contacts, or tick single people. Use the search box and the type list (e.g. Professional Bodies) to narrow the list, and <b>Select all shown</b> to pick everyone listed. Untick <b>Faculty coordinators</b> or <b>Club email IDs</b> to leave that group out.</li>
+    <li><b>Anyone else?</b> Type other email IDs in <b>Other email IDs</b>. Put an email ID in <b>CC</b> if someone should get a copy of every email.</li>
+    <li><b>Write the subject and message.</b> Leave an empty line between paragraphs. Type <b>{name}</b> or <b>{club}</b> (or click the buttons) and each person sees their own name and their organisation. Put words between double stars, like **this**, to make them bold. What you type is kept on this computer until you click <b>Start a new email</b>.</li>
+    <li><b>Choose how it goes out.</b> <b>A separate email to each person</b> (with a “Dear …” greeting) is best for most messages. <b>One email to everyone together</b> lets everyone see and reply to all (at most 50 email IDs). You can attach files (up to 7 MB in all) and, for separate emails, each club’s activity report PDF.</li>
+    <li><b>Check, then send.</b> Click <b>Preview</b> and <b>Send test to me</b>, then <b>Send</b>. Every email is recorded in the <b>Send log</b> tab of the Google Sheet.</li>
+  </ol>
+  <p class="note">From the dashboard: in the <b>Calendar</b> tab, click a day. Each event has an <b>Email the organisers</b> link (and a day with several events has <b>Email all organisers of this day</b>). It opens Admin’s Corner with those clubs’ contacts already ticked and the subject filled in.</p>
+</section>
 <section id="clubs">
   <h2>Adding or hiding a club</h2>
-  <p class="lead">New and closed clubs are handled in Admin’s Corner, section <b>5 · Clubs on the dashboard</b>; changes appear at the next 6 AM update.</p>
+  <p class="lead">New and closed clubs are handled in Admin’s Corner, section <b>6 · Clubs on the dashboard</b>; changes appear at the next 6 AM update.</p>
   <ul>
     <li><b>Add a club:</b> enter the name as it should appear, choose its type, and enter the organiser name(s) it uses on Events @ RSET, separated by commas. Use the exact name – a general word like “Robotics” would also match other organisers. Past events with that organiser name are counted automatically.</li>
     <li><b>Hide a club</b> that has closed: pick it under <b>Hide an existing club</b>. It disappears from the dashboard, reports and emails; its past events stay in the data.</li>
@@ -153,7 +165,7 @@ code { background: var(--soft); border: 1px solid var(--line); border-radius: 5p
   <h2>Exam and holiday dates</h2>
   <p class="lead">Exam periods, holidays and vacations show on the dashboard <b>Calendar</b>, so clubs can avoid planning events on those days.</p>
   <ul>
-    <li>Add them in Admin’s Corner, section <b>4 · Exam and holiday dates</b>: a name (e.g. “Series test 1 (S3, S5)”), the type (Exams, Holiday, Vacation or Other note), and the From and To dates. Remove a wrong entry with <b>Remove</b>.</li>
+    <li>Add them in Admin’s Corner, section <b>5 · Exam and holiday dates</b>: a name (e.g. “Series test 1 (S3, S5)”), the type (Exams, Holiday, Vacation or Other note), and the From and To dates. Remove a wrong entry with <b>Remove</b>.</li>
     <li>They appear on the Calendar after the next 6 AM update, shaded purple (exams) or green (holidays and vacations).</li>
     <li>National holidays with fixed dates (26 January, 1 May, 15 August, 2 October, 25 December) are shown automatically. Holidays whose dates change every year (Onam, Vishu, Eid, Diwali and others) need to be added.</li>
     <li>Events already planned during exams or on a holiday are listed under <b>Possible clashes</b> on the Calendar, along with venue clashes and days with 3 or more events.</li>

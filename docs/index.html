@@ -6,7 +6,7 @@
 <title>RSET Event Analytics</title>
 <meta name="description" content="Event analytics for RSET clubs, associations and professional bodies by academic year and semester. Updated daily.">
 <link rel="icon" type="image/png" href="rset-icon.png">
-<meta name="build" content="202612101601">
+<meta name="build" content="202612151200">
 <script>
 /* If Safari shows an older cached copy, fetch the latest page into the cache and reload once. */
 (function () {
@@ -291,6 +291,8 @@ button, input, select { font: inherit; color: inherit; }
 .wk-d { text-align: center; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); padding: 4px 0; line-height: 1.15; }
 .wk-d b { display: block; font: 700 18px var(--display); } .wk-d span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .wk-d.we { background: color-mix(in srgb, var(--a2) 12%, var(--panel)); }
+.mail-org { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--a1); text-decoration: none; }
+.mail-org:hover { text-decoration: underline; }
 .wk-e { font-size: 13px; } .wk-e + .wk-e { margin-top: 6px; } .wk-e .t { font-weight: 600; } .wk-e .m { font-size: 11.5px; color: var(--muted); }
 .flag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
 .flag.v { background: #fee2e2; color: #991b1b; } .flag.b { background: #fef3c7; color: #92400e; } .flag.w { background: #e0f2fe; color: #075985; }
@@ -2309,7 +2311,12 @@ ${sp.blocks.map(block).join('\n')}
     $('cal-day-title').textContent = fmtDate(sel) + ' · ' + DOW[new Date(sel + 'T00:00:00Z').getUTCDay()];
     $('cal-day-sub').replaceChildren(list.length ? `${list.length} event${list.length === 1 ? '' : 's'}` : 'No events', ...(f.venue ? [el('span', 'flag v', 'Venue clash')] : list.length >= 2 ? [el('span', 'flag b', 'Busy day')] : []));
     const SA = ac.get(sel) || [], an = el('div', 'acad-note'); SA.forEach((a) => an.append(el('span', 'acad ' + a.kind, (ACAD_LABEL[a.kind] || 'Note') + ': ' + a.title)));
-    $('cal-day').replaceChildren(...(SA.length ? [an] : []), ...(list.length ? eventLines(list) : [el('p', 'empty', 'No events on this day.')]));
+    const mailTo = (clubs, subj, label) => { const a = el('a', 'mail-org', label); a.href = $('mailer').href + '?compose=1&clubs=' + encodeURIComponent(clubs.join('|')) + '&subject=' + encodeURIComponent(subj); a.target = '_blank'; a.rel = 'noopener'; a.title = "Opens Admin's Corner with these organisers selected (RSET sign-in required)"; return a; };
+    const lines = list.length ? eventLines(list) : [];
+    lines.forEach((d, i) => { const e = list[i]; d.append(mailTo(e.clubs, e.title + ' – ' + fmtDate(e.date), 'Email the organisers')); });
+    const allClubs = [...new Set(list.flatMap((e) => e.clubs))];
+    const dayMail = list.length > 1 ? [(() => { const w = el('div'); w.style.marginTop = '10px'; w.append(mailTo(allClubs, (f.venue ? 'Venue clash – ' : 'Events on ') + fmtDate(sel), `Email all ${allClubs.length} organisers of this day`)); return w; })()] : [];
+    $('cal-day').replaceChildren(...(SA.length ? [an] : []), ...(list.length ? lines.concat(dayMail) : [el('p', 'empty', 'No events on this day.')]));
     // clashes ahead
     const out = [];
     for (let i = 0; i < 60; i++) { const d = addDays(TODAY, i), l = idx.get(d) || []; const fl = dayFlags(l); const A = (ac.get(d) || []).find((a) => a.kind === 'exam' || a.kind === 'holiday' || a.kind === 'break'); fl.acad = l.length && A ? A : null; if (fl.venue || l.length >= 3 || fl.acad) out.push([d, l, fl]); }

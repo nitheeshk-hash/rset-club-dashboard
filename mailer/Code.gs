@@ -253,7 +253,7 @@ function fixBlock_(r) {
 const logoImgs_ = (logoSrc) => logoSrc.map((src, i) => '<img src="' + src.src + '" alt="" width="' + src.w + '" height="' + src.h + '" style="display:block;margin:0 auto ' + (i < logoSrc.length - 1 ? 4 : 0) + 'px;width:' + src.w + 'px;height:' + src.h + 'px">').join('');
 /** Standard email frame: gradient header (optional logo box), accent bar, body rows, sign-off and footer. */
 function frame_(o) {
-  const signoff = (props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF);
+  const signoff = o.signoff || (props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF);
   return '<div style="background:#eef2f7;padding:20px 10px;font-family:Arial,Helvetica,sans-serif;color:#0f172a">'
     + '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border-collapse:separate">'
     + '<tr><td bgcolor="#1e1b4b" style="background:#1e1b4b;background-image:linear-gradient(120deg,#1e1b4b 0%,#3730a3 55%,#0891b2 100%);padding:24px 26px"><table width="100%" cellpadding="0" cellspacing="0"><tr>'
@@ -384,7 +384,7 @@ function api_state() {
     show: showFlags_(), auto: autoState_(), targets: targets_(), mgmt: mgmt_(), combine: combine_(), rem: remState_(), appreciate: appreciate_(),
     customClubs: readClubs_(), types: TYPES, logos: Object.keys(customLogos_()), dates: dates_(),
     period: { ay: S.ayLabel, from: fd_(S.start), to: fd_(S.T), updated: S.updated },
-    clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })),
+    clubs: S.clubs.map((c) => ({ club: c, n: S.per[c].n })), cats: CATS_,
   };
 }
 
@@ -1012,4 +1012,105 @@ function api_sendClashTest() {
   const c = list[0], clubs = []; c.evs.forEach((e) => e.c.forEach((x) => { if (clubs.indexOf(x) < 0) clubs.push(x); }));
   sendClash_(c, clashRecipients_(clubs), [], me);
   return me;
+}
+
+// ---------------- write your own email (section 3) ----------------
+const CUSTOM_MAX_TO = 50;              // Google's limit of addresses on one email
+const CUSTOM_MAX_BYTES = 7 * 1024 * 1024; // all attached files together
+/** Plain text from the page -> safe HTML paragraphs (links become clickable). */
+function textToHtml_(s) {
+  return String(s || '').replace(/\r/g, '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => '<p style="margin:0 0 12px">' + h_(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#4338ca">$1</a>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</p>').join('');
+}
+function listJoin_(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+/** Fill {name} and {club} for one recipient. r: {name, clubs, role} or null (group email). */
+function fillIn_(s, r) {
+  const clubs = (r && r.clubs) || [];
+  return String(s || '').replace(/\{name\}/gi, r ? (r.name || (r.role === 'Club' && clubs.length ? listJoin_(clubs) + ' Team' : 'Sir/Madam')) : 'All')
+    .replace(/\{club\}/gi, clubs.length ? listJoin_(clubs) : 'your organisation');
+}
+/** m: {subject, body, greet, design, signoff, mode}; r: one recipient (each mode) or null (group). */
+function customMail_(m, r) {
+  const subject = fillIn_(m.subject, r).trim(), body = fillIn_(m.body, r);
+  const greet = m.greet ? 'Dear ' + fillIn_('{name}', r) + ',' : '';
+  const signoff = String(m.signoff || props_().getProperty('SIGNOFF') || DEFAULT_SIGNOFF);
+  const inner = (greet ? '<p style="margin:0 0 12px">' + h_(greet) + '</p>' : '') + textToHtml_(body);
+  let html;
+  if (m.design) {
+    html = frame_({ eyebrow: 'Office of Student Affairs', title: h_(subject), sub: 'Rajagiri School of Engineering &amp; Technology (Autonomous), Kochi', rows: para_(inner), signoff });
+  } else {
+    html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#0f172a;max-width:640px">' + inner + '<p style="margin:12px 0 0">' + h_(signoff).replace(/\n/g, '<br>') + '</p></div>';
+  }
+  const text = [greet, greet ? '' : null, body.trim(), '', signoff].filter((x) => x != null).join('\n');
+  return { subject, html, text };
+}
+function customCheck_(m) {
+  if (!m || !String(m.subject || '').trim()) throw new Error('Please write a subject.');
+  if (!String(m.body || '').trim()) throw new Error('Please write the message.');
+}
+function customFiles_(files) {
+  let size = 0;
+  return (files || []).map((f) => { const bytes = Utilities.base64Decode(f.b64); size += bytes.length; if (size > CUSTOM_MAX_BYTES) throw new Error('Attached files are too large together (limit 7 MB).'); return Utilities.newBlob(bytes, f.type || 'application/octet-stream', f.name || 'file'); });
+}
+function cleanList_(a) { return [...new Set((a || []).map((e) => String(e || '').trim().toLowerCase()).filter(MAIL_OK_))]; }
+/** Preview for the page: one recipient (or the group email). */
+function api_previewCustom(m, r) {
+  guard_(); customCheck_(m);
+  const x = customMail_(m, m.mode === 'group' ? null : r);
+  return { subject: x.subject, html: x.html };
+}
+/** Test copy to me only. */
+function api_sendCustomTest(m, r, files) {
+  const me = guard_(); customCheck_(m);
+  const x = customMail_(m, m.mode === 'group' ? null : r);
+  const opts = { to: me, subject: '[Test] ' + x.subject, body: x.text, htmlBody: x.html, name: props_().getProperty('SENDER_NAME') || SENDER_NAME, attachments: customFiles_(files) };
+  if (m.reports && m.mode !== 'group' && r && r.clubs) { const S = stats_(); opts.attachments = opts.attachments.concat(r.clubs.filter((c) => S.per[c]).map((c) => reportPdf_(S, c))); }
+  MailApp.sendEmail(opts);
+  log_([[new Date(), me, ((r && r.clubs) || []).join(', '), 'Test', '', me, x.subject, 'TEST (own email)']]);
+  return me;
+}
+/** Send. Group mode: one email, everyone in To (max 50). Each mode: items is a small batch – the page calls repeatedly. */
+function api_sendCustom(m, items, files, runId) {
+  const me = guard_(); customCheck_(m);
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    const blobs = customFiles_(files), cache = CacheService.getScriptCache(), cc = cleanList_(m.cc), out = [], logRows = [];
+    const sender = props_().getProperty('SENDER_NAME') || SENDER_NAME;
+    if (m.mode === 'group') {
+      const to = cleanList_(items.map((i) => i.email));
+      if (!to.length) throw new Error('Choose at least one email ID.');
+      if (to.length + cc.length > CUSTOM_MAX_TO) throw new Error('One email can go to at most ' + CUSTOM_MAX_TO + ' addresses. Choose "A separate email to each person" instead.');
+      const key = 'csent:' + runId + ':group';
+      if (!cache.get(key)) {
+        const x = customMail_(m, null);
+        const opts = { to: to.join(','), subject: x.subject, body: x.text, htmlBody: x.html, name: sender, attachments: blobs };
+        if (cc.length) opts.cc = cc.join(',');
+        MailApp.sendEmail(opts); cache.put(key, '1', 21600);
+        logRows.push([new Date(), me, '—', 'Own email (one to all)', '', to.concat(cc).join(', '), x.subject, 'SENT']);
+      }
+      to.forEach((e) => out.push({ email: e, ok: true }));
+    } else {
+      const S = m.reports ? stats_() : null;
+      items.forEach((r) => {
+        const email = String(r.email || '').trim().toLowerCase();
+        if (!MAIL_OK_(email)) { out.push({ email, ok: false, error: 'Not a valid email ID' }); return; }
+        const key = 'csent:' + runId + ':' + email;
+        if (cache.get(key)) { out.push({ email, ok: true, skipped: true }); return; }
+        try {
+          const x = customMail_(m, r);
+          const opts = { to: email, subject: x.subject, body: x.text, htmlBody: x.html, name: sender, attachments: blobs.slice() };
+          if (cc.length) opts.cc = cc.join(',');
+          if (S && r.clubs) opts.attachments = opts.attachments.concat(r.clubs.filter((c) => S.per[c]).map((c) => reportPdf_(S, c)));
+          MailApp.sendEmail(opts); cache.put(key, '1', 21600);
+          out.push({ email, ok: true });
+          logRows.push([new Date(), me, (r.clubs || []).join(', '), 'Own email', r.name || '', email, x.subject, 'SENT']);
+        } catch (e) {
+          out.push({ email, ok: false, error: String(e.message || e) });
+          logRows.push([new Date(), me, (r.clubs || []).join(', '), 'Own email', r.name || '', email, '', 'FAILED: ' + (e.message || e)]);
+        }
+      });
+    }
+    if (logRows.length) log_(logRows);
+    return out;
+  } finally { lock.releaseLock(); }
 }

@@ -45,6 +45,17 @@ textarea { min-height: 80px; resize: vertical; }
 iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 12px; background: #eef2f7; }
 .chk { display: inline-flex; gap: 6px; align-items: center; font-weight: 500; }
 #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; display: none; z-index: 9; max-width: 90vw; }
+.ce-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.ce-tools input[type=text], .ce-tools select { width: auto; flex: 1; min-width: 160px; }
+.ce-club { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ce-club:last-child { border-bottom: 0; }
+.ce-club > label { font-weight: 600; }
+.ce-addr { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0 24px; }
+.ce-addr label { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); cursor: pointer; }
+.ce-addr label.on { background: #eef2ff; border-color: #c7d2fe; }
+.ce-addr small { color: var(--mut); }
+.ce-files span { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); margin: 4px 6px 0 0; }
+.ce-files button { padding: 0 4px; border: 0; background: none; color: var(--bad); }
 @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } .grid2 { grid-template-columns: 1fr; } header .me { margin-left: 0; text-align: left; } }
 </style>
 </head>
@@ -133,8 +144,64 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
     <div id="pvbox" style="display:none;margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="pv-sub"></b><button id="pv-close">Close preview</button></div><iframe id="pvf" title="Email preview"></iframe></div>
   </section>
 
+  <section class="card" id="compose">
+    <h2>3 · Write your own email</h2>
+    <p class="hint">Write any message and choose exactly who gets it: faculty coordinators, club email IDs, or any other email ID. Use <b>{name}</b> and <b>{club}</b> in the subject or message and each person sees their own name and organisation.</p>
+    <div class="grid2">
+      <div>
+        <label class="small muted"><b>1. Choose who gets it</b></label>
+        <div class="ce-tools" style="margin-top:6px">
+          <input type="text" id="ce-q" placeholder="Find a club or a person">
+          <select id="ce-type"></select>
+        </div>
+        <div class="ce-tools">
+          <label class="chk small"><input type="checkbox" id="ce-fac" checked> Faculty coordinators</label>
+          <label class="chk small"><input type="checkbox" id="ce-clb" checked> Club email IDs</label>
+          <button id="ce-all" style="padding:5px 10px">Select all shown</button>
+          <button id="ce-none" style="padding:5px 10px">Clear</button>
+        </div>
+        <div class="tw" id="ce-list" style="max-height:360px"></div>
+        <label class="small muted" style="display:block;margin-top:10px">Other email IDs (not in the list above) – one per line or separated by commas</label>
+        <textarea id="ce-extra" style="min-height:56px" placeholder="e.g. principal@rajagiritech.edu.in"></textarea>
+        <label class="small muted" style="display:block;margin-top:8px">CC (gets a copy of every email) – optional</label>
+        <input type="text" id="ce-cc" placeholder="e.g. deanstudentaffairs@rajagiritech.edu.in">
+        <p class="small" style="margin:8px 0 0"><b id="ce-count">No one selected yet.</b></p>
+      </div>
+      <div>
+        <label class="small muted"><b>2. Write the email</b></label>
+        <input type="text" id="ce-sub" placeholder="Subject" style="margin-top:6px;font-weight:600">
+        <textarea id="ce-body" style="min-height:220px;margin-top:8px" placeholder="Your message. Leave an empty line between paragraphs.&#10;&#10;Example: Please submit the event report of {club} by Friday."></textarea>
+        <div class="row small" style="margin-top:4px;gap:6px"><span class="muted">Insert:</span><button id="ce-ins-name" style="padding:3px 9px">{name}</button><button id="ce-ins-club" style="padding:3px 9px">{club}</button><span class="muted">· **bold text** shows in bold</span></div>
+        <label class="small muted" style="display:block;margin-top:10px">Sign-off</label>
+        <textarea id="ce-sign" style="min-height:64px"></textarea>
+        <div style="margin-top:10px;display:grid;gap:6px">
+          <label class="chk small"><input type="radio" name="ce-mode" value="each" checked> A separate email to each person (personal “Dear …” greeting)</label>
+          <label class="chk small"><input type="radio" name="ce-mode" value="group"> One email to everyone together (all can see each other; at most 50)</label>
+          <label class="chk small"><input type="checkbox" id="ce-greet" checked> Start with “Dear {name},”</label>
+          <label class="chk small"><input type="checkbox" id="ce-design" checked> Use the RSET email design (coloured header)</label>
+          <label class="chk small" title="Only with a separate email to each person"><input type="checkbox" id="ce-rep"> Attach each club’s activity report (PDF)</label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="btn">Attach files<input type="file" id="ce-file" multiple hidden></label>
+          <span class="small muted">up to 7 MB in all</span>
+        </div>
+        <div class="ce-files" id="ce-files"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <div class="row"><button id="ce-pv">Preview</button><button id="ce-test">Send test to me</button><button id="ce-clear" class="danger">Start a new email</button></div>
+      <button class="pri" id="ce-send" style="padding:12px 22px;font-size:14px" disabled>Send</button>
+    </div>
+    <div id="ce-prog" style="display:none;margin-top:14px">
+      <div class="row" style="justify-content:space-between"><b id="ce-prog-t"></b><span class="small muted" id="ce-prog-n"></span></div>
+      <div class="bar" style="margin-top:6px"><i id="ce-prog-bar"></i></div>
+      <div id="ce-prog-err" class="small" style="margin-top:8px;color:var(--bad);white-space:pre-line"></div>
+    </div>
+    <div id="ce-pvbox" style="display:none;margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="ce-pv-sub"></b><button id="ce-pv-close">Close preview</button></div><iframe id="ce-pvf" title="Email preview"></iframe></div>
+  </section>
+
   <section class="card">
-    <h2>3 · Targets and management summary</h2>
+    <h2>4 · Targets and management summary</h2>
     <p class="hint">Targets appear on the dashboard (cards, club details, reports) and in every club email. The management summary goes out with the automatic monthly emails, with the consolidated PDF attached.</p>
     <div class="grid2">
       <div>
@@ -167,7 +234,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card">
-    <h2>4 · Exam and holiday dates</h2>
+    <h2>5 · Exam and holiday dates</h2>
     <p class="hint">These show on the dashboard Calendar, so clubs can avoid planning events during exams or on holidays. Events already planned on such days are listed under “Possible clashes”. National holidays with fixed dates (26 Jan, 1 May, 15 Aug, 2 Oct, 25 Dec) are shown automatically. Changes appear after the dashboard’s next morning update.</p>
     <div class="row">
       <input type="text" id="dt-title" placeholder="Name, e.g. Series test 1 (S3, S5)" style="flex:2;min-width:200px">
@@ -180,7 +247,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card">
-    <h2>5 · Clubs on the dashboard</h2>
+    <h2>6 · Clubs on the dashboard</h2>
     <p class="hint">Add a new club or body, or hide one that has closed. Changes appear on the public dashboard at its next morning update (6 AM). Events already on Events @ RSET are counted automatically.</p>
     <div class="grid2">
       <div>
@@ -212,7 +279,7 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card" id="access" style="display:none">
-    <h2>6 · Who can use this page</h2>
+    <h2>7 · Who can use this page</h2>
     <p class="hint">RSET Google accounts allowed to open this page and send emails (one per line). Only the account that owns the mailer can change this.</p>
     <textarea id="allowed"></textarea>
     <div class="row" style="margin-top:8px"><button id="save-allowed">Save access list</button></div>
@@ -277,7 +344,7 @@ async function load() {
   renderDates();
   $('tg-ev').value = ST.targets.events; $('tg-wk').value = ST.targets.weekend; $('mg-list').value = (ST.mgmt || []).join('\n');
   $('pv-club').replaceChildren(...ST.clubs.map((c) => new Option(c.club, c.club)));
-  renderCoord(); renderClubs(); renderEc();
+  renderCoord(); renderClubs(); renderEc(); initCompose();
 }
 // ---------- exam and holiday dates ----------
 const DT_KIND = { exam: 'Exams', holiday: 'Holiday', break: 'Vacation', other: 'Other note' };
@@ -340,6 +407,7 @@ function renderClubs() {
   $('send').textContent = R.length ? `Send to all (${R.length} emails)` : 'Send to all';
   $('send').disabled = !R.length;
   $('send-hint').textContent = `Each coordinator gets their own email with their club’s events from ${ST.period.from} to ${ST.period.to}. Selected: ${R.length} emails to ${people} people across ${new Set(R.map((r) => r.club)).size} clubs.`;
+  if (CE.ready) ceRender();
 }
 let saveT; function saveSettings() { clearTimeout(saveT); saveT = setTimeout(() => run('api_saveSettings', ST.skip, $('signoff').value, $('r-pdf').checked, $('r-comb').checked).catch((e) => toast('Could not save settings: ' + e.message)), 600); }
 
@@ -615,6 +683,151 @@ $('hc-hide').addEventListener('click', async () => {
   const c = $('hc-club').value; if (!c || !confirm(`Hide ${c} from the dashboard, reports and emails?`)) return;
   try { ST.customClubs = await run('api_hideClub', c); renderCustom(); toast(c + ' will be hidden after the 6 AM update.', 6000); } catch (e) { toast(e.message, 6000); }
 });
+// ---------- 3 · write your own email ----------
+const CE = { sel: new Set(), files: [], ready: false }, SEP = '\u0001';
+const ceKey = (c) => c.club + SEP + c.email;
+const ceMode = () => document.querySelector('input[name="ce-mode"]:checked').value;
+function ceType(club) { const k = (ST.customClubs || []).find((c) => c.name === club && c.action === 'Add'); return (ST.cats || {})[club] || (k && k.type) || 'Other'; }
+function ceBook() {
+  const clubs = [...new Set(ST.clubs.map((c) => c.club).concat(ST.coordinators.map((c) => c.club)))].sort((a, b) => a.localeCompare(b));
+  return clubs.map((club) => ({ club, type: ceType(club), addrs: ST.coordinators.filter((c) => c.club === club && (c.role === 'Faculty' || c.role === 'Club')) }));
+}
+function ceShown() {
+  const q = $('ce-q').value.trim().toLowerCase(), t = $('ce-type').value, roles = [];
+  if ($('ce-fac').checked) roles.push('Faculty'); if ($('ce-clb').checked) roles.push('Club');
+  return ceBook().filter((b) => !t || b.type === t).map((b) => {
+    const clubHit = !q || b.club.toLowerCase().includes(q);
+    return Object.assign({}, b, { addrs: b.addrs.filter((a) => roles.includes(a.role) && (clubHit || (a.name + ' ' + a.email).toLowerCase().includes(q))), empty: !b.addrs.length, hit: clubHit });
+  }).filter((b) => b.addrs.length || (b.empty && b.hit && !q));
+}
+function ceExtra() {
+  const good = [], bad = [];
+  $('ce-extra').value.split(/[\s,;]+/).filter(Boolean).forEach((e) => { const f = fixEmail(e); (f.note === 'Not a valid email' ? bad : good).push(f.email); });
+  return { good: [...new Set(good)], bad };
+}
+function ceRecipients() {
+  const by = new Map();
+  CE.sel.forEach((k) => {
+    const [club, email] = k.split(SEP), c = ST.coordinators.find((x) => x.club === club && x.email === email); if (!c) return;
+    let r = by.get(email);
+    if (!r) { r = { email, name: c.role === 'Faculty' ? c.name : '', role: c.role, clubs: [] }; by.set(email, r); }
+    else if (c.role === 'Faculty' && !r.name) { r.name = c.name; r.role = 'Faculty'; }
+    if (!r.clubs.includes(club)) r.clubs.push(club);
+  });
+  ceExtra().good.forEach((e) => { if (!by.has(e)) by.set(e, { email: e, name: '', role: 'Other', clubs: [] }); });
+  return [...by.values()];
+}
+function ceCount() {
+  const R = ceRecipients(), x = ceExtra(), g = ceMode() === 'group';
+  $('ce-count').textContent = !R.length ? 'No one selected yet.' : g ? `1 email to ${R.length} email ID${R.length === 1 ? '' : 's'}${R.length > 50 ? ' – too many for one email (limit 50)' : ''}` : `${R.length} separate email${R.length === 1 ? '' : 's'} (one per person)`;
+  $('ce-count').style.color = g && R.length > 50 ? 'var(--bad)' : '';
+  if (x.bad.length) $('ce-count').textContent += ` · not valid, will be left out: ${x.bad.join(', ')}`;
+  $('ce-send').disabled = !R.length || (g && R.length > 50);
+  $('ce-send').textContent = !R.length ? 'Send' : g ? `Send 1 email to ${R.length}` : `Send ${R.length} email${R.length === 1 ? '' : 's'}`;
+  $('ce-rep').disabled = g; if (g) $('ce-rep').checked = false;
+}
+function ceRender() {
+  const host = $('ce-list'), list = ceShown();
+  if (!list.length) { host.replaceChildren(el('div', 'small muted', 'Nothing matches.')); host.firstChild.style.padding = '10px'; ceCount(); return; }
+  host.replaceChildren(...list.map((b) => {
+    const box = el('div', 'ce-club'), head = el('label', 'chk'), cb = el('input'); cb.type = 'checkbox';
+    const keys = b.addrs.map(ceKey), on = keys.filter((k) => CE.sel.has(k)).length;
+    cb.checked = keys.length && on === keys.length; cb.indeterminate = on > 0 && on < keys.length; cb.disabled = !keys.length;
+    cb.addEventListener('change', () => { keys.forEach((k) => cb.checked ? CE.sel.add(k) : CE.sel.delete(k)); ceRender(); });
+    head.append(cb, document.createTextNode(b.club)); head.append(el('span', 'small muted', ' · ' + b.type));
+    box.append(head);
+    const ad = el('div', 'ce-addr');
+    if (b.empty) ad.append(el('span', 'pill p-mut', 'No email ID on record'));
+    b.addrs.forEach((a) => {
+      const l = el('label', CE.sel.has(ceKey(a)) ? 'on' : ''), c = el('input'); c.type = 'checkbox'; c.checked = CE.sel.has(ceKey(a));
+      c.addEventListener('change', () => { c.checked ? CE.sel.add(ceKey(a)) : CE.sel.delete(ceKey(a)); ceRender(); });
+      l.append(c, document.createTextNode(a.role === 'Club' ? 'Club email ' : (a.name || 'Faculty') + ' '), el('small', null, a.email)); l.title = a.role === 'Club' ? 'Club email ID' : 'Faculty coordinator';
+      ad.append(l);
+    });
+    box.append(ad); return box;
+  }));
+  ceCount();
+}
+function ceMsg() { return { subject: $('ce-sub').value, body: $('ce-body').value, signoff: $('ce-sign').value, greet: $('ce-greet').checked, design: $('ce-design').checked, reports: $('ce-rep').checked, mode: ceMode(), cc: $('ce-cc').value.split(/[\s,;]+/).filter(Boolean) }; }
+function ceSample() { const R = ceRecipients(); return R[0] || { email: '', name: 'Coordinator', role: 'Faculty', clubs: ['Sample Club'] }; }
+function ceSave() { try { localStorage.setItem('ce-draft', JSON.stringify({ s: $('ce-sub').value, b: $('ce-body').value, g: $('ce-sign').value })); } catch (e) { } }
+function ceInsert(t) { const a = $('ce-body'), i = a.selectionStart ?? a.value.length; a.value = a.value.slice(0, i) + t + a.value.slice(a.selectionEnd ?? i); a.focus(); a.selectionStart = a.selectionEnd = i + t.length; ceSave(); }
+function ceFiles() {
+  $('ce-files').replaceChildren(...CE.files.map((f, i) => { const s = el('span', null, `${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`), b = el('button', null, '×'); b.title = 'Remove'; b.addEventListener('click', () => { CE.files.splice(i, 1); ceFiles(); }); s.append(b); return s; }));
+}
+function cePickClubs(names, subject) {
+  const want = names.map((n) => norm(n)), roles = []; if ($('ce-fac').checked) roles.push('Faculty'); if ($('ce-clb').checked) roles.push('Club');
+  const found = new Set();
+  ST.coordinators.forEach((c) => { if (want.includes(norm(c.club)) && roles.includes(c.role)) { CE.sel.add(ceKey(c)); found.add(c.club); } });
+  if (subject && !$('ce-sub').value.trim()) $('ce-sub').value = subject;
+  ceRender();
+  const miss = names.filter((n) => !ST.coordinators.some((c) => norm(c.club) === norm(n)));
+  toast(found.size ? `Selected the contacts of ${[...found].join(', ')}.` + (miss.length ? ` No email ID on record for ${miss.join(', ')}.` : '') : `No email IDs on record for ${names.join(', ')} – add them in section 1.`, 7000);
+  $('compose').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function initCompose() {
+  $('ce-type').replaceChildren(new Option('All types', ''), ...ST.types.concat(['Other']).map((t) => new Option(t, t)));
+  let d = {}; try { d = JSON.parse(localStorage.getItem('ce-draft') || '{}'); } catch (e) { }
+  $('ce-sub').value = d.s || ''; $('ce-body').value = d.b || ''; $('ce-sign').value = d.g || ST.signoff;
+  ceRender(); ceFiles();
+  if (CE.ready) return; CE.ready = true;
+  ['ce-q', 'ce-type', 'ce-fac', 'ce-clb'].forEach((id) => $(id).addEventListener(id === 'ce-q' ? 'input' : 'change', ceRender));
+  ['ce-sub', 'ce-body', 'ce-sign'].forEach((id) => $(id).addEventListener('input', ceSave));
+  $('ce-extra').addEventListener('input', ceCount);
+  document.querySelectorAll('input[name="ce-mode"]').forEach((r) => r.addEventListener('change', ceCount));
+  $('ce-all').addEventListener('click', () => { ceShown().forEach((b) => b.addrs.forEach((a) => CE.sel.add(ceKey(a)))); ceRender(); });
+  $('ce-none').addEventListener('click', () => { CE.sel.clear(); ceRender(); });
+  $('ce-ins-name').addEventListener('click', () => ceInsert('{name}'));
+  $('ce-ins-club').addEventListener('click', () => ceInsert('{club}'));
+  $('ce-file').addEventListener('change', async () => {
+    for (const f of $('ce-file').files) {
+      const total = CE.files.reduce((t, x) => t + x.size, 0) + f.size;
+      if (total > 7 * 1024 * 1024) { toast(`${f.name} is too large – all files together can be at most 7 MB.`, 6000); continue; }
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+      CE.files.push({ name: f.name, type: f.type || 'application/octet-stream', size: f.size, b64 });
+    }
+    $('ce-file').value = ''; ceFiles();
+  });
+  $('ce-pv').addEventListener('click', async () => {
+    try { const r = await run('api_previewCustom', ceMsg(), ceSample()); $('ce-pv-sub').textContent = 'Subject: ' + r.subject; $('ce-pvf').srcdoc = r.html; $('ce-pvbox').style.display = ''; $('ce-pvbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    catch (e) { toast(e.message || String(e), 6000); }
+  });
+  $('ce-pv-close').addEventListener('click', () => { $('ce-pvbox').style.display = 'none'; });
+  $('ce-test').addEventListener('click', async () => {
+    $('ce-test').disabled = true;
+    try { const me = await run('api_sendCustomTest', ceMsg(), ceSample(), CE.files); toast('Test sent to ' + me + ' (shown as it would look for ' + (ceSample().name || ceSample().email || 'the first person') + ').', 6000); }
+    catch (e) { toast(e.message || String(e), 7000); }
+    $('ce-test').disabled = false;
+  });
+  $('ce-clear').addEventListener('click', () => {
+    if (!confirm('Clear the subject, message, attached files and the people selected?')) return;
+    $('ce-sub').value = ''; $('ce-body').value = ''; $('ce-extra').value = ''; $('ce-cc').value = ''; CE.files = []; CE.sel.clear(); ceSave(); ceFiles(); ceRender(); $('ce-pvbox').style.display = 'none'; $('ce-prog').style.display = 'none';
+  });
+  $('ce-send').addEventListener('click', ceSend);
+  if (window.google && google.script && google.script.url) google.script.url.getLocation((loc) => {
+    const p = (loc && loc.parameter) || {};
+    if (p.compose != null || p.clubs) { if (p.clubs) cePickClubs(String(p.clubs).split('|').filter(Boolean), p.subject || ''); else $('compose').scrollIntoView({ behavior: 'smooth' }); }
+  });
+}
+async function ceSend() {
+  const m = ceMsg(), R = ceRecipients(), group = m.mode === 'group';
+  if (!m.subject.trim() || !m.body.trim()) { toast('Please write a subject and a message.'); return; }
+  if (!R.length) return;
+  if (!confirm(`Send “${m.subject.trim()}” ${group ? `as one email to ${R.length} email IDs together` : `as ${R.length} separate email${R.length === 1 ? '' : 's'}`}${CE.files.length ? ` with ${CE.files.length} attached file${CE.files.length === 1 ? '' : 's'}` : ''}?`)) return;
+  const runId = 'c' + Date.now(), prog = $('ce-prog'), bar = $('ce-prog-bar'), errs = [];
+  $('ce-send').disabled = true; prog.style.display = ''; $('ce-prog-err').textContent = ''; $('ce-prog-t').textContent = 'Sending…'; bar.style.width = '0%';
+  const batches = group ? [R] : Array.from({ length: Math.ceil(R.length / 8) }, (_, i) => R.slice(i * 8, i * 8 + 8));
+  let done = 0, ok = 0;
+  for (const b of batches) {
+    try { const out = await run('api_sendCustom', m, b, CE.files, runId); out.forEach((o) => { if (o.ok) ok++; else errs.push(`${o.email}: ${o.error}`); }); }
+    catch (e) { errs.push(String(e.message || e)); }
+    done += b.length; $('ce-prog-n').textContent = `${Math.min(done, R.length)} of ${R.length}`; bar.style.width = Math.round(100 * done / R.length) + '%';
+  }
+  $('ce-prog-t').textContent = errs.length ? `Sent to ${ok} of ${R.length}` : group ? `Sent – one email to ${ok} email IDs` : `Done – ${ok} email${ok === 1 ? '' : 's'} sent`;
+  $('ce-prog-err').textContent = errs.join('\n');
+  toast(errs.length ? 'Some emails were not sent – see the list below.' : 'Sent. Every email is recorded in the “Send log” tab of the Google Sheet.', 6000);
+  ceCount();
+}
 $('save-allowed').addEventListener('click', async () => {
   try { ST.allowed = await run('api_setAllowed', $('allowed').value.split(/[\s,;]+/).filter(Boolean)); $('allowed').value = ST.allowed.join('\n'); toast('Access list saved.'); }
   catch (e) { toast(e.message, 6000); }
