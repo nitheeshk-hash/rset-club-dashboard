@@ -3838,7 +3838,7 @@
 "date_text": "26Oct2026",
 "id": "6163526452",
 "level": "National",
-"listed_day": "2026-10-30",
+"listed_day": "2026-10-31",
 "listed_org": "RSET",
 "organiser": "RSET • AIU Delhi",
 "sdgs": [
@@ -16389,24 +16389,12 @@
 "listed_org": "Dept BSH",
 "organiser": "Dept BSH",
 "sdgc": {
-"bad": [
-15
-],
 "per": {
-"15": "no"
+"4": "fits"
 },
-"status": "mismatch",
-"suggest": [
-4,
-11
-],
+"status": "aligned",
 "v": 1,
 "why": {
-"11": [
-"cultural",
-"christmas",
-"celebration"
-],
 "4": [
 "skills",
 "quiz",
@@ -16416,7 +16404,7 @@
 }
 },
 "sdgs": [
-"Life on Land"
+"Quality Education"
 ],
 "title": "Tinsel and Trivia",
 "venue": "Lecture Hall 25, Main Building"
@@ -16536,6 +16524,108 @@
 "title": "Friday Holy Mass",
 "venue": "College Chapel@ KE Block at 12.40pm"
 },
+"61635D6550": {
+"date_text": "18Dec2026",
+"id": "61635D6550",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "RSET",
+"organiser": "RSET • TEDx RSET",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Perspective Switch - TEDx RSET Pre Event",
+"venue": "Gallery Hall"
+},
+"61635D6551": {
+"date_text": "14Dec2026",
+"id": "61635D6551",
+"level": "Department",
+"listed_day": "2026-12-14",
+"listed_org": "ICI RSET Student Chapter",
+"organiser": "ICI RSET Student Chapter • Department of Civil Engineering",
+"sdgc": {
+"per": {
+"11": "weak",
+"12": "fits",
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+11
+],
+"why": {
+"4": [
+"workshop",
+"course",
+"skills",
+"knowledge"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Sustainable Cities",
+"Responsible Consumption"
+],
+"title": "Two Days Mix Design Workshop",
+"venue": "KE Seminar Hall"
+},
+"61635D6552": {
+"date_text": "18Dec2026",
+"id": "61635D6552",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "Dept MA",
+"organiser": "Dept MA",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"seminar",
+"presentation",
+"research scholar"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Ph.D. Seminar 1 Presentation of Mr. Amal P.S",
+"venue": "Sunya Labs, 11:30am"
+},
+"61635D6553": {
+"date_text": "21Dec2026",
+"id": "61635D6553",
+"level": "College",
+"listed_day": "2026-12-21",
+"listed_org": "RSET",
+"organiser": "RSET • TedX RSET",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Emcee Auditions - TEDx RSET",
+"venue": "KE Seminar Hall"
+},
 "61635D6554": {
 "date_text": "16Dec2026",
 "id": "61635D6554",
@@ -16620,5 +16710,41 @@
 ],
 "title": "Merry Mystery - Christmas Treasure Hunt",
 "venue": "PG Block"
+},
+"61635D6655": {
+"date_text": "15Dec2026",
+"id": "61635D6655",
+"level": "Department",
+"listed_day": "2026-12-15",
+"listed_org": "Nirmana",
+"organiser": "Nirmana • Department of Civil Engineering",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"workshop",
+"training",
+"skill",
+"skills"
+],
+"9": [
+"technical",
+"engineering",
+"software",
+"infrastructure"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "OpenRoads Hands-On Workshop",
+"venue": "CAD Lab"
 }
 }
