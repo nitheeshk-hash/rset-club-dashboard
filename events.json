@@ -16711,6 +16711,45 @@
 "title": "Merry Mystery - Christmas Treasure Hunt",
 "venue": "PG Block"
 },
+"61635D6650": {
+"date_text": "18Dec2026",
+"id": "61635D6650",
+"level": "Department",
+"listed_day": "2026-12-18",
+"listed_org": "Apptronics",
+"organiser": "Apptronics • Department of AEI",
+"sdgc": {
+"bad": [
+2
+],
+"per": {
+"1": "weak",
+"2": "no",
+"3": "fits"
+},
+"status": "mismatch",
+"suggest": [
+10
+],
+"v": 1,
+"why": {
+"10": [
+"disabilities"
+],
+"3": [
+"mental",
+"well-being"
+]
+}
+},
+"sdgs": [
+"No Poverty",
+"Zero Hunger",
+"Good Health"
+],
+"title": "Visit to House of Providence, Vilangu",
+"venue": "House of Providence, Vilangu"
+},
 "61635D6651": {
 "date_text": "21Dec2026",
 "id": "61635D6651",
@@ -16744,6 +16783,92 @@
 ],
 "title": "The Pixel Odyssey - MAD (Make a Difference) Day 10 & 11",
 "venue": "Mechanical Lab"
+},
+"61635D6652": {
+"date_text": "19Dec2026",
+"id": "61635D6652",
+"level": "Department",
+"listed_day": "2026-12-19",
+"listed_org": "Dept BSH",
+"organiser": "Dept BSH",
+"sdgc": {
+"per": {
+"1": "fits",
+"10": "fits",
+"16": "weak",
+"2": "weak",
+"3": "fits"
+},
+"status": "aligned",
+"v": 1,
+"weak": [
+2,
+16
+],
+"why": {
+"1": [
+"charity"
+],
+"10": [
+"inclusive",
+"disabilities"
+],
+"3": [
+"health",
+"mental",
+"wellbeing"
+]
+}
+},
+"sdgs": [
+"No Poverty",
+"Zero Hunger",
+"Good Health",
+"Reduced Inequalities",
+"Peace & Justice"
+],
+"title": "Visit to Snehasadan Missionaries of Charity, Pookkattupady",
+"venue": "Snehasadan - Pookkattupady"
+},
+"61635D6653": {
+"date_text": "18Dec2026",
+"id": "61635D6653",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "Student Welfare Office",
+"organiser": "Student Welfare Office • NSS, RSET",
+"sdgc": {
+"per": {
+"16": "fits",
+"3": "fits",
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"16": [
+"regulation"
+],
+"3": [
+"mental",
+"wellbeing",
+"stress"
+],
+"4": [
+"workshop",
+"session",
+"skills",
+"learn"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Quality Education",
+"Peace & Justice"
+],
+"title": "PAUSE - Mastering Stress through Mind-Body Relaxation",
+"venue": "Seminar Hall, Floor IV, K.E. Block"
 },
 "61635D6654": {
 "date_text": "18Dec2026",
