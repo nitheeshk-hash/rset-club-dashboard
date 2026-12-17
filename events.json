@@ -17063,6 +17063,45 @@
 "title": "Voice Hunt - 2027 (Semi Final) Western",
 "venue": "Steag Riverine"
 },
+"61635D6751": {
+"date_text": "18Dec2026",
+"id": "61635D6751",
+"level": "Department",
+"listed_day": "2026-12-18",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI",
+"sdgc": {
+"per": {
+"11": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Industry & Innovation",
+"Sustainable Cities"
+],
+"title": "TALK ON SENSOR SELECTION AND IMPLEMENTAION",
+"venue": "Lecture Hall 11"
+},
+"61635D6754": {
+"date_text": "18Dec2026",
+"id": "61635D6754",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "RSET",
+"organiser": "RSET • College Chaplaincy",
+"sdgc": {
+"note": "No SDG has been mapped.",
+"status": "none",
+"suggest": [],
+"v": 1
+},
+"sdgs": [],
+"title": "Friday Holy Mass",
+"venue": "College Chapel@ KE Block at 12.40pm"
+},
 "61635D6755": {
 "date_text": "22Dec2026",
 "id": "61635D6755",
@@ -17088,5 +17127,61 @@
 ],
 "title": "Ramanujan Day",
 "venue": "Multimedia Hall,Lecture Hall"
+},
+"61635D6756": {
+"date_text": "18Dec2026",
+"id": "61635D6756",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "Dept AD",
+"organiser": "Dept AD",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"seminar",
+"learning",
+"presentation",
+"phd"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "PhD Open Seminar 1 of the scholar Alphonsa Sini PJ",
+"venue": "Sunya Lab"
+},
+"61635D6757": {
+"date_text": "18Dec2026",
+"id": "61635D6757",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "Mathematics Club",
+"organiser": "Mathematics Club • Department of Mathematics, RSET",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"skills",
+"learning",
+"knowledge",
+"competition"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Formula Math Grand Prix – A Race Against Numbers",
+"venue": "LH 26, Main Building"
 }
 }
