@@ -16754,7 +16754,7 @@
 "date_text": "21Dec2026",
 "id": "61635D6651",
 "level": "College",
-"listed_day": "2026-12-22",
+"listed_day": "2026-12-21",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "sdgc": {
@@ -16933,76 +16933,34 @@
 "61635D6656": {
 "date_text": "18Dec2026",
 "id": "61635D6656",
-"level": "Inter-College",
+"level": "",
 "listed_day": "2026-12-20",
 "listed_org": "ARTICON",
-"organiser": "ARTICON",
+"organiser": "",
 "sdgc": {
-"per": {
-"17": "weak",
-"4": "fits",
-"8": "fits",
-"9": "fits"
+"note": "Title and description are too short to check.",
+"status": "unclear",
+"v": 1
 },
-"status": "aligned",
-"v": 1,
-"weak": [
-17
-],
-"why": {
-"4": [
-"workshop",
-"learn",
-"bootcamp",
-"participants"
-],
-"8": [
-"jobs",
-"career",
-"careers",
-"industry"
-],
-"9": [
-"tech",
-"ai",
-"artificial intelligence",
-"industry"
-]
-}
-},
-"sdgs": [
-"Quality Education",
-"Decent Work",
-"Industry & Innovation",
-"Partnerships"
-],
+"sdgs": [],
 "title": "OverTime",
-"venue": "New Canteen, Gallery Hall, KE Seminar Hall."
+"venue": ""
 },
 "61635D6657": {
 "date_text": "18Dec2026",
 "id": "61635D6657",
-"level": "College",
+"level": "",
 "listed_day": "2026-12-18",
 "listed_org": "Electronauts",
-"organiser": "Electronauts • ECE Department",
+"organiser": "",
 "sdgc": {
-"per": {
-"4": "fits"
+"note": "Title and description are too short to check.",
+"status": "unclear",
+"v": 1
 },
-"status": "aligned",
-"v": 1,
-"why": {
-"4": [
-"participants"
-]
-}
-},
-"sdgs": [
-"Quality Education"
-],
+"sdgs": [],
 "title": "IDEON",
-"venue": "Signals and Systems Lab"
+"venue": ""
 },
 "61635D665C": {
 "date_text": "17Dec2026",
@@ -17084,6 +17042,66 @@
 ],
 "title": "TALK ON SENSOR SELECTION AND IMPLEMENTAION",
 "venue": "Lecture Hall 11"
+},
+"61635D6752": {
+"date_text": "18Dec2026",
+"id": "61635D6752",
+"level": "College",
+"listed_day": "2026-12-18",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "CLUBVERSE 2026",
+"venue": "Chavara Hall"
+},
+"61635D6753": {
+"date_text": "16Dec2026",
+"id": "61635D6753",
+"level": "College",
+"listed_day": "2026-12-16",
+"listed_org": "Student Council",
+"organiser": "Student Council",
+"sdgc": {
+"bad": [
+5,
+10
+],
+"per": {
+"10": "no",
+"3": "weak",
+"5": "no"
+},
+"status": "mismatch",
+"suggest": [
+11,
+4
+],
+"v": 1,
+"why": {
+"11": [
+"christmas"
+],
+"4": [
+"skills"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Gender Equality",
+"Reduced Inequalities"
+],
+"title": "Fiesta De Noel-26 Christmas Flea Market",
+"venue": "New Canteen"
 },
 "61635D6754": {
 "date_text": "18Dec2026",
