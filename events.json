@@ -17201,5 +17201,26 @@
 ],
 "title": "Formula Math Grand Prix – A Race Against Numbers",
 "venue": "LH 26, Main Building"
+},
+"61635D675D": {
+"date_text": "21Dec2026",
+"id": "61635D675D",
+"level": "College",
+"listed_day": "2026-12-21",
+"listed_org": "Dept ECE",
+"organiser": "Dept ECE",
+"sdgc": {
+"per": {
+"9": "fits"
+},
+"status": "aligned",
+"thin": 1,
+"v": 1
+},
+"sdgs": [
+"Industry & Innovation"
+],
+"title": "Hardware-Efficient FPGA Acceleration of Convolutional Neural Networks using BFloat16 Arithmetic.",
+"venue": "Sunya Lab Conference Hall(Fish tank hall)"
 }
 }
