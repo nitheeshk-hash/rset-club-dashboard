@@ -16931,7 +16931,7 @@
 "venue": "CAD Lab"
 },
 "61635D6656": {
-"date_text": "18Dec2026",
+"date_text": "19Dec2026",
 "id": "61635D6656",
 "level": "",
 "listed_day": "2026-12-20",
@@ -17202,6 +17202,32 @@
 "title": "Formula Math Grand Prix – A Race Against Numbers",
 "venue": "LH 26, Main Building"
 },
+"61635D675C": {
+"date_text": "19Dec2026",
+"id": "61635D675C",
+"level": "College",
+"listed_day": "2026-12-19",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgc": {
+"per": {
+"8": "fits"
+},
+"status": "aligned",
+"thin": 1,
+"v": 1,
+"why": {
+"8": [
+"placement"
+]
+}
+},
+"sdgs": [
+"Decent Work"
+],
+"title": "Elsol Placement Drive",
+"venue": "Gallery hall"
+},
 "61635D675D": {
 "date_text": "21Dec2026",
 "id": "61635D675D",
@@ -17222,5 +17248,31 @@
 ],
 "title": "Hardware-Efficient FPGA Acceleration of Convolutional Neural Networks using BFloat16 Arithmetic.",
 "venue": "Sunya Lab Conference Hall(Fish tank hall)"
+},
+"61635D6855": {
+"date_text": "19Dec2026",
+"id": "61635D6855",
+"level": "College",
+"listed_day": "2026-12-19",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgc": {
+"per": {
+"8": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"8": [
+"placement",
+"recruitment"
+]
+}
+},
+"sdgs": [
+"Decent Work"
+],
+"title": "Cognizant Recruitment Training – CS Allied Branches",
+"venue": "multimedia hall"
 }
 }
