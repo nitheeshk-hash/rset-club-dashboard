@@ -16931,7 +16931,7 @@
 "venue": "CAD Lab"
 },
 "61635D6656": {
-"date_text": "19Dec2026",
+"date_text": "20Dec2026",
 "id": "61635D6656",
 "level": "",
 "listed_day": "2026-12-20",
@@ -17248,6 +17248,34 @@
 ],
 "title": "Hardware-Efficient FPGA Acceleration of Convolutional Neural Networks using BFloat16 Arithmetic.",
 "venue": "Sunya Lab Conference Hall(Fish tank hall)"
+},
+"61635D6854": {
+"date_text": "22Dec2026",
+"id": "61635D6854",
+"level": "College",
+"listed_day": "2026-12-22",
+"listed_org": "Dept ME",
+"organiser": "Dept ME",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"talk",
+"lecture",
+"knowledge",
+"science"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Expert lecture on Fluid dynamic simulations by Prof. SV Raghurama Rao, Aerospace Engg., IISc Bangalore",
+"venue": "Multimedia Hall"
 },
 "61635D6855": {
 "date_text": "19Dec2026",
