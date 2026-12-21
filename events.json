@@ -16751,7 +16751,7 @@
 "venue": "House of Providence, Vilangu"
 },
 "61635D6651": {
-"date_text": "21Dec2026",
+"date_text": "13Jan2027",
 "id": "61635D6651",
 "level": "College",
 "listed_day": "2026-12-21",
@@ -17301,6 +17301,58 @@
 "Decent Work"
 ],
 "title": "Cognizant Recruitment Training – CS Allied Branches",
+"venue": "multimedia hall"
+},
+"61635D6856": {
+"date_text": "21Dec2026",
+"id": "61635D6856",
+"level": "College",
+"listed_day": "2026-12-21",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgc": {
+"per": {
+"8": "fits"
+},
+"status": "aligned",
+"thin": 1,
+"v": 1,
+"why": {
+"8": [
+"placement"
+]
+}
+},
+"sdgs": [
+"Decent Work"
+],
+"title": "IQED Placement Drive",
+"venue": "placement cell"
+},
+"61635D6857": {
+"date_text": "21Dec2026",
+"id": "61635D6857",
+"level": "College",
+"listed_day": "2026-12-21",
+"listed_org": "Placement Cell",
+"organiser": "Placement Cell • -",
+"sdgc": {
+"per": {
+"8": "fits"
+},
+"status": "aligned",
+"thin": 1,
+"v": 1,
+"why": {
+"8": [
+"placement"
+]
+}
+},
+"sdgs": [
+"Decent Work"
+],
+"title": "Paradigm Placement Drive",
 "venue": "multimedia hall"
 }
 }
