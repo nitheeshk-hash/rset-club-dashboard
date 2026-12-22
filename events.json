@@ -17249,6 +17249,140 @@
 "title": "Hardware-Efficient FPGA Acceleration of Convolutional Neural Networks using BFloat16 Arithmetic.",
 "venue": "Sunya Lab Conference Hall(Fish tank hall)"
 },
+"61635D6850": {
+"date_text": "22Dec2026",
+"id": "61635D6850",
+"level": "Department",
+"listed_day": "2026-12-22",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • Apptronics",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"session",
+"course",
+"learning"
+],
+"9": [
+"technical",
+"engineering",
+"electronics",
+"industry"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "Partial Course Delivery by an Industry Expert-Transducers and Advanced Instrumentation (102002/AE400D)",
+"venue": "Gallery Hall"
+},
+"61635D6851": {
+"date_text": "22Dec2026",
+"id": "61635D6851",
+"level": "Department",
+"listed_day": "2026-12-22",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • Apptronics",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"session",
+"course",
+"learning"
+],
+"9": [
+"technical",
+"engineering",
+"electronics",
+"industry"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "Partial Course Delivery by an Industry Expert-Process Dynamics and Industrial Automation (102002/AE600A)",
+"venue": "Gallery Hall"
+},
+"61635D6852": {
+"date_text": "22Dec2026",
+"id": "61635D6852",
+"level": "College",
+"listed_day": "2026-12-22",
+"listed_org": "RSET",
+"organiser": "RSET • Student Council, NSS, NCC, Nature Club",
+"sdgc": {
+"per": {
+"11": "fits",
+"3": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"11": [
+"community",
+"civic",
+"celebration",
+"cleaning"
+],
+"3": [
+"health"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Sustainable Cities"
+],
+"title": "Cleanathon @ 25 Inauguration",
+"venue": "Collectorate, Kakkanad, Ernakulam"
+},
+"61635D6853": {
+"date_text": "22Dec2026",
+"id": "61635D6853",
+"level": "College",
+"listed_day": "2026-12-22",
+"listed_org": "Electronauts",
+"organiser": "Electronauts • IETE",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"participants"
+],
+"9": [
+"innovative",
+"technical"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "Fixothon",
+"venue": "Signals and Systems Lab"
+},
 "61635D6854": {
 "date_text": "22Dec2026",
 "id": "61635D6854",
@@ -17354,5 +17488,33 @@
 ],
 "title": "Paradigm Placement Drive",
 "venue": "multimedia hall"
+},
+"61635D685D": {
+"date_text": "23Dec2026",
+"id": "61635D685D",
+"level": "College",
+"listed_day": "2026-12-23",
+"listed_org": "IQAC",
+"organiser": "IQAC",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"session",
+"course",
+"skills",
+"knowledge"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "CO PO attainment and gap analysis - Awareness session",
+"venue": "Multi Media Hall"
 }
 }
