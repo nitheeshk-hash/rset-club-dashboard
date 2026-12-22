@@ -17489,6 +17489,31 @@
 "title": "Paradigm Placement Drive",
 "venue": "multimedia hall"
 },
+"61635D685C": {
+"date_text": "22Dec2026",
+"id": "61635D685C",
+"level": "University",
+"listed_day": "2026-12-22",
+"listed_org": "RSET",
+"organiser": "RSET",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"phd"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "PhD open defense and viva-voce of Mr. Jithin PN (D-RET18JUL005)",
+"venue": "Sunya Lab, RSET"
+},
 "61635D685D": {
 "date_text": "23Dec2026",
 "id": "61635D685D",
