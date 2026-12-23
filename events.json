@@ -17541,5 +17541,78 @@
 ],
 "title": "CO PO attainment and gap analysis - Awareness session",
 "venue": "Multi Media Hall"
+},
+"61635D6954": {
+"date_text": "23Dec2026",
+"id": "61635D6954",
+"level": "Department",
+"listed_day": "2026-12-23",
+"listed_org": "Dept AEI",
+"organiser": "Dept AEI • Apptronics",
+"sdgc": {
+"per": {
+"4": "fits",
+"9": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"session",
+"course",
+"knowledge",
+"awareness"
+],
+"9": [
+"technical",
+"engineering",
+"electronics",
+"industry"
+]
+}
+},
+"sdgs": [
+"Quality Education",
+"Industry & Innovation"
+],
+"title": "Partial Course Delivery by Mr. Manoj Kumar Pillai, Vice President, Norsk Analyse, Norway.",
+"venue": "LH 24"
+},
+"61635D6955": {
+"date_text": "26Dec2026",
+"id": "61635D6955",
+"level": "College",
+"listed_day": "2026-12-26",
+"listed_org": "NSS",
+"organiser": "NSS",
+"sdgc": {
+"per": {
+"15": "fits",
+"3": "fits",
+"4": "fits",
+"6": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"skills",
+"learning",
+"awareness"
+],
+"6": [
+"water",
+"river"
+]
+}
+},
+"sdgs": [
+"Good Health",
+"Quality Education",
+"Clean Water",
+"Life on Land"
+],
+"title": "NSS 7 Day Annual Camp 2026-27",
+"venue": "Shanti Nilayam, Neeleswaram Malayatoor Grama Panchayat"
 }
 }
