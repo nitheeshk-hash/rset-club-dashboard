@@ -4218,7 +4218,7 @@
 "date_text": "09Nov2026",
 "id": "6163526657",
 "level": "Inter-College",
-"listed_day": "2026-11-09",
+"listed_day": "2026-11-10",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "title": "STEP - Student Training and Enrichment Program",
@@ -17542,6 +17542,26 @@
 "title": "CO PO attainment and gap analysis - Awareness session",
 "venue": "Multi Media Hall"
 },
+"61635D6951": {
+"date_text": "28Dec2026",
+"id": "61635D6951",
+"level": "College",
+"listed_day": "2026-12-28",
+"listed_org": "CSI",
+"organiser": "CSI • CSI RSET SB",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Deck the Canvas",
+"venue": "Online mode"
+},
 "61635D6954": {
 "date_text": "23Dec2026",
 "id": "61635D6954",
@@ -17614,5 +17634,58 @@
 ],
 "title": "NSS 7 Day Annual Camp 2026-27",
 "venue": "Shanti Nilayam, Neeleswaram Malayatoor Grama Panchayat"
+},
+"61635D6956": {
+"date_text": "5Jan2027",
+"id": "61635D6956",
+"level": "University",
+"listed_day": "2027-01-05",
+"listed_org": "Dept MA",
+"organiser": "Dept MA • KTU",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"school",
+"study",
+"research scholar"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Ph.D. Open Defense and Viva-Voce: Ms. Suja N Thomas (Department of Mathematics)",
+"venue": "Sunya Labs, 2.30 pm."
+},
+"61635D6957": {
+"date_text": "5Jan2027",
+"id": "61635D6957",
+"level": "University",
+"listed_day": "2027-01-05",
+"listed_org": "Dept MA",
+"organiser": "Dept MA • KTU",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"school",
+"research scholar"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Ph.D. Open Defense and Viva-Voce of  Ms. Cinderella T.J",
+"venue": "Sunya Labs, 11:00am"
 }
 }
