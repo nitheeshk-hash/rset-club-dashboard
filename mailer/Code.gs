@@ -478,7 +478,7 @@ function api_addClub(name, type, aliases, logo, faculty, clubEmail) {
 function api_hideClub(name) {
   const me = guard_();
   if (!data_().clubs.some((c) => c === name)) throw new Error('Unknown club.');
-  sheet_().getSheetByName('Clubs').appendRow([name, 'Hide', '', '', me, new Date()]);
+  if (!readClubs_().some((c) => c.name === name && c.action === 'Hide')) sheet_().getSheetByName('Clubs').appendRow([name, 'Hide', '', '', me, new Date()]);
   writePublic_();
   return readClubs_();
 }

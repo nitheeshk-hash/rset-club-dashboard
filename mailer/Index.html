@@ -18,6 +18,7 @@ header .me { margin-left: auto; font-size: 12px; color: #c7d2fe; text-align: rig
 main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 18px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; box-shadow: 0 4px 18px rgba(15,23,42,.05); }
 h2 { font: 700 18px 'Plus Jakarta Sans', sans-serif; margin: 0 0 4px; }
+.sh { font: 700 15px 'Plus Jakarta Sans', sans-serif; margin: 0 0 4px; }
 .hint { color: var(--mut); font-size: 13px; margin: 0 0 14px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 button, .btn { font: 600 13px Inter, sans-serif; border-radius: 10px; padding: 9px 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -247,8 +248,14 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
   </section>
 
   <section class="card">
-    <h2>6 · Clubs on the dashboard</h2>
-    <p class="hint">Add a new club or body, or hide one that has closed. Changes appear on the public dashboard at its next morning update (6 AM). Events already on Events @ RSET are counted automatically.</p>
+    <h2>6 · Add or remove clubs</h2>
+    <p class="hint">Remove a club that has closed, or add a new one. Changes appear on the public dashboard at its next morning update (6 AM).</p>
+    <h3 class="sh">Remove a club</h3>
+    <p class="small muted" style="margin:0 0 8px">A removed club disappears from the dashboard, reports and emails after the update. Nothing is deleted – you can put it back at any time.</p>
+    <div class="ce-tools"><input type="text" id="rc-q" placeholder="Search for a club" aria-label="Search for a club to remove"><span class="small muted" id="rc-n"></span></div>
+    <div class="tw" style="max-height:320px"><table><thead><tr><th>Club / organisation</th><th>Type</th><th></th></tr></thead><tbody id="rc-list"></tbody></table></div>
+    <h3 class="sh" style="margin-top:20px">Add a club</h3>
+    <p class="small muted" style="margin:0 0 8px">Events already on Events @ RSET are counted automatically.</p>
     <div class="grid2">
       <div>
         <label class="small muted">Club / organisation name (as it should appear on the dashboard)</label>
@@ -264,15 +271,12 @@ iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radiu
         <div class="row" style="margin-top:10px"><button class="pri" id="nc-add">Add club</button></div>
       </div>
       <div>
-        <label class="small muted">Hide an existing club from the dashboard</label>
-        <div class="row" style="margin-top:4px"><select id="hc-club" style="flex:1;min-width:180px"></select><button class="danger" id="hc-hide">Hide</button></div>
-        <p class="small muted" style="margin:6px 0 12px">Hidden clubs disappear from the dashboard, reports and emails. You can undo this below.</p>
         <label class="small muted">Set or change a club logo (optional)</label>
         <div class="row" style="margin-top:4px"><select id="lg-club" style="flex:1;min-width:180px"></select></div>
         <div class="row" style="margin-top:6px"><input type="file" id="lg-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><img id="lg-prev" alt="" style="display:none;height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:8px;padding:3px;background:#fff"></div>
         <div class="row" style="margin-top:6px"><button id="lg-save">Save logo</button><button class="danger" id="lg-del">Remove uploaded logo</button></div>
         <p class="small muted" style="margin:6px 0 12px" id="lg-note">Logos show in emails and their PDFs straight away, and on the dashboard after the 6 AM update.</p>
-        <b class="small">Added or hidden from this page</b>
+        <b class="small">Added or removed from this page</b>
         <div class="tw" style="margin-top:6px;max-height:220px"><table><thead><tr><th>Club / organisation</th><th>Change</th><th></th></tr></thead><tbody id="cc-list"></tbody></table></div>
       </div>
     </div>
@@ -336,7 +340,6 @@ async function load() {
   $('sh-fac').checked = ST.show.fac; $('r-pdf').checked = ST.attach !== false; $('r-comb').checked = ST.combine !== false;
   renderAuto();
   $('nc-type').replaceChildren(...ST.types.map((t) => new Option(t, t)));
-  $('hc-club').replaceChildren(...ST.clubs.slice().sort((a, b) => a.club.localeCompare(b.club)).map((c) => new Option(c.club, c.club)));
   renderCustom();
   renderLogos();
   renderRem();
@@ -662,14 +665,39 @@ $('ec-save').addEventListener('click', async () => {
   catch (e) { toast(e.message, 7000); }
   $('ec-save').disabled = false;
 });
+function renderRemove() {
+  const L = ST.customClubs || [], live = new Set(ST.clubs.map((c) => c.club));
+  const gone = new Set(L.filter((c) => c.action === 'Hide').map((c) => c.name));
+  const all = [...new Set([...live, ...L.map((c) => c.name)])].sort((a, b) => gone.has(b) - gone.has(a) || a.localeCompare(b));
+  const q = $('rc-q').value.trim().toLowerCase(), show = all.filter((c) => c.toLowerCase().includes(q));
+  $('rc-n').textContent = `${all.length - gone.size} clubs` + (gone.size ? ` · ${gone.size} removed` : '');
+  $('rc-list').replaceChildren(...(show.length ? show.map((c) => {
+    const off = gone.has(c), tr = el('tr'), nm = el('td', null, c), td = el('td'); td.style.textAlign = 'right';
+    if (off) { const p = el('span', 'pill p-bad', 'Removed'); p.style.marginLeft = '8px'; nm.append(p); }
+    const b = el('button', off ? null : 'danger', off ? 'Put back' : 'Remove'); b.type = 'button'; b.style.padding = '4px 12px';
+    b.setAttribute('aria-label', (off ? 'Put back ' : 'Remove ') + c);
+    b.addEventListener('click', async () => {
+      if (!off && !confirm(`Remove ${c} from the dashboard, reports and emails?\n\nYou can put it back later.`)) return;
+      b.disabled = true;
+      try {
+        // a club added here that is not on the dashboard yet is simply taken off the "added" list
+        ST.customClubs = off ? await run('api_removeClubEntry', c, 'Hide') : live.has(c) ? await run('api_hideClub', c) : await run('api_removeClubEntry', c, 'Add');
+        renderCustom(); renderEc(); toast(c + (off ? ' will be back' : ' will be gone') + ' after the 6 AM update.', 6000);
+      } catch (e) { b.disabled = false; toast(e.message, 6000); }
+    });
+    td.append(b); const t = ceType(c); tr.append(nm, el('td', 'small muted', t === 'Other' ? '' : t), td); return tr;
+  }) : [(() => { const tr = el('tr'), td = el('td', 'small muted', 'No club matches this search.'); td.colSpan = 3; tr.append(td); return tr; })()]));
+}
+$('rc-q').addEventListener('input', renderRemove);
 function renderCustom() {
   const L = ST.customClubs || [];
+  renderRemove();
   $('cc-list').replaceChildren(...(L.length ? L.map((c) => {
     const tr = el('tr'); const b = el('button', null, 'Undo'); b.style.padding = '4px 10px';
-    b.addEventListener('click', async () => { if (!confirm(`Undo "${c.action === 'Add' ? 'add' : 'hide'}" for ${c.name}?`)) return; try { ST.customClubs = await run('api_removeClubEntry', c.name, c.action); renderCustom(); renderEc(); toast('Done – the dashboard updates at 6 AM.'); } catch (e) { toast(e.message, 6000); } });
+    b.addEventListener('click', async () => { if (!confirm(`Undo "${c.action === 'Add' ? 'add' : 'remove'}" for ${c.name}?`)) return; try { ST.customClubs = await run('api_removeClubEntry', c.name, c.action); renderCustom(); renderEc(); toast('Done – the dashboard updates at 6 AM.'); } catch (e) { toast(e.message, 6000); } });
     const td = el('td'); td.append(b);
-    tr.append(el('td', null, c.name), el('td', 'small', c.action === 'Add' ? `Added · ${c.type}${c.aliases ? ' · matches: ' + c.aliases : ''}` : 'Hidden'), td); return tr;
-  }) : [(() => { const tr = el('tr'); const td = el('td', 'small muted', 'Nothing added or hidden yet.'); td.colSpan = 3; tr.append(td); return tr; })()]));
+    tr.append(el('td', null, c.name), el('td', 'small', c.action === 'Add' ? `Added · ${c.type}${c.aliases ? ' · matches: ' + c.aliases : ''}` : 'Removed'), td); return tr;
+  }) : [(() => { const tr = el('tr'); const td = el('td', 'small muted', 'Nothing added or removed yet.'); td.colSpan = 3; tr.append(td); return tr; })()]));
 }
 $('nc-add').addEventListener('click', async () => {
   const name = $('nc-name').value.trim(); if (!name) { toast('Enter the club name.'); return; }
@@ -678,10 +706,6 @@ $('nc-add').addEventListener('click', async () => {
   try { const logo = await logoToPng($('nc-logo').files[0]); const res = await run('api_addClub', name, $('nc-type').value, $('nc-alias').value, logo, v.fac, v.ce); ST.customClubs = res.clubs; ST.coordinators = res.coordinators; if (logo) ST.logos = (ST.logos || []).concat([name]); $('nc-name').value = ''; $('nc-alias').value = ''; $('nc-logo').value = ''; $('nc-prev').style.display = 'none'; NC.set(); renderCustom(); renderLogos(); renderCoord(); renderClubs(); renderEc(); toast(name + ' added' + (logo ? ' with its logo' : '') + (v.fac.length || v.ce ? ' and its contacts' : '') + ' – it appears on the dashboard after the 6 AM update.', 6000); }
   catch (e) { toast(e.message, 6000); }
   $('nc-add').disabled = false;
-});
-$('hc-hide').addEventListener('click', async () => {
-  const c = $('hc-club').value; if (!c || !confirm(`Hide ${c} from the dashboard, reports and emails?`)) return;
-  try { ST.customClubs = await run('api_hideClub', c); renderCustom(); toast(c + ' will be hidden after the 6 AM update.', 6000); } catch (e) { toast(e.message, 6000); }
 });
 // ---------- 3 · write your own email ----------
 const CE = { sel: new Set(), files: [], ready: false }, SEP = '\u0001';

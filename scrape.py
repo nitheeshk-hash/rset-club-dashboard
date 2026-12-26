@@ -104,6 +104,7 @@ def norm(s):
 
 # Clubs added or hidden in the Club Mailer (names.py writes extra_clubs.json from the published names tab)
 _EXTRA = HERE / "extra_clubs.json"
+_HIDDEN = {}  # removed clubs keep their names here, so their events are not counted for a parent body (IEEE WIE -> IEEE)
 if _EXTRA.exists():
     try:
         _x = json.loads(_EXTRA.read_text())
@@ -115,12 +116,13 @@ if _EXTRA.exists():
             if _c.get("category") in ("Clubs & Cells", "Professional Bodies", "Student Support Resources", "Branch Associations"):
                 CATEGORY[_n] = _c["category"]
         for _h in _x.get("hide", []):
-            CLUBS.pop(_h, None)
+            if _h in CLUBS:
+                _HIDDEN[_h] = CLUBS.pop(_h)
     except Exception as _e:
         print("extra_clubs.json ignored:", _e)
 
 # Longest spellings first so "IEEE WIE" wins over "IEEE", "IIW India Cochin" over "IIW"
-_ALIASES = sorted(((norm(a), c) for c, al in CLUBS.items() for a in [c] + al),
+_ALIASES = sorted(((norm(a), c) for c, al in {**CLUBS, **_HIDDEN}.items() for a in [c] + al),
                   key=lambda x: -len(x[0]))
 
 
@@ -136,7 +138,7 @@ def match_clubs(text):
     # A named IEEE society/affinity group takes the event; don't also count the IEEE branch
     if "IEEE" in found and any(c.startswith("IEEE ") for c in found):
         found.remove("IEEE")
-    return found
+    return [c for c in found if c not in _HIDDEN]
 
 
 def get(url, tries=3):
