@@ -655,7 +655,7 @@
 "date_text": "07Aug2026",
 "id": "6163506352",
 "level": "State",
-"listed_day": "2026-08-07",
+"listed_day": "2026-08-10",
 "listed_org": "NDLI Club",
 "organiser": "NDLI Club • ATL Sarthi & Mentor India Academy",
 "title": "Robotics Workshop",
@@ -3838,7 +3838,7 @@
 "date_text": "26Oct2026",
 "id": "6163526452",
 "level": "National",
-"listed_day": "2026-10-31",
+"listed_day": "2026-10-26",
 "listed_org": "RSET",
 "organiser": "RSET • AIU Delhi",
 "sdgs": [
@@ -3947,7 +3947,7 @@
 "date_text": "28Oct2026",
 "id": "616352645D",
 "level": "State",
-"listed_day": "2026-10-30",
+"listed_day": "2026-10-28",
 "listed_org": "Dept MA",
 "organiser": "Dept MA • Dept AD",
 "sdgs": [
@@ -4218,7 +4218,7 @@
 "date_text": "09Nov2026",
 "id": "6163526657",
 "level": "Inter-College",
-"listed_day": "2026-11-10",
+"listed_day": "2026-11-09",
 "listed_org": "Innovation and Entrepreneurship Development Centre",
 "organiser": "Innovation and Entrepreneurship Development Centre • Institution's Innovation Council",
 "title": "STEP - Student Training and Enrichment Program",
@@ -4228,7 +4228,7 @@
 "date_text": "12Nov2026",
 "id": "616352665C",
 "level": "Department",
-"listed_day": "2026-11-13",
+"listed_day": "2026-11-12",
 "listed_org": "Dept ME",
 "organiser": "Dept ME • BIMIT Kochi",
 "sdgs": [
@@ -4295,7 +4295,7 @@
 "date_text": "14Nov2026",
 "id": "6163526753",
 "level": "State",
-"listed_day": "2026-11-15",
+"listed_day": "2026-11-14",
 "listed_org": "RSET",
 "organiser": "RSET • Unique World Robotics",
 "sdgs": [
@@ -12789,7 +12789,7 @@
 "date_text": "6Jun2025",
 "id": "6163566951",
 "level": "National",
-"listed_day": "2025-11-04",
+"listed_day": "2025-11-27",
 "listed_org": "Dept CU",
 "organiser": "Dept CU",
 "sdgc": {
@@ -15650,7 +15650,7 @@
 "date_text": "7Sep2026",
 "id": "61635D615D",
 "level": "State",
-"listed_day": "2026-09-07",
+"listed_day": "2026-09-06",
 "listed_org": "Others",
 "organiser": "Others • IEEE IAS Chapter",
 "sdgc": {
@@ -16524,6 +16524,31 @@
 "title": "Friday Holy Mass",
 "venue": "College Chapel@ KE Block at 12.40pm"
 },
+"61635D645C": {
+"date_text": "14Aug2026",
+"id": "61635D645C",
+"level": "College",
+"listed_day": "2026-08-14",
+"listed_org": "Others",
+"organiser": "Others • IEEE IAS and Eluxtra",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"debate"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Aisolation",
+"venue": "Simulation Lab, KE Block"
+},
 "61635D6550": {
 "date_text": "18Dec2026",
 "id": "61635D6550",
@@ -16657,6 +16682,34 @@
 ],
 "title": "Christmas Celebration – FIESTA DE NOEL ’26",
 "venue": "Chavara Hall"
+},
+"61635D6555": {
+"date_text": "9Oct2026",
+"id": "61635D6555",
+"level": "College",
+"listed_day": "2026-10-09",
+"listed_org": "Others",
+"organiser": "Others • IEEE IAS",
+"sdgc": {
+"per": {
+"4": "fits"
+},
+"status": "aligned",
+"v": 1,
+"why": {
+"4": [
+"skills",
+"competition",
+"writing",
+"essay"
+]
+}
+},
+"sdgs": [
+"Quality Education"
+],
+"title": "Voltage of Words",
+"venue": "EEE Tutorial Hall"
 },
 "61635D6556": {
 "date_text": "14Dec2026",
